@@ -66,7 +66,13 @@ def light_sources(level):
         r = o["rect"]
         ax, ay = spec.get("at", (0.5, 0.1))
         sx, sy = r.x + r.w * ax, r.y + r.h * ay
-        ground = (sx, r.bottom - 4)
+        if o.get("facade") and o.get("foot"):
+            # вещь висит на наружной стене: пятно света ложится на землю перед стеной, а не на фасад
+            fx = sum(t[0] for t in o["foot"]) / len(o["foot"]) + 0.5
+            fy = max(t[1] for t in o["foot"]) + 1
+            ground = (fx * S.TILE, fy * S.TILE - 6)
+        else:
+            ground = (sx, r.bottom - 4)
         out.append((ground[0], ground[1], spec["r"], spec["color"], spec.get("flicker", 0),
                     (sx, sy) if spec.get("flame") else None, (sx, sy), None))
     for L in getattr(level, "lights", []):

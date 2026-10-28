@@ -43,6 +43,13 @@ HEIGHT = [(r"extinguish|fireext", 0.3, 0.75), (r"lantern(?!_post)", 0.25, 0.8), 
           (r"door", 1.4, 2.6)]
 
 
+def hung(o):
+    """7-й элемент пропа — вещь ВИСИТ: "facade" на наружной стене (фонарь над дверью),
+    "top" над проходом (навес над крыльцом). Это не «мелочь на столешнице» — под ней пол.
+    Такие записи проверяются как обычные настенные (swall), а не как мелочь на столе."""
+    return len(o) > 6 and o[6] in ("facade", "top")
+
+
 def walls_of(d):
     codes = {"x", "_"} | set(d.get("walls", {}))
     out = {(x, y) for y, row in enumerate(d["ground"]) for x, c in enumerate(row) if c in codes}
@@ -60,7 +67,7 @@ def check(loc):
     cells = {}                                            # клетка -> [(индекс, имя)] мебели на полу
     for i, o in enumerate(d["props"]):
         n, x, y = o[0], o[1], o[2]
-        if len(o) > 5:
+        if len(o) > 5 and not hung(o):
             continue
         try:
             fw, fh = props.info(n)["foot"]
@@ -74,7 +81,7 @@ def check(loc):
         n, x, y = o[0], o[1], o[2]
         if n not in props.CATALOG:
             continue
-        if len(o) > 5:                                    # мелочь на столешнице
+        if len(o) > 5 and not hung(o):                    # мелочь на столешнице
             under = [(j, m) for j, m in cells.get((x, y), []) if m != n]
             bad = [m for j, m in under if j in term_idx or NOT_SURFACE.search(m)]
             ok = [m for j, m in under if j not in term_idx and SURFACE.search(m) and not NOT_SURFACE.search(m)]

@@ -1138,6 +1138,28 @@ def board_watch():
     return sign_painted(2, [("ДОСМОТР", 11), ("груз — по списку", 7)], board=(176, 170, 154))
 
 
+def wall_lamp():
+    """Фонарь на наружной стене над дверью: кованый кронштейн из фасада, под ним тот же фонарь,
+    что висит в сенях (lantern_lit) — один предмет на весь город. Висит, а не стоит: пятка
+    кронштейна прибита к стене, плечо вынесено, подкос держит. Карта ставит его флагом "facade",
+    и картинка поднимается на стену (docs/furnish/logic.md §2б)."""
+    from src import props as PP
+    lamp = PP.image("lantern_lit")
+    s = canvas(40, 54)
+    rect(s, 1, 9, 6, 18, (92, 76, 58))                                     # деревянная пятка на стене
+    rect(s, 1, 9, 6, 1, (126, 106, 82))
+    rect(s, 1, 26, 6, 1, (66, 52, 38))
+    for by in (13, 23):                                                    # кованые болты
+        px(s, 4, by, (28, 24, 20))
+    rect(s, 6, 9, 22, 2, (52, 46, 40))                                     # плечо наружу
+    rect(s, 6, 9, 22, 1, (104, 94, 84))
+    pygame.draw.line(s, (52, 46, 40), (6, 27), (25, 11), 1)                # подкос
+    rect(s, 26, 9, 2, 5, (52, 46, 40))                                     # спуск к крюку
+    px(s, 25, 14, (70, 62, 54))
+    s.blit(lamp, (21, 16))                                                 # фонарь под крюком
+    return soft_outline(s)
+
+
 def board_queue():
     """Список очереди на паром: кто за кем и сколько заплатил. Третью фамилию вычеркнули —
     эти не дождались и ушли на мост, где берут пятидесятью."""
@@ -1162,7 +1184,7 @@ def board_queue():
 
 
 _mark_full(flag, flag_vt, sign_fuel, outhouse, wallbars, climb_rope, globe, kids_drawings, jail_cell,
-           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch, board_queue)
+           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch, board_queue, wall_lamp)
 _mark_full(sign_painted, sign_nailed)
 
 # имя -> (рисунок, описание в каталоге)
@@ -1242,6 +1264,9 @@ PROPS = {
     "nd_buffer": (rail_buffer, {"foot": [1, 1], "title": "тупиковый упор"}),
     "nd_board_watch": (board_watch, {"foot": [2, 1], "title": "доска досмотра"}),
     "nd_board_queue": (board_queue, {"foot": [2, 1], "title": "список очереди на паром"}),
+    # фонарь на наружной стене: висит на кронштейне над дверью (карта ставит его флагом "facade")
+    "nd_wall_lamp": (wall_lamp, {"foot": [1, 1], "block": False, "title": "фонарь на стене",
+                                 "light": {"r": 130, "color": [255, 186, 108], "at": [0.66, 0.62], "flicker": 0.16}}),
 }
 
 

@@ -784,8 +784,13 @@ class TownMap(MapBase):
             rect.midbottom = ((x + fw / 2) * T + ox, bottom + oy)
             # 6-й элемент — поправка порядка: вещь на столе поднята (oy < 0), но рисуется после стола
             z = entry[5] if len(entry) >= 6 else 0
-            self.objects.append({"name": name, "rect": rect, "sort_y": bottom + oy + z, "foot": foot,
-                                 "container": None, "floor": inf["layer"] == "floor"})
+            # 7-й элемент "facade" — вещь висит на НАРУЖНОЙ стене (фонарь, вывеска над дверью).
+            # Картинка поднята на стену тем же oy, а ключ сортировки берётся по клетке ПЕРЕД стеной:
+            # иначе подъём съедает порядок и вещь рисуется раньше фасада и уходит за него.
+            facade = len(entry) >= 7 and entry[6] == "facade"
+            self.objects.append({"name": name, "rect": rect, "sort_y": bottom + z if facade else bottom + oy + z,
+                                 "foot": foot, "container": None, "floor": inf["layer"] == "floor",
+                                 "facade": facade})
 
         self._hang_pendants(d)
 

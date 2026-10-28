@@ -128,6 +128,7 @@ SCALE = P("nd_scale", "pk:bazaar/bazaar_1_022", foot=[2, 1])                    
 CART = P("nd_cart", "pk:bazaar/bazaar_1_023", foot=[2, 1], sight=True)          # ручная тележка
 TENT = P("nd_tent", "pk:destown/destown_3_004", foot=[3, 2], sight=True)        # шатёр путников
 AWN_TENT = P("nd_tent_awning", "pk:destown/destown_3_011", foot=[4, 2], sight=True)
+AWN_SHOP = P("nd_awning_shop", "r22_073", foot=[2, 1], block=False, scale=1.2)   # навес над крыльцом: верхний слой
 LAUNDRY = P("nd_laundry", "pk:wfarm/p3/0,0,4,3", foot=[4, 1], keybg=True)       # бельё на верёвке
 HERB = P("nd_herb", "pk:wfarm/p1/0,8,2,2", foot=[2, 1], keybg=True)             # грядка с травами
 GATE_BAR = "by_site_gate"                                  # шлагбаум-рогатка
@@ -257,6 +258,15 @@ def helpers(mk, lights):
         mk.soft_obj.add((x, y0 + 1))
         mk._reach = None
 
+    def facade(name, x, y, dx=0, dy=-74):
+        """Фонарь на НАРУЖНОЙ стене: висит на фасаде над крыльцом, а ключ сортировки берётся
+        по клетке перед стеной (7-й элемент "facade" в карте — src/townmap.py), иначе картинка
+        уходит за фасад. y — клетка перед стеной: крыльцо, тротуар, платформа."""
+        assert (x, y - 1) in mk.blocked, f"«{name}» в ({x}, {y}): за ней нет стены"
+        assert (x, y) not in mk.blocked, f"«{name}» в ({x}, {y}): на клетке перед стеной стоит предмет"
+        mk.props.append([name, x, y, dx, dy, 0, "facade"])
+        mk._reach = None
+
     def lamp(x, y, r=130, color=(255, 176, 96), flick=0.03):
         """Потолочная лампа без картинки — только для интерьеров."""
         lights.append([x * 48 + 24, y * 48 + 24, r, list(color), flick])
@@ -282,7 +292,7 @@ def helpers(mk, lights):
         mk.reserve(x, y, x, y)
 
     place.fails = []
-    return place, pbox, oskin, ptable, swall, lamp, npc, enemy
+    return place, pbox, oskin, ptable, swall, lamp, npc, enemy, facade
 
 
 def river(m, x0, y0, x1, y1):
@@ -337,7 +347,7 @@ n.floor_code("≈", *DEEP)
 n.piers = ("w",)
 n.water_codes = ("~", "≈")
 n.paint("s", 0, 0, W - 1, H - 1)
-place, pbox, oskin, ptable, swall, lamp, npc, enemy = helpers(n, [])
+place, pbox, oskin, ptable, swall, lamp, npc, enemy, facade = helpers(n, [])
 n._near_scaled = lambda x, y, r=6: False     # поштучно: никаких «сдвинул рядом» — не встал, так с причиной
 
 
@@ -359,6 +369,16 @@ def trail(pts, width=1):
 def worn(cx, cy, r=2.0, ry=None):
     """Утоптанный круг — там, где топчутся на месте: у костра, у горна, у стапеля."""
     n.blob("t", cx, cy, r, ry if ry is not None else r * 0.85, wobble=0.14)
+
+
+def awning(name, x, y, dy=-10, z=24):
+    """Навес над ступенями крыльца — верхний слой, а не floor: ступени и навес живут на одной клетке,
+    а под навесом должен быть свободный проход. z поднимает порядок отрисовки на полклетки, чтобы
+    герой, стоящий на крыльце, оказался ПОД навесом (как у навесов рынка)."""
+    n.props.append([name, x, y, 0, dy, z, "top"])
+    for t in n.footprint(name, x, y):
+        n.soft_obj.add(t)
+    n._reach = None
 
 
 # ------------------------------------------------------------ река и берег
@@ -483,7 +503,7 @@ place(SACK, 9, 38)
 n.building(14, 30, 16, 12, "planks", south=(6,))         # салун «Последний паром»
 n.portal([(20, 41), (21, 41)], "needles_saloon", (13, 21), "Салун «Последний паром»")
 place("nd_steps", 20, 42)                                # ступени на тротуар — крыльцо
-place("lantern_lit", 22, 42)                             # фонарь у двери, на крыльце
+facade("nd_wall_lamp", 22, 42)                           # фонарь на стене, справа от двери
 place("nd_sign_ferry", 15, 43, allow_reserved=True)      # вывеска на краю тротуара
 place(LAMP_ST, 23, 43, allow_reserved=True)
 place(LAMP_ST, 28, 43, allow_reserved=True)
@@ -496,8 +516,8 @@ place(SACK, 24, 42)
 n.building(33, 33, 10, 9, "brick", south=(4,))           # лавка «Всё для реки»
 n.portal([(37, 41), (38, 41)], "needles_shop", (7, 13), "Лавка «Всё для реки»")
 place("nd_steps", 37, 42)                                # крыльцо под дверью
-place("r_awning", 39, 42)                                # навес над товаром у входа
-place("lantern_lit", 41, 42)                             # фонарь у двери, на крыльце
+awning(AWN_SHOP, 37, 42, dy=12)                          # навес над ступенями — верхний слой, под ним проход
+facade("nd_wall_lamp", 41, 42)                           # фонарь на стене, справа от двери
 place("nd_sign_shop", 34, 43, allow_reserved=True)
 place(LAMP_ST, 40, 43, allow_reserved=True)
 place(CRATE_A, 32, 42)                                   # товар у лавки
@@ -509,7 +529,7 @@ place(BARREL_W, 42, 43, allow_reserved=True)
 
 n.building(48, 34, 10, 8, "concrete", south=(4,))        # контора Речной стражи — дверь заперта
 place("nd_steps", 52, 42)                                # крыльцо
-place("lantern_lit", 51, 42)                             # фонарь у двери, на крыльце
+facade("nd_wall_lamp", 51, 42, dx=-4)                    # фонарь на стене, слева от двери
 place("nd_sign_watch", 58, 43, allow_reserved=True)      # знак стражи на краю тротуара
 place("x_flag_vt", 50, 42)                               # флаг стражи на крыльце
 place(BENCH, 48, 43)                                     # скамья караульного
@@ -590,12 +610,11 @@ yard(45, 55, 47, 58)
 trail([(48, 56), (49, 56), (49, 50)])
 place(HOUSE_W2, 44, 51)                                  # 44..47 × 51..54
 place("nd_steps", 45, 55)
-place(BOAT_B, 45, 56, force=True)                        # днищем вверх на козлах
-place("crossed_planks", 45, 57, check=False)             # козлы под корпусом
-place("crossed_planks", 47, 57, check=False)
+place(BOAT_B, 45, 56, force=True)                        # днищем вверх на подкладках
+place("barrel_lying_a", 45, 57)                          # подпёрли бочками — их же катают на спуск
+place("barrel_lying_b", 46, 57)
 place(BARREL_W, 47, 55)                                  # смола
-place(PLANKS, 45, 58)
-place(ROPE, 47, 58)
+place(ROPE, 47, 58)                                      # бухта верёвки — конопатить швы
 # двор с огородом
 fence_v(54, 57, 61)
 fence_h(50, 53, 61)
@@ -608,6 +627,16 @@ place(HERB, 52, 60)                                      # грядка с тр�
 place(BUCKET, 52, 58)
 place(SACK, 51, 59)
 place(BARREL_W, 53, 58)
+
+# ------------------------------------------------------------ колодец за дворами (полоса y61..66)
+# Речная вода несёт лихорадку (за церковью — детские могилы), поэтому и дворы горожан, и табор берут воду
+# здесь: колодец с крышкой, корыто, ведро. Полоса песка живёт одной дорогой — две тропы сходятся к колодцу.
+trail([(49, 60), (49, 62), (47, 63)])                    # от прохода между дворами к колодцу
+trail([(46, 64), (46, 66), (43, 68), (40, 71), (36, 72), (33, 73)])   # и вниз, к костру табора
+place(WELL, 46, 63)                                      # колодец: сюда ходят и дворы, и табор
+place(TROUGH, 44, 64)                                    # корыто — напиться и постирать
+place(BUCKET, 47, 64)                                    # ведро на земле у сруба
+place(ROPE, 48, 64)                                      # бухта верёвки для бадьи
 
 # ================================================================ стоянка ожидающих
 # Те, кому не хватает пяти крышек и кто не пойдёт на мост, живут тут неделями: две кучки шатров вокруг
@@ -725,7 +754,7 @@ n.paint("w", 16, 8, 42, 9)                               # платформа
 n.building(24, 2, 16, 6, "brick", south=(8,))
 n.portal([(32, 7), (33, 7)], "needles_depot", (14, 17), "Вокзал Санта-Фе")
 place("nd_steps", 32, 8)                                 # ступени к двери вокзала
-place("lantern_lit", 34, 8)                              # фонарь у двери, на платформе
+facade("nd_wall_lamp", 34, 8, dy=-80)                    # фонарь на стене вокзала, над платформой
 place("nd_sign_station", 23, 9, allow_reserved=True)     # вывеска станции
 place("nd_board_train", 29, 9, allow_reserved=True)      # расписание: 24.10.2077 — не пришёл
 place(BENCH, 18, 8)
@@ -1066,6 +1095,14 @@ place(OUTHOUSE, 57, 31)
 place(BUCKET, 55, 31)
 place(LANTERN_POST, 47, 33, allow_reserved=True)
 
+# ------------------------------------------------------------ водопой у конторы (проулок x58..59)
+# Лошади тех, кто пришёл в контору за пропуском или ждёт досмотра, стоят в глухом проулке у её восточной
+# стены, а не на плацу: коновязь, колода-поилка, ведро и клок сена. Протоптано от тротуара.
+trail([(59, 42), (59, 40)])                              # от тротуара в проулок
+place(HITCH, 58, 36)                                     # коновязь у стены конторы
+place(TROUGH, 58, 39)                                    # поилка: воду носят из городского колодца
+place(HAY, 58, 41, check=False)                          # сено, пока хозяин внутри
+
 # ================================================================ топливный двор у переправы
 # Дрова и уголь для пароходов и для города: поленницы, бочки со смолой, телега. Проезд к товарной
 # пристани (x66..67) остаётся свободным — по нему и возят.
@@ -1075,6 +1112,9 @@ place("firewood", 61, 35)
 place(BARRELS, 69, 33)
 place(BARREL_W, 72, 34)
 place(CART, 62, 38)
+place("plank_block", 70, 36)                             # штабель шпал — под пароход
+place(JUNK, 73, 37)                                      # угольная куча
+place(BARRELS, 64, 40)                                   # бочки со смолой и маслом
 place("r_logs", 75, 39, check=False)
 place(HAY, 62, 41)
 place(CRATE_B, 69, 42)
@@ -1092,6 +1132,9 @@ place(BARREL_W, 80, 34)
 place(OARS, 82, 34)
 place(ROPE, 84, 34)
 place(CRATE_FISH, 88, 33)
+place(TABLE, 86, 37)                                     # стол, на котором вяжут сеть
+place(STOOL, 85, 37)                                     # табурет сетивщика
+place(CRABPOT, 81, 37)                                   # верша в работе
 place(NET, 79, 40)
 place(CRABPOT, 83, 40)
 place(CRATE_A, 90, 40)
