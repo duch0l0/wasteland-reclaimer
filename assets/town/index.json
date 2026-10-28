@@ -5967,5 +5967,14 @@
    78
   ],
   "made_by": "tools/make_props.py"
+ },
+ "nd_board_queue": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   78
+  ],
+  "made_by": "tools/make_props.py"
  }
 }

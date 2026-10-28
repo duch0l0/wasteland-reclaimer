@@ -1138,8 +1138,31 @@ def board_watch():
     return sign_painted(2, [("ДОСМОТР", 11), ("груз — по списку", 7)], board=(176, 170, 154))
 
 
+def board_queue():
+    """Список очереди на паром: кто за кем и сколько заплатил. Третью фамилию вычеркнули —
+    эти не дождались и ушли на мост, где берут пятидесятью."""
+    W = 2 * 48
+    s = canvas(W, 78)
+    for x in (7, W - 13):
+        _shadow(s, x - 4, 71, 15, 6)
+        rect(s, x, 42, 7, 32, (104, 72, 42))
+        rect(s, x, 42, 1, 32, (146, 110, 68))
+    rect(s, 2, 2, W - 4, 42, (224, 218, 198))
+    rect(s, 2, 2, W - 4, 2, (240, 236, 218))
+    pygame.draw.rect(s, (122, 88, 52), (2, 2, W - 4, 42), 1)
+    f0 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 8)
+    f1 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 8)
+    s.blit(f0.render("ПАРОМ · ОЧЕРЕДЬ", False, (62, 58, 50)), (6, 6))
+    pygame.draw.line(s, (156, 146, 122), (5, 19), (W - 6, 19), 1)
+    for i, line in enumerate(("1  ХЭНК — 5", "2  ЭЛЛА С ДЕТЬМИ", "3  СЕМЬЯ ФРАЙ")):
+        y = 22 + i * 8
+        s.blit(f1.render(line, False, (74, 68, 58)), (7, y))
+    pygame.draw.line(s, (150, 44, 34), (6, 43), (62, 43), 2)          # третью вычеркнули
+    return soft_outline(s)
+
+
 _mark_full(flag, flag_vt, sign_fuel, outhouse, wallbars, climb_rope, globe, kids_drawings, jail_cell,
-           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch)
+           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch, board_queue)
 _mark_full(sign_painted, sign_nailed)
 
 # имя -> (рисунок, описание в каталоге)
@@ -1218,6 +1241,7 @@ PROPS = {
     "nd_barge": (barge, {"foot": [5, 2], "sight": True, "block": False, "layer": "floor"}),
     "nd_buffer": (rail_buffer, {"foot": [1, 1], "title": "тупиковый упор"}),
     "nd_board_watch": (board_watch, {"foot": [2, 1], "title": "доска досмотра"}),
+    "nd_board_queue": (board_queue, {"foot": [2, 1], "title": "список очереди на паром"}),
 }
 
 
