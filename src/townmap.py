@@ -727,6 +727,7 @@ class TownMap(MapBase):
         self.width, self.height = d["w"], d["h"]
         self.ground = d["ground"]
         self._map_dir = None if isinstance(path, dict) else os.path.dirname(path)
+        self._map_id = None if isinstance(path, dict) else os.path.splitext(os.path.basename(path))[0]
         self.floor_src = dict(d.get("floors") or {})   # код → картинки: по имени решается звук шага (src/stepsound.py)
         self.style = d.get("style", "town")
         self.dark = d.get("dark", False)          # под землёй: тьма по краям экрана
@@ -1631,7 +1632,11 @@ class TownMap(MapBase):
                  or o["name"].endswith(("_hatch", "_ladder_up")) for t in o["foot"]}
         if tiles & hatch:
             return []
-        if any("_" in row for row in self.ground) or self._is_interior_map(p["to"]):
+        here_in, there_in = any("_" in row for row in self.ground), self._is_interior_map(p["to"])
+        # вход в убежище и выход из него — со стрелкой (автор 28.10); между этажами одного убежища — без
+        here, there = (self._map_id or "").split("_")[0], p["to"].split("_")[0]
+        vault = "vault" in here + there and (here != there or here_in != there_in)
+        if (here_in or there_in) and not vault:
             return []
         # клетки под дверью/фасадом (не напольный предмет): стрелку там закроет картинка двери
         covered = {tuple(t) for o in self.objects if not o["floor"] and o["name"] != "x_pendant" for t in o["foot"]}
