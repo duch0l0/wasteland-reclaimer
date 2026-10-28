@@ -5841,5 +5841,131 @@
    136
   ],
   "made_by": "tools/make_cistern.py"
+ },
+ "nd_sign_ferry": {
+  "page": null,
+  "rect": null,
+  "size": [
+   288,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_shop": {
+  "page": null,
+  "rect": null,
+  "size": [
+   288,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_watch": {
+  "page": null,
+  "rect": null,
+  "size": [
+   192,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_church": {
+  "page": null,
+  "rect": null,
+  "size": [
+   192,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_station": {
+  "page": null,
+  "rect": null,
+  "size": [
+   384,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_board_train": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   88
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_board_prices": {
+  "page": null,
+  "rect": null,
+  "size": [
+   192,
+   80
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_nofish": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   80
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_steps": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   26
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_glow_fish": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   40
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_charred_boat": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   44
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_barge": {
+  "page": null,
+  "rect": null,
+  "size": [
+   240,
+   100
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_buffer": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   48
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_board_watch": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   78
+  ],
+  "made_by": "tools/make_props.py"
  }
 }

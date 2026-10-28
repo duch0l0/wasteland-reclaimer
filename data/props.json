@@ -5422,6 +5422,143 @@
     1
    ],
    "sight": false
+  },
+  "nd_sign_ferry": {
+   "img": "nd_sign_ferry",
+   "foot": [
+    3,
+    1
+   ],
+   "title": "вывеска салуна",
+   "scale": 0.5
+  },
+  "nd_sign_shop": {
+   "img": "nd_sign_shop",
+   "foot": [
+    3,
+    1
+   ],
+   "title": "вывеска лавки",
+   "scale": 0.5
+  },
+  "nd_sign_watch": {
+   "img": "nd_sign_watch",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "вывеска стражи",
+   "scale": 0.5
+  },
+  "nd_sign_church": {
+   "img": "nd_sign_church",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "вывеска церкви",
+   "scale": 0.5
+  },
+  "nd_sign_station": {
+   "img": "nd_sign_station",
+   "foot": [
+    4,
+    1
+   ],
+   "title": "вывеска вокзала",
+   "scale": 0.5
+  },
+  "nd_board_train": {
+   "img": "nd_board_train",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "расписание поездов"
+  },
+  "nd_board_prices": {
+   "img": "nd_board_prices",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "дощечка с ценой",
+   "scale": 0.5
+  },
+  "nd_sign_nofish": {
+   "img": "nd_sign_nofish",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "дощечка",
+   "scale": 0.5
+  },
+  "nd_steps": {
+   "img": "nd_steps",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "layer": "floor"
+  },
+  "nd_glow_fish": {
+   "img": "nd_glow_fish",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "light": {
+    "r": 70,
+    "color": [
+     150,
+     240,
+     160
+    ],
+    "at": [
+     0.5,
+     0.35
+    ],
+    "flicker": 0.06
+   }
+  },
+  "nd_charred_boat": {
+   "img": "nd_charred_boat",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "layer": "floor"
+  },
+  "nd_barge": {
+   "img": "nd_barge",
+   "foot": [
+    5,
+    2
+   ],
+   "sight": true,
+   "block": false,
+   "layer": "floor"
+  },
+  "nd_buffer": {
+   "img": "nd_buffer",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "тупиковый упор"
+  },
+  "nd_board_watch": {
+   "img": "nd_board_watch",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "доска досмотра"
   }
  }
 }

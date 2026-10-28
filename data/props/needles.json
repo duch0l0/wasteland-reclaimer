@@ -22,17 +22,6 @@
 "layer": "floor",
 "keybg": true
 },
-"nd_sailboat": {
-"img": "pk:fishv/p3/4,10,4,2",
-"block": false,
-"sight": false,
-"foot": [
-4,
-2
-],
-"layer": "floor",
-"keybg": true
-},
 "nd_fish_stall": {
 "img": "pk:fishv/p3/8,8,2,2",
 "block": true,
@@ -60,6 +49,15 @@
 1
 ]
 },
+"nd_fish_table": {
+"img": "pk:fishv/p3/8,9,2,1",
+"block": true,
+"sight": true,
+"foot": [
+2,
+1
+]
+},
 "nd_lighthouse": {
 "img": "pk:fishv/p3/8,10,1,2",
 "block": true,
@@ -70,17 +68,8 @@
 ],
 "keybg": true
 },
-"nd_boatshed": {
-"img": "pk:fishv/p4/12,8,2,3",
-"block": true,
-"sight": true,
-"foot": [
-2,
-2
-]
-},
-"nd_boatshed_b": {
-"img": "pk:fishv/p4/13,12,2,3",
+"nd_shed": {
+"img": "pk:fishv/p3/6,0,2,2",
 "block": true,
 "sight": true,
 "foot": [
@@ -106,6 +95,15 @@
 2
 ]
 },
+"nd_house_boarded": {
+"img": "pk:fishv/p3/4,0,2,2",
+"block": true,
+"sight": true,
+"foot": [
+2,
+2
+]
+},
 "nd_house_thatch": {
 "img": "pk:fishv/p3/0,4,2,2",
 "block": true,
@@ -116,7 +114,16 @@
 ]
 },
 "nd_house_thatch2": {
-"img": "pk:fishv/p3/4,4,2,2",
+"img": "pk:fishv/p3/4,4,3,2",
+"block": true,
+"sight": true,
+"foot": [
+3,
+2
+]
+},
+"nd_stable": {
+"img": "pk:fishv/p3/6,0,2,2",
 "block": true,
 "sight": true,
 "foot": [
@@ -173,7 +180,172 @@
 "foot": [
 2,
 1
+],
+"scale": 0.62
+},
+"nd_rope": {
+"img": "pk:fishv/p3/13,6,1,1",
+"block": false,
+"sight": false,
+"layer": "floor"
+},
+"nd_buoy": {
+"img": "pk:fishv/p3/15,6,1,1",
+"block": false,
+"sight": false
+},
+"nd_crabpot": {
+"img": "pk:fishv/fishv_1_019",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
 ]
+},
+"nd_bucket": {
+"img": "pk:fishv/fishv_1_067",
+"block": false,
+"sight": false,
+"scale": 0.5
+},
+"nd_planks": {
+"img": "pk:fishv/fishv_1_006",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"nd_pier_rail": {
+"img": "pk:fishv/p3/8,7,1,1",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"nd_oar_one": {
+"img": "pk:fishv/p3/12,13,1,1",
+"block": false,
+"sight": false
+},
+"nd_oars_pair": {
+"img": "pk:fishv/p1/2,6,2,2",
+"block": false,
+"sight": false
+},
+"nd_sign_arrow": {
+"img": "pk:fishv/p3/11,12,1,1",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+],
+"keybg": true
+},
+"nd_gull": {
+"img": "pk:fishv/p4/14,1,1,1",
+"block": false,
+"sight": false
+},
+"nd_gull_b": {
+"img": "pk:fishv/p4/12,2,1,1",
+"block": false,
+"sight": false
+},
+"nd_rock": {
+"img": "pk:fishv/p3/9,6,1,1",
+"block": true,
+"sight": false,
+"keybg": true
+},
+"nd_rock_b": {
+"img": "pk:fishv/p3/13,3,1,1",
+"block": true,
+"sight": false,
+"keybg": true
+},
+"nd_rock_c": {
+"img": "pk:fishv/p3/11,13,1,2",
+"block": true,
+"sight": false,
+"keybg": true
+},
+"nd_bones_s": {
+"img": "r21_027",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor",
+"scale": 0.5
+},
+"nd_rowboat": {
+"img": "pk:fishv/p2/6,12,2,4",
+"block": false,
+"sight": false,
+"foot": [
+2,
+3
+],
+"layer": "floor"
+},
+"nd_ferry": {
+"img": "pk:fishv/p4/12,4,4,2",
+"block": false,
+"sight": false,
+"foot": [
+4,
+2
+],
+"layer": "floor",
+"keybg": true
+},
+"nd_skiff": {
+"img": "pk:fishv/p4/12,6,4,2",
+"block": false,
+"sight": false,
+"foot": [
+4,
+2
+],
+"layer": "floor",
+"keybg": true
+},
+"nd_net_rack": {
+"img": "pk:fishv/p2/12,4,2,2",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"nd_crate_fish": {
+"img": "pk:fishv/p2/4,0,2,1",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"nd_fisher_hut": {
+"img": "pk:fishv/p4/12,8,2,3",
+"block": true,
+"sight": true,
+"foot": [
+3,
+2
+],
+"scale": 1.4,
+"keybg": true
 },
 "nd_container_r": {
 "img": "pk:wport/wport_2_007",
@@ -260,13 +432,101 @@
 "search": "junk",
 "title": "куча хлама"
 },
-"nd_stagecoach": {
-"img": "pk:west/west_1_011",
+"nd_cleat": {
+"img": "pk:wport/wport_1_030",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"nd_track": {
+"img": "pk:wrail/p1/4,4,4,2",
+"block": false,
+"sight": false,
+"layer": "floor"
+},
+"nd_freight": {
+"img": "pk:wrail/p1/10,12,2,1",
+"block": true,
+"sight": true,
+"foot": [
+2,
+1
+]
+},
+"nd_wagon_tilt": {
+"img": "pk:wrail/p1/13,14,2,1",
+"block": true,
+"sight": true,
+"foot": [
+2,
+1
+]
+},
+"nd_suitcases": {
+"img": "pk:wrail/wrail_1_014",
+"block": true,
+"sight": false,
+"search": "bag",
+"title": "чемоданы"
+},
+"nd_lamp_street": {
+"img": "pk:town50/town50_1_120",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+],
+"light": {
+"r": 190,
+"color": [
+255,
+176,
+96
+],
+"at": [
+0.5,
+0.08
+]
+}
+},
+"nd_fence_rail": {
+"img": "pk:west/west_1_013",
 "block": true,
 "sight": false,
 "foot": [
 2,
 1
+]
+},
+"nd_fence_v": {
+"img": "pk:west/west_1_015",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"nd_fence_post": {
+"img": "pk:west/west_1_014",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"nd_stagecoach": {
+"img": "pk:west/west_1_012",
+"block": true,
+"sight": true,
+"foot": [
+6,
+2
 ]
 },
 "nd_trough": {
@@ -310,8 +570,162 @@
 "block": false,
 "sight": false
 },
-"nd_wagon": {
-"img": "pk:wrail/p1/10,12,2,1",
+"nd_hay": {
+"img": "pk:west/west_1_004",
+"block": false,
+"sight": false
+},
+"nd_forge": {
+"img": "pk:west/west_7_043",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+],
+"light": {
+"r": 120,
+"color": [
+255,
+130,
+60
+],
+"at": [
+0.5,
+0.6
+],
+"flicker": 0.6
+}
+},
+"nd_hitch": {
+"img": "pk:west/west_7_017",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"nd_well": {
+"img": "pk:west/west_7_024",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"nd_pump": {
+"img": "pk:west/west_7_025",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"nd_wagon_big": {
+"img": "pk:west/west_1_012",
+"block": true,
+"sight": true,
+"foot": [
+6,
+2
+]
+},
+"nd_scale": {
+"img": "pk:bazaar/bazaar_1_022",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"nd_cart": {
+"img": "pk:bazaar/bazaar_1_023",
+"block": true,
+"sight": true,
+"foot": [
+2,
+1
+]
+},
+"nd_tent": {
+"img": "pk:destown/destown_3_004",
+"block": true,
+"sight": true,
+"foot": [
+3,
+2
+]
+},
+"nd_tent_awning": {
+"img": "pk:destown/destown_3_011",
+"block": true,
+"sight": true,
+"foot": [
+4,
+2
+]
+},
+"nd_laundry": {
+"img": "pk:wfarm/p3/0,0,4,3",
+"block": true,
+"sight": false,
+"foot": [
+4,
+1
+],
+"keybg": true
+},
+"nd_herb": {
+"img": "pk:wfarm/p1/0,8,2,2",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+],
+"keybg": true
+},
+"nd_cabinet": {
+"img": "pk:west/west_2_110",
+"block": true,
+"sight": true,
+"search": "shelf",
+"title": "буфет"
+},
+"nd_clock": {
+"img": "pk:west/west_2_019",
+"block": true,
+"sight": true
+},
+"nd_safe": {
+"img": "pk:west/west_2_105",
+"block": true,
+"sight": false,
+"search": "military",
+"title": "сейф"
+},
+"nd_bookcase": {
+"img": "pk:west/west_2_116",
+"block": true,
+"sight": true,
+"search": "shelf",
+"title": "книжный шкаф"
+},
+"nd_table": {
+"img": "pk:west/west_2_000",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"nd_poker": {
+"img": "pk:west/west_2_020",
 "block": true,
 "sight": false,
 "foot": [
@@ -337,53 +751,6 @@
 1
 ]
 },
-"nd_bookcase": {
-"img": "pk:west/west_2_116",
-"block": true,
-"sight": true,
-"search": "shelf",
-"title": "книжный шкаф"
-},
-"nd_cabinet": {
-"img": "pk:west/west_2_110",
-"block": true,
-"sight": true,
-"search": "shelf",
-"title": "буфет"
-},
-"nd_table": {
-"img": "pk:west/west_2_000",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_poker": {
-"img": "pk:west/west_2_020",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_chair": {
-"img": "pk:west/west_2_001",
-"block": true,
-"sight": false
-},
-"nd_stove": {
-"img": "pk:west/west_2_018",
-"block": true,
-"sight": false
-},
-"nd_clock": {
-"img": "pk:west/west_2_019",
-"block": true,
-"sight": true
-},
 "nd_bed": {
 "img": "pk:west/west_2_005",
 "block": true,
@@ -393,172 +760,22 @@
 2
 ]
 },
-"nd_rug": {
-"img": "pk:west/west_2_060",
-"block": false,
-"sight": false,
-"layer": "floor",
-"keybg": true
-},
-"nd_safe": {
-"img": "pk:west/west_2_105",
+"nd_stove": {
+"img": "pk:west/west_2_018",
 "block": true,
-"sight": false,
-"search": "military",
-"title": "сейф"
-},
-"nd_suitcases": {
-"img": "pk:wrail/wrail_1_014",
-"block": true,
-"sight": false,
-"search": "bag",
-"title": "чемоданы"
-},
-"nd_pile": {
-"img": "pk:fishv/p1/9,15,1,1",
-"block": false,
 "sight": false
+},
+"nd_skin": {
+"img": "pk:west/west_1_004",
+"block": false,
+"sight": false,
+"layer": "floor"
 },
 "x_door": {
 "img": "pk:west/p2/12,6,1,2",
 "block": false,
 "sight": false,
 "layer": "floor"
-},
-"nd_track": {
-"img": "pk:wrail/p1/4,4,4,2",
-"block": false,
-"sight": false,
-"layer": "floor"
-},
-"nd_freight": {
-"img": "pk:wrail/p1/10,12,2,1",
-"block": true,
-"sight": true,
-"foot": [
-2,
-1
-],
-"scale": 1.5
-},
-"nd_fence": {
-"img": "pk:fishv/p4/12,0,4,1",
-"block": true,
-"sight": false,
-"foot": [
-4,
-1
-],
-"keybg": true
-},
-"nd_rack_fish": {
-"img": "pk:fishv/p1/6,10,2,2",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_rack_fish_b": {
-"img": "pk:fishv/p1/8,10,2,2",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_net_rack": {
-"img": "pk:fishv/p2/12,4,2,2",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_gull": {
-"img": "pk:fishv/p4/14,1,1,1",
-"block": false,
-"sight": false
-},
-"nd_gull_b": {
-"img": "pk:fishv/p4/12,2,1,1",
-"block": false,
-"sight": false
-},
-"nd_rowboat": {
-"img": "pk:fishv/p2/6,12,2,4",
-"block": false,
-"sight": false,
-"foot": [
-2,
-3
-],
-"layer": "floor"
-},
-"nd_ferry": {
-"img": "pk:fishv/p4/12,4,4,2",
-"block": false,
-"sight": false,
-"foot": [
-4,
-2
-],
-"layer": "floor",
-"keybg": true
-},
-"nd_skiff": {
-"img": "pk:fishv/p4/12,6,4,2",
-"block": false,
-"sight": false,
-"foot": [
-4,
-2
-],
-"layer": "floor",
-"keybg": true
-},
-"nd_rock": {
-"img": "pk:fishv/p3/9,6,1,1",
-"block": true,
-"sight": false,
-"keybg": true
-},
-"nd_rock_b": {
-"img": "pk:fishv/p3/13,3,1,1",
-"block": true,
-"sight": false,
-"keybg": true
-},
-"nd_rock_c": {
-"img": "pk:fishv/p3/11,13,1,2",
-"block": true,
-"sight": false,
-"keybg": true
-},
-"nd_boathouse_big": {
-"img": "pk:fishv/p4/12,12,4,4",
-"block": true,
-"sight": true,
-"foot": [
-6,
-3
-],
-"scale": 1.6,
-"keybg": true
-},
-"nd_fisher_hut": {
-"img": "pk:fishv/p4/12,8,2,3",
-"block": true,
-"sight": true,
-"foot": [
-3,
-2
-],
-"scale": 1.6,
-"keybg": true
 },
 "nd_rail": {
 "img": "pk:wrail/p2/12,6,2,1",
@@ -761,15 +978,6 @@
 },
 "nd_basket": {
 "img": "pk:fishv/p1/12,2,2,2",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_crate_fish": {
-"img": "pk:fishv/p2/4,0,2,1",
 "block": true,
 "sight": false,
 "foot": [

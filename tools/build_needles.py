@@ -2,23 +2,31 @@
 Нидлс — переправа через Колорадо, конец первого акта (реальный город на I-40 у границы Аризоны).
 Сценарий — docs/story.md, раздел 9.
 
-  needles          «Нидлс: Пристань» (72×50): трасса I-40 с запада, станция Санта-Фе (старый вокзал,
-                   ж/д пути), Главная улица с салуном «Последний паром», лавкой и церковью, на востоке —
-                   река Колорадо: пристань с лодками, рыбный рынок, лодочные сараи, паром Мамаши Кейт.
-                   К северу от пристани — блокпост на мосту (Речная стража).
+  needles          «Нидлс: Пристань» (112×78): I-40 с запада и Главная улица — салун «Последний паром»,
+                   лавка «Всё для реки», контора Речной стражи; к югу — церковь проповедника Эли, дома,
+                   кладбище, стоянка ожидающих; на севере — вокзал Санта-Фе с путями и брошенными
+                   вагонами, склад речников с контейнерами, застава на тракте к мосту; на востоке —
+                   Колорадо: набережная, рыбный рынок, пристань с паромом «Упрямая Мэри», мастерская,
+                   рыбацкие хижины, маяк.
   needles_bridge   «Мост через Колорадо» (64×30): обрушенный пролёт, блокпост Речной стражи (капитан
                    Морроу, пошлина), баррикады из контейнеров и грузовиков, на том берегу — Аризона.
   needles_saloon   салун «Последний паром» (интерьер): стойка, столы, сцена, комнаты наверху — проход.
   needles_depot    вокзал Санта-Фе (интерьер): зал ожидания, касса, багажное отделение — логово
                    речных ящеров, выбравшихся через сток.
+  needles_shop     лавка «Всё для реки» (интерьер).
+  needles_church   церковь проповедника Эли (интерьер).
 
 Наборы: wasteland-port (wport), medieval-coastal-fishing-village (fishv), modern-port (mport),
-wasteland-railway-station (wrail), wild-west (west), 1950s town (town50), small bar (sbar).
+wasteland-railway-station (wrail), wild-west (west), 1950s town (town50), bazaar (bazaar), desert-town
+(destown). Свои вывески, ступени, баржа и обгоревшая лодка — tools/make_props.py (nd_*).
 Запуск из папки game_project:  .venv/bin/python tools/build_needles.py
 """
 import json
+import os
+import math as _m
 
 from citykit import City, CityMap
+from src import props as _P
 
 city = City("needles", "Нидлс")
 
@@ -33,59 +41,121 @@ def cells(page, pts):
 
 
 # ------------------------------------------------------------ объекты
+# рыбацкая деревня (fishv): лодки, хижины, прилавки, сеть, маяк
 BOAT = P("nd_boat", "pk:fishv/p3/0,10,2,1", foot=[2, 1], block=False, layer="floor", keybg=True)
 BOAT_B = P("nd_boat_b", "pk:fishv/p3/0,11,2,1", foot=[2, 1], block=False, layer="floor", keybg=True)
-SAILBOAT = P("nd_sailboat", "pk:fishv/p3/4,10,4,2", foot=[4, 2], block=False, layer="floor", keybg=True)
-FISH_STALL = P("nd_fish_stall", "pk:fishv/p3/8,8,2,2", foot=[2, 1], sight=True)
-FISH_STALL_B = P("nd_fish_stall_b", "pk:fishv/p3/10,8,2,2", foot=[2, 1], sight=True)
-MEAT_STALL = P("nd_meat_stall", "pk:fishv/p3/10,10,2,2", foot=[2, 1], sight=True)
+FISH_STALL = P("nd_fish_stall", "pk:fishv/p3/8,8,2,2", foot=[2, 1], sight=True)      # синий навес
+FISH_STALL_B = P("nd_fish_stall_b", "pk:fishv/p3/10,8,2,2", foot=[2, 1], sight=True)  # холщовый навес
+MEAT_STALL = P("nd_meat_stall", "pk:fishv/p3/10,10,2,2", foot=[2, 1], sight=True)     # красный навес
+FISH_TABLE = P("nd_fish_table", "pk:fishv/p3/8,9,2,1", foot=[2, 1], sight=True)       # стол с рыбой
 LIGHTHOUSE = P("nd_lighthouse", "pk:fishv/p3/8,10,1,2", foot=[1, 1], sight=True, keybg=True)
-SHED = P("nd_boatshed", "pk:fishv/p4/12,8,2,3", foot=[2, 2], sight=True)
-SHED_B = P("nd_boatshed_b", "pk:fishv/p4/13,12,2,3", foot=[2, 2], sight=True)
-HOUSE_W = P("nd_house_wood", "pk:fishv/p3/0,0,2,2", foot=[2, 2], sight=True)
+SHED = P("nd_shed", "pk:fishv/p3/6,0,2,2", foot=[2, 2], sight=True)        # сарай с воротами
+HOUSE_W = P("nd_house_wood", "pk:fishv/p3/0,0,2,2", foot=[2, 2], sight=True)          # масштаб из prop_scale (buildings): 4×4 клетки
 HOUSE_W2 = P("nd_house_wood2", "pk:fishv/p3/2,0,2,2", foot=[2, 2], sight=True)
+HOUSE_C = P("nd_house_boarded", "pk:fishv/p3/4,0,2,2", foot=[2, 2], sight=True)   # без двери
 HOUSE_T = P("nd_house_thatch", "pk:fishv/p3/0,4,2,2", foot=[2, 2], sight=True)
-HOUSE_T2 = P("nd_house_thatch2", "pk:fishv/p3/4,4,2,2", foot=[2, 2], sight=True)
+HOUSE_T2 = P("nd_house_thatch2", "pk:fishv/p3/4,4,3,2", foot=[3, 2], sight=True)   # 6×4, длинная веранда
+STABLE = P("nd_stable", "pk:fishv/p3/6,0,2,2", foot=[2, 2], sight=True)   # 4×4: конюшня с воротами
 NET = P("nd_net", "pk:fishv/fishv_1_012", block=False)
-FISH_RACK = P("nd_fish_rack", "pk:fishv/fishv_1_078", foot=[2, 1])
+FISH_RACK = P("nd_fish_rack", "pk:fishv/fishv_1_078", foot=[2, 1])          # вешала с рыбой
 FISH_RACK_B = P("nd_fish_rack_b", "pk:fishv/fishv_1_108", foot=[2, 1])
 ANCHOR = P("nd_anchor", "pk:fishv/fishv_1_027")
 BARREL = P("nd_barrel", "pk:fishv/fishv_1_057", search="junk", title="бочка")
 CRATE = P("nd_crate", "pk:fishv/fishv_1_059", search="crate", title="ящик")
-LANTERN_POST = "lamp_post"                                  # высокий уличный фонарь (свет описан в каталоге)
-WRECK = P("nd_wreck", "pk:fishv/fishv_1_000", foot=[2, 1])
+WRECK = P("nd_wreck", "pk:fishv/fishv_1_000", foot=[2, 1], scale=0.62)       # брошенный корпус (по масштабу)
+ROPE = P("nd_rope", "pk:fishv/p3/13,6,1,1", block=False, layer="floor")     # моток каната
+BUOY = P("nd_buoy", "pk:fishv/p3/15,6,1,1", block=False)
+CRABPOT = P("nd_crabpot", "pk:fishv/fishv_1_019", foot=[1, 1])              # верша
+BUCKET = P("nd_bucket", "pk:fishv/fishv_1_067", block=False, scale=0.5)   # ведро — не с человека
+PLANKS = P("nd_planks", "pk:fishv/fishv_1_006", foot=[2, 1])                # штабель досок
+RAIL_PIER = P("nd_pier_rail", "pk:fishv/p3/8,7,1,1", foot=[1, 1])           # ограда причала
+OARS = P("nd_oar_one", "pk:fishv/p3/12,13,1,1", block=False)                # одно весло
+OARS_PAIR = P("nd_oars_pair", "pk:fishv/p1/2,6,2,2", block=False)          # пара вёсел на стене
+SIGN_ARROW = P("nd_sign_arrow", "pk:fishv/p3/11,12,1,1", foot=[1, 1], keybg=True)
+GULL = P("nd_gull", "pk:fishv/p4/14,1,1,1", block=False)
+GULL_B = P("nd_gull_b", "pk:fishv/p4/12,2,1,1", block=False)
+ROCK_A = P("nd_rock", "pk:fishv/p3/9,6,1,1", keybg=True)
+ROCK_B = P("nd_rock_b", "pk:fishv/p3/13,3,1,1", keybg=True)
+ROCK_C = P("nd_rock_c", "pk:fishv/p3/11,13,1,2", keybg=True)
+BONES_S = P("nd_bones_s", "r21_027", foot=[1, 1], scale=0.5, block=False, layer="floor")   # кости по масштабу
+ROWBOAT = P("nd_rowboat", "pk:fishv/p2/6,12,2,4", foot=[2, 3], block=False, layer="floor")
+FERRY = P("nd_ferry", "pk:fishv/p4/12,4,4,2", foot=[4, 2], block=False, layer="floor", keybg=True)
+SKIFF = P("nd_skiff", "pk:fishv/p4/12,6,4,2", foot=[4, 2], block=False, layer="floor", keybg=True)
+NETS = P("nd_net_rack", "pk:fishv/p2/12,4,2,2", foot=[2, 1])                # вешала под сеть
+CRATE_FISH = P("nd_crate_fish", "pk:fishv/p2/4,0,2,1", foot=[2, 1])
+HUT = P("nd_fisher_hut", "pk:fishv/p4/12,8,2,3", foot=[3, 2], sight=True, scale=1.4, keybg=True)
+
+# порт (wport): контейнеры, краны, тягачи, кнехты
 CONT_R = P("nd_container_r", "pk:wport/wport_2_007", foot=[3, 2], sight=True)
 CONT_B = P("nd_container_b", "pk:wport/wport_2_010", foot=[3, 2], sight=True)
 CONT_G = P("nd_container_g", "pk:wport/wport_2_045", foot=[3, 2], sight=True)
 TRUCK = P("nd_truck", "pk:wport/wport_1_000", foot=[2, 2], sight=True)
-TRUCK_B = P("nd_truck_b", "pk:wport/wport_4_004", foot=[4, 2], sight=True)
+TRUCK_B = P("nd_truck_b", "pk:wport/wport_4_004", foot=[4, 2], sight=True)      # цистерна
 TIRES = P("nd_tires", "pk:wport/wport_1_013", foot=[2, 1])
 BARRELS = P("nd_barrels", "pk:wport/wport_1_055", foot=[2, 1], search="junk", title="бочки")
-CRANE = P("nd_crane", "pk:wport/wport_3_045", foot=[2, 2], sight=True)
+CRANE = P("nd_crane", "pk:wport/wport_3_045", foot=[2, 2], sight=True)           # кран-балка
 JUNK = P("nd_junk", "pk:wport/wport_3_013", foot=[2, 1], search="junk", title="куча хлама")
-STAGECOACH = P("nd_stagecoach", "pk:west/west_1_011", foot=[2, 1])
+CLEAT = P("nd_cleat", "pk:wport/wport_1_030", foot=[1, 1])                       # кнехт
+
+# железная дорога (wrail): путь, вагоны, сцеп
+TRACK = P("nd_track", "pk:wrail/p1/4,4,4,2", block=False, layer="floor")
+WAGON = P("nd_freight", "pk:wrail/p1/10,12,2,1", foot=[2, 1], sight=True)        # платформа
+WAGON_TILT = P("nd_wagon_tilt", "pk:wrail/p1/13,14,2,1", foot=[2, 1], sight=True)  # опрокинутая
+SUITCASES = P("nd_suitcases", "pk:wrail/wrail_1_014", search="bag", title="чемоданы")
+
+# улица (west / town50 / bazaar / destown)
+BENCH = "bench_7"                                          # скамья лицом к камере
+LANTERN_POST = "lamp_post"                                 # высокий уличный фонарь
+LAMP_ST = P("nd_lamp_street", "pk:town50/town50_1_120", foot=[1, 1],
+            light={"r": 190, "color": [255, 176, 96], "at": [0.5, 0.08]})   # фонарь 1950-х
+FENCE_RAIL = P("nd_fence_rail", "pk:west/west_1_013", foot=[2, 1])              # звено по горизонтали
+FENCE_V = P("nd_fence_v", "pk:west/west_1_015", foot=[1, 1])                    # звено вдоль севера—юга
+FENCE_POST = P("nd_fence_post", "pk:west/west_1_014", foot=[1, 1])              # столб, угол
+STAGECOACH = P("nd_stagecoach", "pk:west/west_1_012", foot=[6, 2], sight=True)  # крытая повозка
 TROUGH = P("nd_trough", "pk:west/p1/12,3,2,1", foot=[2, 1])
 WEST_SIGN = P("nd_signboard", "pk:west/p1/12,4,2,2", foot=[2, 1])
 CACTUS = P("nd_cactus", "pk:west/p1/12,0,1,2", foot=[1, 1])
 CACTUS_B = P("nd_cactus_b", "pk:west/p1/15,0,1,2", foot=[1, 1])
 TUMBLE = P("nd_tumbleweed", "pk:west/west_1_004", block=False)
-BENCH = "bench_7"
-RAIL_WAGON = P("nd_wagon", "pk:wrail/p1/10,12,2,1", foot=[2, 1])
+HAY = P("nd_hay", "pk:west/west_1_004", block=False)
+FORGE = P("nd_forge", "pk:west/west_7_043", foot=[1, 1],
+          light={"r": 120, "color": [255, 130, 60], "at": [0.5, 0.6], "flicker": 0.6})
+HITCH = P("nd_hitch", "pk:west/west_7_017", foot=[2, 1])                        # коновязь
+WELL = P("nd_well", "pk:west/west_7_024", foot=[1, 1])
+PUMP = P("nd_pump", "pk:west/west_7_025", foot=[1, 1])
+WAGON_COVER = P("nd_wagon_big", "pk:west/west_1_012", foot=[6, 2], sight=True)
+SCALE = P("nd_scale", "pk:bazaar/bazaar_1_022", foot=[2, 1])                    # чашечные весы
+CART = P("nd_cart", "pk:bazaar/bazaar_1_023", foot=[2, 1], sight=True)          # ручная тележка
+TENT = P("nd_tent", "pk:destown/destown_3_004", foot=[3, 2], sight=True)        # шатёр путников
+AWN_TENT = P("nd_tent_awning", "pk:destown/destown_3_011", foot=[4, 2], sight=True)
+LAUNDRY = P("nd_laundry", "pk:wfarm/p3/0,0,4,3", foot=[4, 1], keybg=True)       # бельё на верёвке
+HERB = P("nd_herb", "pk:wfarm/p1/0,8,2,2", foot=[2, 1], keybg=True)             # грядка с травами
+GATE_BAR = "by_site_gate"                                  # шлагбаум-рогатка
+BOARD = "x_board"                                          # доска объявлений
+BOARD_S = "nd_sign_nofish"                                 # дощечка «не берём»
+
+# мебель и мелочь (те же имена, что в интерьерах салуна и лавки)
+BARREL_W = "barrel_wood"
+CRATE_A = "crate"
+CRATE_B = "crate_b"
+SACK = "sack"
+CHAIR = "chair"
+TABLE = "table_2"
+STOOL = "stool_1"
+OUTHOUSE = "x_outhouse"
+CABINET = P("nd_cabinet", "pk:west/west_2_110", sight=True, search="shelf", title="буфет")
+CLOCK = P("nd_clock", "pk:west/west_2_019", sight=True)
+SAFE = P("nd_safe", "pk:west/west_2_105", search="military", title="сейф")
+BOOKS = P("nd_bookcase", "pk:west/west_2_116", sight=True, search="shelf", title="книжный шкаф")
+TABLE_W = P("nd_table", "pk:west/west_2_000", foot=[2, 1])
+POKER = P("nd_poker", "pk:west/west_2_020", foot=[2, 1])
 BAR_STOOLS = P("nd_bar_counter", "pk:west/west_2_108", foot=[4, 1])
 PIANO = P("nd_piano", "pk:west/west_2_012", foot=[2, 1])
-BOOKS = P("nd_bookcase", "pk:west/west_2_116", sight=True, search="shelf", title="книжный шкаф")
-CABINET = P("nd_cabinet", "pk:west/west_2_110", sight=True, search="shelf", title="буфет")
-TABLE = P("nd_table", "pk:west/west_2_000", foot=[2, 1])
-POKER = P("nd_poker", "pk:west/west_2_020", foot=[2, 1])
-CHAIR = P("nd_chair", "pk:west/west_2_001")
-STOVE = P("nd_stove", "pk:west/west_2_018")
-CLOCK = P("nd_clock", "pk:west/west_2_019", sight=True)
 BED = P("nd_bed", "pk:west/west_2_005", foot=[2, 2])
-RUG = P("nd_rug", "pk:west/west_2_060", block=False, layer="floor", keybg=True)
-SAFE = P("nd_safe", "pk:west/west_2_105", search="military", title="сейф")
-SUITCASES = P("nd_suitcases", "pk:wrail/wrail_1_014", search="bag", title="чемоданы")
+STOVE = P("nd_stove", "pk:west/west_2_018")
+SKIN = P("nd_skin", "pk:west/west_1_004", block=False, layer="floor")
 
-SAND = ["pk:desnat/p1/0,0,1,1", "pk:desnat/p1/1,0,1,1", "pk:desnat/p1/0,1,1,1"]   # песок под цвет окружающей пустыни, без узора-повтора
+SAND = ["pk:desnat/p1/0,0,1,1", "pk:desnat/p1/1,0,1,1", "pk:desnat/p1/0,1,1,1"]   # песок под цвет пустыни
 DIRT = ["noise:pk:destown/p2/4,0,1,1"]      # укатанный гравий улиц — бесшовный
 PLANK = ["pk:seaport/seaport_f1_21"]
 STONE = ["pk:seaport/seaport_f1_26"]
@@ -95,11 +165,128 @@ SALOON_FLOOR = ["pk:seaport/seaport_f1_21"]
 TILE = ["pk:hotel/hotel_f1_11", "pk:hotel/hotel_f1_12"]
 
 
-# лодки — плоский рисунок на воде (force: клетки воды заняты, это и есть их место)
+def helpers(mk, lights):
+    """place/pbox/oskin/ptable/swall/lamp/npc/enemy для карты mk (CityMap) и её списка света.
+
+    Те же, что в tools/build_zzyzx.py: явно поставленный предмет обязан встать и остаться там, куда его
+    поставили; не встал — ошибка с причиной («блок», «мягкий предмет», «резерв», «заслоняет»)."""
+    def pwhy(name, x, y, blocked=None, soft=None, reserved=None):
+        foot = mk.footprint(name, x, y)
+        blocked = mk.blocked if blocked is None else blocked
+        soft = mk.soft_obj if soft is None else soft
+        reserved = mk.reserved if reserved is None else reserved
+        why = []
+        if any(c in blocked for c in foot):
+            who = {}
+            for c in foot:
+                if c in blocked:
+                    who[str(c)] = next((p[0] for p in mk.props if c in mk.footprint(p[0], p[1], p[2])), "вода/стена")
+            why.append("блок: " + str(who))
+        if any(c in soft for c in foot):
+            why.append("мягкий предмет: " + str([c for c in foot if c in soft]))
+        if any(c in reserved for c in foot):
+            why.append("резерв")
+        h = mk.hides(name, x, y)
+        if h:
+            why.append(f"заслоняет {h[0]} ({h[1]}, {h[2]})")
+        if not why:
+            why.append("put отказал: перекрыл бы проход или мягкий предмет под ним")
+        why.append("земля: " + "".join(mk.ground[b][a] for a, b in foot))
+        return f"«{name}» не встал в ({x}, {y}): " + "; ".join(why)
+
+    def _undo(snap):
+        n_props, n_conts, blocked, soft_obj, reserved = snap
+        del mk.props[n_props:], mk.containers[n_conts:]
+        mk.blocked, mk.soft_obj, mk.reserved = blocked, soft_obj, reserved
+        mk._reach = None
+
+    def place(name, x, y, **kw):
+        """Явная расстановка: предмет обязан встать и остаться там, куда его поставили (logic.md §2)."""
+        snap = (len(mk.props), len(mk.containers), set(mk.blocked), set(mk.soft_obj), set(mk.reserved))
+        try:
+            ok = mk.put(name, x, y, **kw)
+        except AssertionError:                 # CityMap.put падает сам — считаем это отказом
+            ok = False
+        if ok and mk.props and mk.props[-1][1:3] == [x, y]:
+            return True
+        why = pwhy(name, x, y, blocked=snap[2], soft=snap[3], reserved=snap[4])
+        _undo(snap)
+        if os.environ.get("NEEDLES_SOFT") == "1":      # собрать все отказы разом, не падая на первом
+            place.fails.append(why)
+            return False
+        raise AssertionError(why)
+
+    def pbox(name, x, y, title, loot, **kw):
+        """Ящик с нужной добычей — как place(): не встал, так с причиной."""
+        snap = (len(mk.props), len(mk.containers), set(mk.blocked), set(mk.soft_obj), set(mk.reserved))
+        try:
+            mk.box(name, x, y, title, loot, **kw)
+        except AssertionError:
+            _undo(snap)
+            why = pwhy(name, x, y, blocked=snap[2], soft=snap[3], reserved=snap[4])
+            if os.environ.get("NEEDLES_SOFT") == "1":
+                place.fails.append(why)
+                return False
+            raise AssertionError(why) from None
+        if mk.props[-1][1:3] == [x, y]:
+            return True
+        moved = mk.props[-1][1:3]
+        _undo(snap)
+        why = pwhy(name, x, y, blocked=snap[2], soft=snap[3], reserved=snap[4]) + f"; встал в ({moved[0]}, {moved[1]})"
+        if os.environ.get("NEEDLES_SOFT") == "1":
+            place.fails.append(why)
+            return False
+        raise AssertionError(why)
+
+    def oskin(name, x, y):
+        """Мелочь на земле, которую топчут (лужа, пятно): не блокирует, но и в стену не лезет."""
+        if not mk.put(name, x, y, check=False) or mk.props[-1][1:3] != [x, y]:
+            raise AssertionError(pwhy(name, x, y))
+
+    def ptable(name, x, y, dx=0, dy=-34):
+        """Мелочь на столешнице: на клетке мебели, поднята в глубину столешницы (logic.md §2)."""
+        assert (x, y) in mk.blocked, f"«{name}» в ({x}, {y}): под ним нет стола"
+        mk.props.append([name, x, y, dx, dy, 1 - dy])
+
+    def swall(name, x, y0, dx=0, dy=-40):
+        """Настенное — только на целой стене (logic.md §2а)."""
+        fw, fh = _P.info(name)["foot"]
+        cells = [(x + i, y0 + j) for i in range(fw) for j in range(fh)]
+        assert all(c in mk.blocked for c in cells), f"«{name}» в ({x}, {y0}): там нет целой стены"
+        mk.props.append([name, x, y0 + 1, dx, dy])
+        mk.soft_obj.add((x, y0 + 1))
+        mk._reach = None
+
+    def lamp(x, y, r=130, color=(255, 176, 96), flick=0.03):
+        """Потолочная лампа без картинки — только для интерьеров."""
+        lights.append([x * 48 + 24, y * 48 + 24, r, list(color), flick])
+
+    def npc(nid, x, y):
+        why = f"NPC {nid} в ({x}, {y}) — клетка занята"
+        if (x, y) in mk.blocked:
+            if os.environ.get("NEEDLES_SOFT") == "1":
+                place.fails.append(why)
+                return False
+            raise AssertionError(why)
+        mk.npcs.append([nid, x, y])
+        mk.reserve(x, y, x, y)
+
+    def enemy(kind, x, y):
+        why = f"{kind} в ({x}, {y}) — клетка занята"
+        if (x, y) in mk.blocked:
+            if os.environ.get("NEEDLES_SOFT") == "1":
+                place.fails.append(why)
+                return False
+            raise AssertionError(why)
+        mk.enemies.append([kind, x, y])
+        mk.reserve(x, y, x, y)
+
+    place.fails = []
+    return place, pbox, oskin, ptable, swall, lamp, npc, enemy
 
 
 def river(m, x0, y0, x1, y1):
-    """Река: клетки воды (код «~», непроходимы), у середины — глубже."""
+    """Река: клетки воды (код «~», непроходимы), у середины — глубже. Для карты моста."""
     m.water_codes = ("~", "≈")
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
@@ -108,199 +295,717 @@ def river(m, x0, y0, x1, y1):
     m._reach = None
 
 
-def pier(m, x0, y0, x1, y1):
-    """Причал из досок поверх воды: снова проходим."""
+def fence_h(x0, x1, y, gaps=()):
+    """Ограда по строке: звенья по две клетки, нечётный хвост — столбом."""
+    x = x0
+    while x <= x1:
+        if x in gaps:
+            x += 1
+            continue
+        if x + 1 <= x1 and (x + 1) not in gaps:
+            place(FENCE_RAIL, x, y)
+            x += 2
+        else:
+            place(FENCE_POST, x, y)
+            x += 1
+
+
+def fence_v(x, y0, y1, gaps=()):
     for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            m.ground[y][x] = "w"
-            m.blocked.discard((x, y))
-    m._reach = None
+        if y in gaps:
+            continue
+        place(FENCE_POST if y in (y0, y1) else FENCE_V, x, y)
 
 
 # ================================================================ Пристань
-# Собрано по превью набора «рыбацкая деревня»: изогнутый берег, дощатая набережная у воды, причалы с лодками,
-# рыбный рынок у причала, лодочный сарай и хижины на берегу (не в воде!), рельсы у вокзала.
-import math as _m
-
-W, H = 72, 50
-n = CityMap(city, "needles", "Нидлс: Пристань", W, H, start=(2, 24), seed=91, music="hub",
+# Уличная карта выросла ×1.56 по каждой стороне: 72×50 → 112×78. Нидлс — последний город перед
+# Невадой: с запада I-40, от неё Главная улица к переправе через Колорадо. Севернее — вокзал Санта-Фе
+# с путями и брошенными вагонами, товарная пристань со складом речников; от перекрёстка на север
+# уходит тракт к мосту Морроу, на нём — застава Речной стражи. Южнее Главной — церковь проповедника
+# Эли, дома горожан, кладбище, стоянка тех, кто ждёт переправы, лодочная мастерская, рыбацкие хижины.
+#
+# Две цены на одну реку: паром Кейт — пять крышек, мост Морроу — пятьдесят. Кейт стоит у парома,
+# стражник — у шлагбаума; на дощечке у воды обе цены рядом.
+W, H = 112, 78
+n = CityMap(city, "needles", "Нидлс: Пристань", W, H, start=(3, 46), seed=91, music="hub",
             world_pos=(2470, 1470))
 n.floor_code("s", *SAND)
 n.floor_code("t", *DIRT)
-n.floor_code("w", "pk:fishv/p4/6,10,1,1", "pk:fishv/p4/6,11,1,1", "pk:fishv/p4/5,10,1,1")   # доски набережной
-n.piers = ("w",)
+n.floor_code("w", "pk:fishv/p4/6,10,1,1", "pk:fishv/p4/6,11,1,1")   # доски: две полосы настила, без примеси
 n.floor_code("~", *WATER)
 n.floor_code("≈", *DEEP)
+n.piers = ("w",)
 n.water_codes = ("~", "≈")
 n.paint("s", 0, 0, W - 1, H - 1)
+place, pbox, oskin, ptable, swall, lamp, npc, enemy = helpers(n, [])
+n._near_scaled = lambda x, y, r=6: False     # поштучно: никаких «сдвинул рядом» — не встал, так с причиной
 
 
+# ------------------------------------------------------------ река и берег
 def bank(y):
-    """Первая клетка воды в строке y: берег Колорадо гуляет плавно."""
-    return int(round(56 + 1.8 * _m.sin(y / 5.0) + 1.0 * _m.sin(y / 2.3 + 2)))
+    """Первая клетка воды в строке y: берег Колорадо гуляет плавно, 92..96."""
+    return int(round(94 + 2.0 * _m.sin(y / 7.0) + 1.0 * _m.sin(y / 2.7 + 1.5)))
 
 
 for y in range(H):
     for x in range(bank(y), W):
         n.ground[y][x] = "≈" if x >= bank(y) + 4 else "~"
         n.blocked.add((x, y))
-# мыс с маяком на севере — суша выдаётся в реку
-for y in range(7, 14):
-    for x in range(bank(y), bank(y) + 5 - abs(y - 10)):
+for y in range(4, 17):                                   # мыс с маяком выдаётся в реку на севере
+    for x in range(bank(y), bank(y) + max(0, 4 - abs(y - 10))):
         n.ground[y][x] = "s"
         n.blocked.discard((x, y))
-# набережная: дощатый настил вдоль воды напротив города
-for y in range(18, 38):
-    for x in range(bank(y) - 3, bank(y)):
-        n.ground[y][x] = "w"
-
-
-def pier(y0, y1, x1):
-    for y in range(y0, y1 + 1):
-        for x in range(bank(y) - 1, x1 + 1):
-            n.ground[y][x] = "w"
-            n.blocked.discard((x, y))
-    for y in (y0 - 1, y1 + 1):                    # сваи вдоль причала
-        for x in range(bank(y) + 1, x1 + 1, 3):
-            n.props.append(["nd_pile", x, y])
-
-
-P("nd_pile", "pk:fishv/p1/9,15,1,1", block=False)
-pier(23, 25, 63)                                   # главный причал — паром Кейт
-pier(33, 34, 60)                                   # рыбацкие мостки
+n.paint("a", 76, 12, 89, 31)                             # бетонный контейнерный двор товарной пристани
 n._reach = None
 
-n.exits = [(0, y) for y in range(23, 27)]
-n.paint("a", 0, 23, 12, 26)                        # I-40 с запада
-for x in range(0, 12, 4):
-    n.ground[24][x] = n.ground[24][x + 1] = "h"
-n.paint("t", 13, 22, bank(24) - 4, 27)             # Главная улица — до набережной
-n.paint("t", 30, 8, 31, 21)                        # к вокзалу
-n.paint("t", 44, 0, 46, 21)                        # вдоль реки к мосту
-n.reserve(0, 22, 55, 27)
-n.reserve(29, 8, 32, 21)
-n.reserve(43, 0, 47, 21)
+
+def deck(x0, y0, x1, y1):
+    """Дощатый настил поверх воды или песка: снова проходим."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            n.ground[y][x] = "w"
+            n.blocked.discard((x, y))
+    n._reach = None
+
+
+def deck_to(x0, y0, x1, y1):
+    """Настил до самой кромки воды: каждая строка тянется до bank(y)-1 — в настиле не остаётся
+    песчаных дыр между досками и водой."""
+    for y in range(y0, y1 + 1):
+        deck(x0, y, max(x1, bank(y) - 1), y)
+
+
+def quay(y0, y1, width=3):
+    """Набережная вдоль воды: полоса досок у самой кромки, повторяет изгиб берега."""
+    for y in range(y0, y1 + 1):
+        deck(bank(y) - width, y, bank(y) - 1, y)
+
+
+quay(18, 71)                                             # набережная вдоль воды, три клетки
+for y in range(12, 32):                                  # товарная пристань: широкая полоса досок у воды
+    deck(bank(y) - 4, y, bank(y) - 1, y)
+deck(84, 42, 92, 50)                                     # площадка переправы
+deck(90, 43, 104, 46)                                    # главный причал — паром Кейт
+deck_to(82, 50, 95, 58)                                  # рыбный рынок — доски до самой воды
+deck_to(86, 59, 92, 62)                                  # слип на воду
+deck(90, 54, 100, 55)                                    # рыбацкие мостки
+n._reach = None
+
+# ------------------------------------------------------------ дороги
+# I-40 не кончается на въезде: она идёт через весь город Главной улицей до самой набережной —
+# асфальт с разметкой, а тротуары-мостки по сторонам остаются досками.
+n.paint("a", 0, 44, 92, 47)                              # I-40 → Главная улица
+for x in range(0, 92, 4):
+    if n.ground[45][x] == "a" and n.ground[45][x + 1] == "a":
+        n.ground[45][x] = n.ground[45][x + 1] = "h"      # разметка
+n.exits = [(0, y) for y in range(44, 48)]
+n.paint("w", 13, 42, 83, 43)                             # северный тротуар: доски
+n.paint("w", 13, 48, 83, 49)                             # южный тротуар
+n.paint("w", 84, 42, 92, 50)                             # площадка переправы — целиком доски
+n.paint("t", 44, 0, 46, 41)                              # тракт на север, к мосту Морроу
+n.paint("w", 44, 10, 46, 11)                             # переезд через пути — доски
+n.paint("t", 30, 18, 31, 43)                             # переулок к кузне и задним дворам
+n.paint("t", 66, 35, 67, 43)                             # проезд к товарной пристани
+n.paint("t", 68, 50, 69, 51)                             # сход с тротуара к стоянке
+n.paint("t", 15, 50, 16, 66)                             # проулок между кладбищем и церковью
+n.paint("t", 79, 49, 80, 58)                             # к рыбному рынку с улицы
+for zone in ((0, 44, 83, 47), (44, 0, 46, 11), (44, 12, 46, 43), (30, 18, 31, 43), (66, 35, 67, 43),
+             (68, 50, 69, 51), (15, 50, 16, 66), (79, 49, 80, 58)):
+    n.reserve(*zone)                                     # по проезжей части ничего не ставим
 n.portal([(x, 0) for x in (44, 45, 46)], "needles_bridge", (6, 15), "Мост через Колорадо")
 
-n.npcs += [["kate", 62, 24], ["fisher_joe", 59, 33], ["morrow_scout", 45, 6], ["preacher_eli", 17, 32],
-           ["needles_girl", 36, 28], ["fishmonger", 50, 30], ["drunk_vic", 15, 18]]
-for _, x, y in n.npcs:
-    n.reserve(x, y, x, y)
+# ================================================================ I-40: въезд в город
+# Трасса входит с запада и кончается там, где начинается утоптанная Главная улица. По обочинам — то,
+# что осталось от придорожного городка: щит, мёртвый мотель, брошенная машина, сухие кусты.
+n.paint("t", 0, 42, 12, 43)
+n.paint("t", 0, 48, 12, 49)
+place("r_billboard", 4, 41, allow_reserved=True)         # щит на въезде
+place("r_car_wreck", 4, 50, allow_reserved=True)         # брошенная машина на обочине
+place(WEST_SIGN, 9, 43, allow_reserved=True)             # доска «добро пожаловать»
+place(CACTUS, 1, 40, check=False)
+place(CACTUS_B, 2, 51, check=False)
+place(TUMBLE, 6, 53, check=False)
+place("r_dry_bush", 7, 40, check=False)
+place("r_dry_grass", 11, 52, check=False)
 
-# ---- вокзал Санта-Фе и пути: рельсы упираются в перрон у западной стены вокзала
-n.building(24, 1, 16, 7, "brick", south=(6,))
-n.portal([(30, 7), (31, 7)], "needles_depot", (14, 17), "Вокзал Санта-Фе")
-TRACK = P("nd_track", "pk:wrail/p1/4,4,4,2", block=False, layer="floor")
-for x in range(0, 24, 4):
-    n.props.append([TRACK, x, 3])
-WAGON = P("nd_freight", "pk:wrail/p1/10,12,2,1", foot=[2, 1], sight=True, scale=1.5)
-n.put(WAGON, 4, 3, check=False)
-n.put(WAGON, 8, 3, check=False)
-n.put(BENCH, 26, 9)
-n.put(BENCH, 36, 9)
-n.put(STAGECOACH, 18, 8)
-n.put(TROUGH, 15, 9)
-# склад речников у дороги к мосту
-n.put(CONT_R, 35, 11)
-n.put(CONT_B, 38, 11)
-n.put(BARRELS, 35, 14, allow_reserved=False) if False else None
-n.box(JUNK, 41, 13, "куча хлама у склада", {"гаечный ключ": 1, "изолента": 1, "моторное масло": 1})
-n.put(TRUCK, 48, 7)
-n.put(CRANE, 49, 13)
-n.put(TIRES, 48, 18)
+# мёртвый мотель «Колибри»: дом с верандой за осевшей оградой, вывеска, сгоревшая машина постояльца
+n.paint("t", 4, 26, 12, 33)
+place(HOUSE_W, 4, 26)                                    # тот самый дом с шестью номерами
+place(HOUSE_C, 10, 28)                                   # соседняя хижина с заколоченным окном
+fence_h(4, 8, 31)
+place(WEST_SIGN, 5, 33, allow_reserved=True)             # вывеска мотеля на двух столбах
+place("r_car_wreck", 9, 32, allow_reserved=True)
+place("r_trash", 5, 32, allow_reserved=True)
+place("r_dry_bush", 11, 26, check=False)
+place(TUMBLE, 3, 34, check=False)
 
-# ---- Главная улица: северная сторона — салун, лавка, контора стражи
-n.building(13, 13, 10, 9, "planks", south=(4,))
-n.portal([(17, 21), (18, 21)], "needles_saloon", (13, 21), "Салун «Последний паром»")
-n.building(25, 14, 8, 8, "planks", south=(2,))
-n.portal([(27, 21), (28, 21)], "needles_shop", (7, 13), "Лавка «Всё для реки»")
-n.building(35, 15, 8, 7, "brick", south=(2,))
-n.put(TROUGH, 11, 20)
-n.put(WEST_SIGN, 23, 20)
-n.box(CRATE, 33, 20, "ящик у лавки", {"консервы": 2, "верёвка": 1, "крышки": 10})
-for x in (12, 24, 33, 43):                         # фонари по обеим сторонам улицы
-    n.maybe(LANTERN_POST, x, 22, allow_reserved=True)
-for x in (12, 23, 33, 46):
-    n.maybe(LANTERN_POST, x, 27, allow_reserved=True)
-# уличная жизнь: у каждой двери — ящики, бочки, скамья; в колеях лужи; повозка у обочины
-for x, y, name in ((14, 22, CRATE), (20, 22, "barrel_wood"), (22, 22, "crate_b"), (30, 22, BENCH), (34, 22, "crate_b"),
-                   (40, 22, "barrel_wood"), (42, 22, CRATE), (15, 27, "barrel_wood"), (21, 27, "crate_b"),
-                   (26, 27, "barrel_wood"), (31, 27, BENCH), (38, 27, CRATE), (41, 27, "barrel_wood"), (13, 27, "crate")):
-    n.maybe(name, x, y, allow_reserved=True)
-n.maybe(STAGECOACH, 46, 28, allow_reserved=True)
-# ---- южная сторона: церковь, дома; за ними — дворы с заборами и кладбище
-n.building(14, 29, 8, 8, "planks", north=(2,))
-n.portal([(16, 29), (17, 29)], "needles_church", (8, 13), "Церковь")
-n.building(24, 29, 8, 7, "planks", north=(2,))
-n.building(34, 30, 8, 7, "brick", north=(2,))
-n.box("wardrobe", 26, 33, "шкаф в доме рыбака", {"ткань": 2, "крышки": 8})
-FENCE_W = P("nd_fence", "pk:fishv/p4/12,0,4,1", foot=[4, 1], keybg=True)
-n.hwall([FENCE_W], 12, 42, 39, gaps=(23, 33))      # дворы за домами
-for i, (x, y) in enumerate(((14, 41), (16, 41), (18, 41), (14, 43), (16, 43), (18, 43))):
-    n.put("x_cross" if i % 2 else "x_grave", x, y)   # кладбище за церковью
-n.put("x_cross", 15, 38)
-for x, y in ((26, 41), (36, 41)):                  # огороды и бочки во дворах
-    n.put(BARREL, x, y) if False else n.maybe("barrel_wood", x, y)
-n.maybe(FISH_RACK, 28, 41)
-n.maybe(FISH_RACK_B, 38, 41)
+# прачечная Насти: корыта, бочки, верёвки с бельём, колонка; тут же сортир и поленница
+n.paint("t", 4, 36, 12, 41)
+place(LAUNDRY, 4, 39)                                    # бельё на верёвке поперёк двора
+place(PUMP, 10, 36)                                      # колонка — вода для стирки
+place(BARREL_W, 11, 37)
+place(BARREL_W, 12, 37)
+place(BUCKET, 9, 40)
+place(CRATE_A, 12, 36)
+place(OUTHOUSE, 11, 40)
+place(PLANKS, 8, 41)
+place(LANTERN_POST, 9, 36, allow_reserved=True)
+place(SACK, 9, 38)
 
-# ---- набережная и рыбный рынок: прилавки рядами вдоль прохода к причалу
-for name, x, y in ((FISH_STALL, 44, 29), (FISH_STALL_B, 47, 29), (MEAT_STALL, 44, 32), (FISH_STALL, 47, 32)):
-    n.put(name, x, y)
-RACKS = [P("nd_rack_fish", "pk:fishv/p1/6,10,2,2", foot=[2, 1]), P("nd_rack_fish_b", "pk:fishv/p1/8,10,2,2", foot=[2, 1])]
-for i, x in enumerate((44, 47)):
-    n.put(RACKS[i], x, 35)
-n.box(BARREL, 53, 29, "бочка с рыбой", {"вяленое мясо": 2})
-for x, y in ((52, 31), (53, 36), (52, 19)):
-    n.maybe("nd_barrel_plain", x, y) if False else n.maybe(CRATE, x, y)
-NETS = P("nd_net_rack", "pk:fishv/p2/12,4,2,2", foot=[2, 1])
-n.maybe(NETS, 50, 35)
-n.put(ANCHOR, 50, 20)
-for y in (21, 28):
-    n.maybe(LANTERN_POST, bank(y) - 3, y, allow_reserved=True)
-GULL = P("nd_gull", "pk:fishv/p4/14,1,1,1", block=False)
-GULL_B = P("nd_gull_b", "pk:fishv/p4/12,2,1,1", block=False)
-for x, y in ((55, 26), (52, 33), (58, 12)):
-    n.maybe(GULL if x % 2 else GULL_B, x, y)
+# ================================================================ Главная улица
+# Северная сторона: салун, лавка, контора стражи. У каждого своё лицо — ширина, материал, вывеска,
+# крыльцо со ступенями; портал стоит ровно под дверью (стрелок у дверей движок не рисует).
+n.building(14, 30, 16, 12, "planks", south=(6,))         # салун «Последний паром»
+n.portal([(20, 41), (21, 41)], "needles_saloon", (13, 21), "Салун «Последний паром»")
+place("nd_steps", 20, 42)                                # ступени на тротуар — крыльцо
+place("nd_sign_ferry", 15, 43, allow_reserved=True)      # вывеска на краю тротуара
+place(LAMP_ST, 23, 43, allow_reserved=True)
+place(LAMP_ST, 28, 43, allow_reserved=True)
+place(HITCH, 18, 43, allow_reserved=True)                # коновязь у салуна
+place(BARREL_W, 14, 42)
+place(BENCH, 27, 42)                                     # скамья для тех, кто не дошёл до двери
+place(CRATE_A, 13, 43, allow_reserved=True)
+place(SACK, 24, 42)
 
-# ---- лодки: у причалов на воде; паром Кейт — у главного причала
-ROWBOAT = P("nd_rowboat", "pk:fishv/p2/6,12,2,4", foot=[2, 3], block=False, layer="floor")
-FERRY = P("nd_ferry", "pk:fishv/p4/12,4,4,2", foot=[4, 2], block=False, layer="floor", keybg=True)
-SKIFF = P("nd_skiff", "pk:fishv/p4/12,6,4,2", foot=[4, 2], block=False, layer="floor", keybg=True)
-n.put(FERRY, 59, 20, force=True)
-n.put(ROWBOAT, 60, 26, force=True)
-n.put(SKIFF, 56, 35, force=True)
-n.put(ROWBOAT, 62, 30, force=True)
+n.building(33, 33, 10, 9, "brick", south=(4,))           # лавка «Всё для реки»
+n.portal([(37, 41), (38, 41)], "needles_shop", (7, 13), "Лавка «Всё для реки»")
+place("nd_steps", 37, 42)
+place("nd_sign_shop", 34, 43, allow_reserved=True)
+place(LAMP_ST, 40, 43, allow_reserved=True)
+place(CRATE_A, 33, 42)                                   # товар у лавки
+pbox(CRATE_B, 32, 43, "ящик у лавки", {"консервы": 2, "верёвка": 1, "крышки": 10})
+place(ROPE, 35, 42)
+place(NET, 41, 42)
+place(BARREL_W, 42, 43, allow_reserved=True)
 
-# ---- маяк на мысу, камни у воды
-n.put(LIGHTHOUSE, bank(10) + 1, 9, force=True)
-ROCKS_W = [P("nd_rock", "pk:fishv/p3/9,6,1,1", keybg=True), P("nd_rock_b", "pk:fishv/p3/13,3,1,1", keybg=True), P("nd_rock_c", "pk:fishv/p3/11,13,1,2", keybg=True)]
-for i, (x, y) in enumerate(((bank(8), 8), (bank(12) + 1, 12), (bank(11) + 2, 11))):
-    n.maybe(ROCKS_W[i], x, y)
+n.building(48, 34, 10, 8, "concrete", south=(4,))        # контора Речной стражи — дверь заперта
+place("nd_steps", 52, 42)
+place("nd_sign_watch", 49, 43, allow_reserved=True)
+place(LAMP_ST, 56, 43, allow_reserved=True)
+place("nd_board_watch", 55, 42)                          # своя доска конторы: «досмотр · груз по списку»
+place("x_sandbags", 47, 42)
+place("x_sandbags", 47, 43)
+place(CRATE_A, 58, 42)
 
-# ---- южный берег: лодочный сарай и хижины на песке, лодки вытащены на берег
-BOATHOUSE = P("nd_boathouse_big", "pk:fishv/p4/12,12,4,4", foot=[6, 3], sight=True, scale=1.6, keybg=True)
-HUT = P("nd_fisher_hut", "pk:fishv/p4/12,8,2,3", foot=[3, 2], sight=True, scale=1.6, keybg=True)
-n.put(BOATHOUSE, bank(42) - 8, 40)
-n.put(HUT, 44, 41)
-n.put(HUT, 41, 44)
-n.put(ROWBOAT, bank(45) - 3, 44)                     # вытащена на песок
-n.put(WRECK, 47, 46)
-n.maybe(NETS, 46, 44)
-n.maybe(BARREL, 43, 46) if False else n.maybe("barrel_wood", 43, 46)
+# южная сторона: церковь, дома горожан
+n.building(19, 51, 12, 9, "concrete", north=(6,))        # церковь
+n.portal([(25, 51), (26, 51)], "needles_church", (8, 13), "Церковь")
+place("nd_steps", 25, 50)
+place("nd_sign_church", 28, 50, allow_reserved=True)
+place(LAMP_ST, 20, 49)
+place(BENCH, 23, 49)
+place(BENCH, 30, 49)
+place(CRATE_A, 32, 50)
 
-# ---- пустыня на западе: кустами и камнями группами, у трассы — щит и брошенная машина
-n.put("r_billboard", 6, 20)
-n.put("r_car_wreck", 3, 28)
-for cx, cy in ((4, 10), (8, 36), (3, 44), (20, 46), (32, 45)):
-    for dx, dy, nm in ((0, 0, CACTUS), (2, 1, "r_rocks"), (1, 2, CACTUS_B), (3, -1, TUMBLE)):
-        n.maybe(nm, cx + dx, cy + dy)
-n.enemies += [["river_lizard", 52, 47], ["rat", 8, 44], ["rat", 11, 46]]
+# ================================================================ церковный двор и могилы
+# Ограда с трёх сторон, калитка со стороны улицы; за церковью — свежие маленькие могилы: дети пьют
+# воду из реки (docs/story.md §9).
+n.paint_ragged("t", 17, 50, 33, 63, depth=2)              # церковный двор — утоптанная земля с рваным краем
+fence_v(17, 50, 63)
+fence_v(33, 50, 63)
+fence_h(18, 32, 63, gaps=(24, 25))
+place("x_cross", 22, 62)                                 # крест над свежими могилами
+place("x_cross", 28, 62)
+for x in (20, 24, 26, 30):
+    place("x_grave", x, 62)                              # детские могилки — свежая земля
+place("x_tombstone", 21, 60)
+place("r_dry_grass", 29, 60, check=False)
+place(LANTERN_POST, 18, 61, allow_reserved=True)         # фонарь у могил
+place(BENCH, 19, 60)
+place(BUCKET, 31, 55)
+place(BUCKET, 32, 56)
+place("x_board", 32, 49, allow_reserved=True)            # доска объявлений у церкви
 
-# ничего, кроме лодок, свай и чаек, не стоит в воде
-from src import props as _P  # noqa: E402
+# ================================================================ кладбище
+# Старое кладбище западнее церкви: ограда, проход с тротуара, кресты вразброс, скамья, фонарь.
+n.paint("t", 3, 51, 14, 66)
+fence_v(3, 51, 66)
+fence_v(14, 51, 66)
+fence_h(4, 13, 51, gaps=(8, 9))
+fence_h(4, 13, 66)
+for x, y, k in ((5, 54, "x_cross"), (8, 54, "x_tombstone"), (11, 54, "x_cross"), (5, 57, "x_tombstone"),
+                (9, 57, "x_grave"), (12, 57, "x_cross"), (4, 60, "x_grave"), (7, 60, "x_tombstone"),
+                (11, 60, "x_grave"), (6, 63, "x_cross"), (10, 63, "x_grave"), (13, 60, "x_cross"),
+                (8, 65, "x_grave")):
+    place(k, x, y)
+place(BENCH, 4, 64)
+place(LANTERN_POST, 13, 64, allow_reserved=True)
+place("r_dry_grass", 6, 62, check=False)
+place("r_bones", 12, 65, check=False)
+
+# ================================================================ дома горожан
+# Два дома и рыбацкая хижина южнее улицы: у каждого двор с оградой, грядки, бельё, бочка под
+# водостоком; у двери — ступени.
+n.paint_ragged("t", 36, 51, 58, 59, depth=2)
+place(HOUSE_T, 37, 51)                                   # 37..40 × 51..54
+place(HOUSE_W2, 44, 51)                                  # 44..47 × 51..54
+place(HOUSE_T2, 50, 53)                                  # 50..55 × 53..56 — длинная веранда
+place("nd_steps", 38, 55)
+place(BARREL_W, 36, 55)
+place(BUCKET, 36, 56)
+place(CRATE_A, 41, 54)
+place(LAUNDRY, 48, 52, allow_reserved=True)             # бельё между домами
+place("nd_steps", 45, 55)
+place(HERB, 47, 57)                                      # грядка у стены
+place("r_dry_bush", 48, 58, check=False)
+place("nd_steps", 52, 57)
+place(BARREL_W, 55, 58)
+place(CRATE_B, 57, 57)
+place(SACK, 49, 58)
+fence_h(36, 58, 59, gaps=(40, 41))
+
+# ================================================================ стоянка ожидающих
+# Здесь ждут переправы и ночуют те, кому жалко пяти крышек и кто не хочет платить пятьдесят: фургоны,
+# шатёр, костёр, бочка с водой, стол под навесом — и дощечка с двумя ценами.
+n.paint_ragged("t", 61, 51, 76, 61, depth=2)             # стоянка ожидающих — утоптанный пятак
+place(WAGON_COVER, 61, 52)                               # фургон тех, кто ждёт переправы
+place(CART, 62, 56)
+place(TENT, 68, 52)
+place(AWN_TENT, 71, 56)
+place("x_fire_barrel", 67, 57)                           # костёр — свет и люди
+place(BARREL_W, 61, 58)
+place(BUCKET, 62, 59)
+place(BENCH, 65, 58)
+place(TABLE, 73, 54)
+place(STOOL, 72, 54)
+place("nd_board_prices", 74, 58)                         # «ПАРОМ 5 · МОСТ 50»
+place(LANTERN_POST, 76, 52, allow_reserved=True)
+place(CRATE_B, 75, 60)
+place(SACK, 69, 58)
+place(HAY, 74, 60)
+fence_h(61, 76, 61, gaps=(66, 67))
+
+# ================================================================ пристань и паром
+# Главный причал: доски поверх воды, кнехты, канат; у южной кромки — «Упрямая Мэри», на досках —
+# Мамаша Кейт. Рядом ящики, якорь, скамья и дощечка с ценами.
+for x in (91, 95, 99, 103):
+    place(CLEAT, x, 46)
+place(ROPE, 92, 45)
+place(CRATE_A, 93, 46)
+pbox(CRATE_B, 92, 44, "ящик у причала", {"верёвка": 2, "вяленое мясо": 1, "крышки": 6})
+place(ANCHOR, 91, 45)
+place("r_streetlamp", 89, 42, allow_reserved=True)
+place("r_streetlamp", 101, 43, allow_reserved=True)
+place(BENCH, 94, 43)
+place("nd_board_prices", 85, 42)
+place(FERRY, 97, 47, force=True)                        # «Упрямая Мэри» у причала
+place(ROWBOAT, 103, 47, force=True)
+place(SKIFF, 95, 49, force=True)
+place(BUOY, 93, 48, check=False)
+place("nd_charred_boat", 86, 45)                        # обгоревший остов лодки Кейт
+place("nd_bones_s", 88, 45, check=False)                 # птичьи кости под настилом — по масштабу
+place(RAIL_PIER, 89, 46)
+place(RAIL_PIER, 94, 46)
+place(CRATE_A, 101, 44)                                  # груз к парому
+place(ROPE, 99, 44)
+place(BENCH, 103, 44)                                    # скамья на конце причала
+
+# ================================================================ рыбный рынок
+# Рыба приходит на настил с рыбацких мостков: прилавки лицом к покупателю, весы, бочки, сеть на
+# просушке. На отдельном столике — светящийся карп и дощечка «не берём».
+for name, x, y in ((FISH_STALL, 84, 51), (FISH_STALL_B, 87, 51), (MEAT_STALL, 90, 51)):
+    place(name, x, y)
+place(FISH_TABLE, 84, 52)
+place(SCALE, 86, 53)
+pbox(BARREL, 91, 52, "бочка с рыбой", {"вяленое мясо": 2})
+place(CRATE_FISH, 82, 53)
+place(NET, 89, 52)
+place(NETS, 82, 57)
+place(CRATE_A, 88, 55)
+place("nd_glow_fish", 86, 55)                           # светящаяся рыба на доске
+place("nd_sign_nofish", 87, 55)                         # «не берём»
+place("r_streetlamp", 91, 50, allow_reserved=True)
+place("r_streetlamp", 89, 57, allow_reserved=True)
+for x, y in ((84, 56), (88, 57)):
+    place(GULL if x % 2 else GULL_B, x, y, check=False)
+place(CRATE_B, 90, 53)
+place(OARS, 85, 57)
+
+# ================================================================ лодочная мастерская
+# Слип на воду, перевёрнутый корпус на козлах, смола, доски, вёсла, сеть на вешалах.
+place(SHED, 78, 60)
+place(BOAT, 87, 61, force=True)                          # корпус на слипе
+place(PLANKS, 84, 60)
+place(BARREL_W, 83, 62)
+place(OARS, 80, 62)
+place(CRATE_A, 81, 63)
+place(NET, 79, 63)
+place("r_streetlamp", 82, 59, allow_reserved=True)
+place(NETS, 85, 63)
+
+# ================================================================ рыбацкие хижины
+# Южный берег: две хижины на песке, вытащенные лодки, сети, верша, костёр, сушёная рыба.
+place(HUT, 79, 68)
+place(HUT, 84, 69)
+place(ROWBOAT, 88, 70, force=True)
+place(WRECK, 86, 73, force=True)                         # брошенный корпус на песке
+place(FISH_RACK, 81, 71)
+place(FISH_RACK_B, 85, 72)
+place(CRABPOT, 82, 66)
+place(NET, 82, 70)
+place(BARREL_W, 78, 71)
+place("x_fire_barrel", 89, 72)
+place(BOAT_B, 90, 69, force=True)                        # вторая лодка у хижин
+place("r_streetlamp", 89, 67, allow_reserved=True)
+
+# ================================================================ баржа ниже по течению
+# Армейская баржа с бочками стоит ниже переправы; из проржавевшей бочки в воду уходит след.
+place("nd_barge", 97, 64, force=True)
+place(SKIFF, 92, 67, force=True)
+place(GULL, 92, 63, check=False)
+
+# ================================================================ вокзал Санта-Фе и пути
+# Вокзал — кирпичный, лицом на платформу; впереди доски платформы, за ними пути. На платформе
+# расписание поезда 24.10.2077, который не пришёл, чемоданы и скамьи.
+n.paint("w", 16, 8, 42, 9)                               # платформа
+n.building(24, 2, 16, 6, "brick", south=(8,))
+n.portal([(32, 7), (33, 7)], "needles_depot", (14, 17), "Вокзал Санта-Фе")
+place("nd_sign_station", 23, 9, allow_reserved=True)     # вывеска станции
+place("nd_board_train", 29, 9, allow_reserved=True)      # расписание: 24.10.2077 — не пришёл
+place(BENCH, 18, 8)
+place(BENCH, 38, 8)
+place(SUITCASES, 35, 8)
+place(SUITCASES, 40, 8)
+place(LAMP_ST, 16, 9, allow_reserved=True)
+place(LAMP_ST, 41, 9, allow_reserved=True)
+place(CRATE_A, 21, 9)
+for name, x, y in [(TRACK, x0, 10) for x0 in list(range(-3, 44, 4)) + list(range(48, 92, 4))]:
+    n.props.append([name, x, y])                          # путь — плоская земля, кладём напрямую
+place(WAGON, 52, 10)
+place(WAGON, 56, 10)
+place(WAGON_TILT, 62, 10)
+place(WAGON, 68, 10)
+place(WAGON, 84, 10)                                     # брошенный вагон у самого тупика
+place("nd_buffer", 92, 10, allow_reserved=True)          # путь кончается упором, а не обрывом
+place("r_dry_grass", 60, 11, check=False)
+place("r_logs", 50, 11, check=False)
+# водокачка у путей и запас шпал — станция, которая когда-то поила паровозы
+place("r_water_tower_tall", 12, 6)
+place(PLANKS, 14, 11)
+place(PLANKS, 16, 11)
+place(BARREL_W, 18, 11)
+place(CRATE_A, 10, 11)
+place("r_dry_bush", 8, 9, check=False)
+
+# ================================================================ кузня Устина
+# Открытый двор у переулка: горн, наковальня, вода для закалки, железо, коновязь, телега.
+n.paint("t", 16, 18, 28, 27)
+place(FORGE, 21, 20)
+place(BARREL_W, 19, 22)                                  # бочка с водой для закалки
+place(HITCH, 24, 20)
+place(CART, 20, 24)
+place(PLANKS, 23, 24)
+place(CRATE_A, 17, 20)
+place("r_barrels", 26, 22)
+place("r_logs", 18, 25, check=False)
+place(LANTERN_POST, 27, 19, allow_reserved=True)
+place("r_dry_bush", 16, 26, check=False)
+
+# ================================================================ застава на тракте к мосту
+# Шлагбаум поперёк западной половины тракта, мешки, прожектор на столбе, доска с правилами. Здесь
+# проверяют всех, кто идёт с моста, — и здесь же пропускают белые фургоны.
+n.paint_ragged("t", 34, 20, 43, 33, depth=2)             # двор досмотра западнее тракта
+place(GATE_BAR, 44, 38, allow_reserved=True)             # шлагбаум
+place("x_sandbags", 34, 31)
+place("x_sandbags", 36, 31)
+place("r_streetlamp", 43, 34)                            # прожектор на столбе
+place(BOARD, 58, 39)
+place(CRATE_A, 59, 38)
+place(BARREL_W, 43, 40)
+place(BUCKET, 43, 41)
+place(TRUCK_B, 38, 30)                                   # белый фургон «Детей Единства» — без досмотра
+place(TABLE, 39, 24)
+place(STOOL, 38, 24)
+place(CRATE_B, 36, 22)
+place(SCALE, 40, 26)
+place(SACK, 42, 27)
+place(BARREL_W, 35, 29)
+place(LANTERN_POST, 43, 21, allow_reserved=True)
+
+# ================================================================ склад речников и товарная пристань
+# Склад стоит у самой товарной пристани: ворота — на бетонный двор с контейнерами, за двором —
+# узкая полоса досок у воды, где швартуются баржи. Контейнерный двор и грузовик — на земле.
+n.building(76, 20, 12, 7, "metal", south=(4,))           # склад: 76..87 × 20..26, ворота в южной стене
+place("nd_steps", 80, 27)                                # ступени из ворот на двор
+place(CRATE_A, 77, 27)                                   # груз у ворот
+pbox(CRATE_A, 85, 27, "ящик со склада", {"верёвка": 2, "патроны": 6, "крышки": 12})
+place(TRUCK, 77, 29)                                     # тягач на земле у ворот, не на настиле
+place(BARRELS, 87, 28)
+place(TIRES, 84, 30)
+place(BOARD, 73, 19)                                     # доска склада: что принято, что ждёт баржу
+for name, x, y in ((CONT_R, 78, 13), (CONT_B, 82, 13), (CONT_G, 86, 13),
+                   (CONT_B, 78, 17), (CONT_R, 82, 17), (CONT_G, 86, 17),
+                   (CONT_R, 82, 28)):
+    place(name, x, y)
+place(CRANE, 88, 22)                                     # кран-балка у воды
+place(PLANKS, 87, 12)
+place(JUNK, 84, 12)
+place(CRATE_A, 89, 27)
+place(CLEAT, 95, 16)                                     # кнехты на полосе у воды
+place(CLEAT, 92, 24)
+place(CLEAT, 91, 30)
+place(LAMP_ST, 75, 13)
+place(LAMP_ST, 75, 31)
+
+# ================================================================ колодец и доска объявлений
+place(WELL, 58, 48)                                      # колодец городской
+place(BENCH, 60, 49)
+place(TROUGH, 56, 48)
+place(LAMP_ST, 62, 48, allow_reserved=True)
+place(BOARD, 43, 50, allow_reserved=True)                # доска объявлений у лавки — у её двери
+place(BARREL_W, 55, 49)
+place(CRATE_A, 63, 49)
+
+# уличная жизнь: фонари через равные промежутки, коновязи, повозка у обочины, лужи в колее
+for x in (26, 46, 66, 74, 84):
+    place(LAMP_ST, x, 42, allow_reserved=True)
+for x in (36, 50, 66, 80, 88):
+    place(LAMP_ST, x, 49, allow_reserved=True)
+place(STAGECOACH, 24, 44, allow_reserved=True)           # дилижанс у северного края улицы
+place(WEST_SIGN, 12, 42, allow_reserved=True)            # доска «ГЛАВНАЯ УЛИЦА»
+place(HITCH, 44, 49, allow_reserved=True)
+place(HITCH, 46, 49, allow_reserved=True)
+place("r_trash", 72, 48, check=False)
+place("x_puddle", 20, 47, check=False)                   # лужа в колее
+place("x_puddle", 56, 47, check=False)
+
+# ================================================================ маяк на мысу
+place(LIGHTHOUSE, bank(10) + 1, 9, force=True)
+place(ROCK_A, bank(8) - 2, 13)
+place(ROCK_B, bank(12) + 1, 12, force=True)
+place(ROCK_C, bank(10), 10, force=True)
+place(CRATE_A, bank(10) - 1, 13)
+place(BARREL_W, bank(10) - 3, 13)
+place("r_streetlamp", bank(10) - 3, 12, allow_reserved=True)
+place("r_dry_bush", bank(7) - 1, 7, check=False)
+
+# ================================================================ пустошь по краям
+# Не свалка, а редкие кучки: кактус, сухой куст, камни, кости — там, где им и положено быть.
+for cx, cy, pair in ((2, 12, (CACTUS, "r_dry_bush")), (1, 68, (CACTUS, "r_rocks")),
+                     (1, 58, (CACTUS_B, "r_dry_bush"))):
+    for i, nm in enumerate(pair):
+        place(nm, cx + i, cy + (i % 2), check=False)
+for x, y in ((1, 20), (1, 33), (2, 61), (52, 63), (58, 64)):
+    place(TUMBLE, x, y, check=False)
+
+# ================================================================ конюшня с загоном (северо-восток)
+# Лошади для переправы и для тех, кто едет дальше: конюшня с воротами, жердяной загон, сено в тюках,
+# колода-поилка, телега. Хозяин держит тут и лошадей тех, кто ушёл на мост пешком, — с него и корм.
+n.paint_ragged("t", 58, 14, 76, 30, depth=3)
+place(STABLE, 59, 15)                                    # 59..62 × 15..18
+place("nd_steps", 60, 19)                                # сход из ворот в загон
+place(HITCH, 64, 17)                                     # коновязь у стены конюшни
+place(TROUGH, 65, 18)                                    # колода-поилка (её набирают из бочки)
+place(BARREL_W, 63, 20)
+place(BUCKET, 64, 20)
+place(HAY, 59, 21)                                       # сено в тюках у стены
+place(HAY, 61, 21)
+place(CART, 66, 21)                                      # телега под погрузку
+place("r_logs", 69, 20, check=False)
+place(SACK, 72, 20)
+place(PLANKS, 74, 18)
+place(LANTERN_POST, 58, 21, allow_reserved=True)
+fence_v(58, 23, 28)
+fence_h(59, 74, 23, gaps=(68, 69))                       # ворота загона — со стороны проезда
+fence_v(75, 23, 28)
+fence_h(59, 74, 28)
+for x, y in ((63, 26), (67, 27), (72, 26)):
+    place(HAY, x, y)
+place(TROUGH, 60, 27)
+place(BARREL_W, 57, 27)
+place("r_trash", 70, 26, check=False)                    # навоз и объедки в загоне
+
+# ================================================================ огороды у прачечной (северо-запад)
+# Полив из реки и из колонки: грядки за низким плетнем, бочки, корзины; между грядками — тропа
+# к прачечной, где Настя стирает на весь город.
+n.paint_ragged("t", 2, 13, 16, 24, depth=3)
+for x, y in ((4, 15), (7, 15), (10, 15), (13, 15), (4, 19), (7, 19), (10, 19), (13, 19)):
+    place(HERB, x, y)
+place(BARREL_W, 15, 17)
+place(BUCKET, 14, 18)
+place(CRATE_A, 3, 22)
+place(SACK, 6, 22)
+place("r_dry_grass", 9, 22, check=False)
+place("nd_hitch", 2, 17)                                 # колышек, к которому привязан осёл (осла нет)
+fence_h(3, 15, 23, gaps=(9, 10))
+
+# ================================================================ двор задержанного груза (центр севера)
+# За колючей оградой стража держит то, что сняли с фургонов и с барж: ящики с описью, бочки,
+# мешки; стол с описью под фонарём — тут дежурят по очереди.
+n.paint_ragged("t", 47, 13, 57, 22, depth=2)
+fence_v(47, 13, 22)
+fence_v(57, 13, 22)
+fence_h(48, 56, 22, gaps=(51, 52))
+pbox(CRATE_A, 50, 15, "задержанный ящик", {"патроны": 8, "крышки": 15, "бинт": 1})
+place(CRATE_B, 53, 15)
+place(BARRELS, 55, 15)
+place(SACK, 55, 17)
+place(BARREL_W, 49, 18)
+place(TABLE, 52, 19)
+place(STOOL, 51, 19)
+place(BOARD, 48, 20)
+place("x_sandbags", 53, 20)
+place(LANTERN_POST, 48, 13, allow_reserved=True)
+
+# ================================================================ свалка (юг, за кладбищем)
+# Городская свалка у края: то, что не сгнило и не ушло в реку. Тут копаются крысы и те, кому
+# не хватает крышек на паром.
+n.paint_ragged("t", 3, 67, 18, 77, depth=3)
+place(JUNK, 5, 69)
+place(JUNK, 11, 72)
+place("pile_tires", 8, 70)
+place(TIRES, 7, 75)
+place("r_car_wreck", 4, 74, allow_reserved=True)
+place("r_bones", 14, 76, check=False)
+place("r_trash", 12, 69, check=False)
+place(OUTHOUSE, 16, 68)
+place("r_barrels", 15, 73)
+place("r_burning_rubble", 10, 76, allow_reserved=True)   # свалка ещё тлеет
+
+# ================================================================ табор ожидающих (юг)
+# Те, кому не хватает на паром и кто не пойдёт на мост, живут тут неделями: шатры, фургон,
+# костёр, сушилка для рыбы, бельё на верёвке — свой маленький город у самой воды.
+n.paint_ragged("t", 20, 67, 40, 77, depth=3)
+place(TENT, 22, 69)
+place(AWN_TENT, 30, 68)
+place(WAGON_COVER, 33, 71)                               # фургон, с которого сняли колёса
+place("x_fire_barrel", 27, 73)
+place(BENCH, 24, 75)
+place(TABLE, 31, 75)
+place(STOOL, 30, 75)
+place(LAUNDRY, 21, 76, allow_reserved=True)
+place(FISH_RACK, 37, 69)
+place(BARREL_W, 39, 74)
+place(CRATE_B, 21, 72)
+place(SACK, 26, 76)
+place(LANTERN_POST, 40, 68, allow_reserved=True)
+
+# ================================================================ лодочный двор (юг-восток)
+# За мастерской — штабеля леса, старые корпуса кверху днищем, смола в бочках и сети на просушке:
+# тут чинят то, что ещё можно починить.
+n.paint_ragged("t", 42, 66, 63, 76, depth=3)
+place(PLANKS, 44, 68)
+place(PLANKS, 47, 68)
+place(WRECK, 51, 70)
+place(BOAT_B, 55, 72, force=True)
+place(BARREL_W, 43, 72)
+place(NETS, 58, 68)
+place(CRATE_A, 61, 74)
+place(NET, 49, 74)
+place("r_dry_grass", 46, 74, check=False)
+place("nd_oar_one", 60, 71)
+
+# ================================================================ плотбище (юг, за лодочным двором)
+# Ниже мастерской вяжут плоты и пилят лес: штабели брёвен, опилки, навес с пилой, телега.
+# Отсюда лес уходит вниз по реке — туда, где его никто уже не считает.
+n.paint_ragged("t", 64, 66, 78, 77, depth=3)
+place(HOUSE_C, 66, 67)                                   # сарай без двери: пилорама
+place("r_logs", 71, 67, check=False)
+place("r_logs", 73, 68, check=False)
+place(PLANKS, 70, 70)
+place(JUNK, 75, 70)                                      # опилки и щепа
+place(BARREL_W, 65, 71)
+place(CART, 68, 72)
+place(SACK, 72, 73)
+place("r_dry_grass", 76, 74, check=False)
+place(LANTERN_POST, 64, 68, allow_reserved=True)
+place(PLANKS, 58, 70)                                    # штабель между двором и плотбищем
+place(BARREL_W, 61, 72)
+place("r_dry_grass", 56, 75, check=False)
+place(JUNK, 63, 74)
+
+# задворки у переулка: сухая трава, лужа после дождя, старая бочка — чтобы не пустовала полоса
+n.paint_ragged("t", 29, 19, 33, 33, depth=2)
+place(BARREL_W, 32, 21)
+place("r_dry_grass", 31, 26, check=False)
+place("x_puddle", 30, 30, check=False)
+place("r_trash", 32, 32, check=False)
+
+# ================================================================ станционный склад (север, за путями)
+# Станция топилась дровами и шпалами: штабеля под открытым небом, шпалы в накат, угольная яма,
+# весы и ручная тележка. Запас, который никто не пересчитывал с 2077-го.
+n.paint_ragged("t", 16, 12, 43, 18, depth=2)
+place(PLANKS, 17, 13)
+place(PLANKS, 20, 13)
+place("r_logs", 23, 13, check=False)
+place(PLANKS, 26, 13)
+place(CART, 18, 16)
+place(SACK, 22, 16)
+place(BARREL_W, 29, 14)
+place(CRATE_A, 30, 16)
+place("r_dry_grass", 25, 17, check=False)
+place(SCALE, 34, 15)                                     # весы: уголь отпускали на вес
+place(JUNK, 37, 14)                                      # угольная яма
+place(BARRELS, 40, 16)
+place(TIRES, 33, 17)
+place("r_trash", 42, 13, check=False)
+
+# ================================================================ плац и задний двор стражи
+# За конторой — двор, где стража строится перед сменой: мешки, мишени на столбах, стол для чистки
+# оружия, поленница и сортир. Сюда не заходят ни рыбаки, ни путники.
+n.paint_ragged("t", 47, 24, 58, 33, depth=2)
+place("x_sandbags", 49, 26)
+place("x_sandbags", 51, 26)
+place(CRATE_A, 54, 25)
+place(BARREL_W, 56, 25)
+place(TABLE, 52, 29)
+place(STOOL, 51, 29)
+place(PLANKS, 48, 31)
+place("r_logs", 55, 32, check=False)
+place(OUTHOUSE, 57, 30)
+place(BUCKET, 50, 31)
+place(LANTERN_POST, 47, 33, allow_reserved=True)
+
+# ================================================================ топливный двор у переправы
+# Дрова и уголь для пароходов и для города: поленницы под навесом, бочки со смолой, телега,
+# ржавые бочки. Между поленницами — проезд к товарной пристани.
+n.paint_ragged("t", 60, 32, 76, 43, depth=2)
+place(PLANKS, 61, 33)
+place(PLANKS, 63, 33)
+place(BARRELS, 69, 33)
+place(BARREL_W, 72, 34)
+place(CART, 61, 38)
+place(JUNK, 70, 38)
+place(TIRES, 73, 40)
+place(HAY, 62, 41)
+place(CRATE_B, 69, 42)
+place("r_logs", 75, 39, check=False)
+place(LANTERN_POST, 60, 35, allow_reserved=True)
+
+# ================================================================ сетевой двор у рынка
+# Сети вяжут и сушат тут, а не на прилавке: вешала в два ряда, бочки со смолой, вёсла, корзины.
+n.paint_ragged("t", 78, 30, 91, 42, depth=2)
+place(NETS, 79, 33)
+place(NETS, 83, 32)
+place(FISH_RACK, 87, 32)
+place(BARREL_W, 80, 36)
+place(OARS, 82, 36)
+place(ROPE, 84, 37)
+place(CRATE_FISH, 88, 36)
+place(NET, 79, 40)
+place(CRABPOT, 83, 40)
+place(CRATE_A, 90, 40)
+place(LANTERN_POST, 78, 34, allow_reserved=True)
+
+# ------------------------------------------------------------ жители
+npc("kate", 96, 46)                    # на причале, у сходни парома
+npc("fisher_joe", 94, 54)              # на рыбацких мостках
+npc("morrow_scout", 43, 39)            # у шлагбаума, сбоку от полосы
+npc("preacher_eli", 22, 49)            # перед церковью
+npc("needles_girl", 88, 56)            # у рыбного прилавка, смотрит на светящуюся рыбу
+npc("fishmonger", 86, 51)              # за прилавком
+npc("drunk_vic", 25, 42)               # на крыльце салуна
+
+n.enemies += [["river_lizard", 89, 72], ["rat", 6, 68], ["rat", 9, 65]]
+
+if os.environ.get("NEEDLES_SOFT") == "1":
+    for f in place.fails:
+        print("  ОТКАЗ:", f)
+
+# ничего, кроме лодок, кнехтов и чаек, не стоит в воде
 for e in n.props:
-    if e[0] in (ROWBOAT, FERRY, SKIFF, "nd_pile", GULL, GULL_B, LIGHTHOUSE):
+    if e[0] in (ROWBOAT, FERRY, SKIFF, BOAT, BOAT_B, "nd_pile", GULL, GULL_B, LIGHTHOUSE, "nd_barge", ANCHOR,
+                SKIFF, RAIL_PIER, BUOY):
         continue
     if _P.CATALOG.get(e[0], {}).get("layer") == "floor":
         continue
@@ -396,7 +1101,7 @@ sl.floor_code("F", *SALOON_FLOOR)
 sl.wall_code("W", "pk:west/west_w1_04")
 sl.room(1, 1, 26, 23, "W", "F")
 sl.opening(13, 23, 14, 23, "F")
-sl.portal([(13, 23), (14, 23)], "needles", (17, 22), "На улицу")
+sl.portal([(13, 23), (14, 23)], "needles", (20, 42), "На улицу")
 # стойка вдоль северной стены, буфет за ней, бармен — между
 sl.put(BAR_STOOLS, 4, 6)
 sl.put(CABINET, 3, 4)
@@ -441,7 +1146,7 @@ dp.wall_code("K", "pk:hotel/hotel_w1_14")
 WAIT = dp.room(1, 1, 20, 19, "K", "T")
 BAG = dp.room(20, 1, 29, 19, "K", "P")
 dp.opening(13, 19, 14, 19, "T")
-dp.portal([(13, 19), (14, 19)], "needles", (30, 8), "На привокзальную площадь")
+dp.portal([(13, 19), (14, 19)], "needles", (32, 8), "На привокзальную площадь")
 dp.opening(20, 9, 20, 10, "T")
 # зал ожидания: скамьи рядами, касса у северной стены, часы
 for y in (8, 12):
@@ -482,7 +1187,7 @@ sh.floor_code("F", *SALOON_FLOOR)
 sh.wall_code("W", "pk:west/west_w1_04")
 sh.room(1, 1, 14, 15, "W", "F")
 sh.opening(7, 15, 8, 15, "F")
-sh.portal([(7, 15), (8, 15)], "needles", (27, 22), "На улицу")
+sh.portal([(7, 15), (8, 15)], "needles", (37, 42), "На улицу")
 # прилавок поперёк лавки, за ним — полки с товаром вдоль стены; торговка за прилавком
 sh.put("counter", 4, 8)
 sh.put("counter", 9, 8)
@@ -497,7 +1202,7 @@ sh.npcs += [["shopkeeper_rosa", 7, 6]]
 OARS = P("nd_oars", "pk:fishv/p1/2,6,2,2", block=False)
 BASKET = P("nd_basket", "pk:fishv/p1/12,2,2,2", foot=[2, 1])
 CRATE_FISH = P("nd_crate_fish", "pk:fishv/p2/4,0,2,1", foot=[2, 1])
-sh.props.append([OARS, 12, 3, 0, -10])
+sh.props.append([OARS_PAIR, 12, 3, 0, -10])
 sh.props.append(["nd_window", 8, 3, 0, -14])
 sh.maybe(BASKET, 2, 9)
 sh.maybe(CRATE_FISH, 11, 10)
@@ -512,7 +1217,7 @@ ch.floor_code("F", *SALOON_FLOOR)
 ch.wall_code("W", "pk:west/west_w1_04")
 ch.room(1, 1, 14, 15, "W", "F")
 ch.opening(7, 15, 8, 15, "F")
-ch.portal([(7, 15), (8, 15)], "needles", (16, 28), "На улицу")
+ch.portal([(7, 15), (8, 15)], "needles", (25, 50), "На улицу")
 # кафедра у северной стены, скамьи рядами с проходом посередине
 ch.put("display_case_b", 7, 4)
 ch.put("candles", 5, 4)

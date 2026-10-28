@@ -937,7 +937,210 @@ def _mark_full(*fns):
     return fns
 
 
-_mark_full(flag, flag_vt, sign_fuel, outhouse, wallbars, climb_rope, globe, kids_drawings, jail_cell)
+# ------------------------------------------------------------ Нидлс: вывески, баржа, обгоревшая лодка
+# В наборах нет ничего с русской надписью, а в Нидлсе вывеска — половина смысла места: у салуна, лавки,
+# конторы стражи и вокзала своё лицо, и читается оно с улицы. Доска рисуется одна на всех, меняются
+# размер, цвет и строки.
+def _sign_text(s, lines, cx, cy0, board_w):
+    """Строки на доске: [(текст, размер)] сверху вниз, по центру. Шрифт ужимается, пока строка не влезет."""
+    fit = []
+    for text, size in lines:
+        while size > 5:
+            font = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), size)
+            if font.size(text)[0] <= board_w - 16:
+                break
+            size -= 1
+        fit.append((text, size))
+    total = sum(sz + 3 for _, sz in fit) - 3
+    y = cy0 - total // 2
+    for text, size in fit:
+        font = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), size)
+        t = font.render(text, False, (150, 44, 34))
+        s.blit(t, t.get_rect(center=(cx, y + size // 2)))
+        y += size + 3
+
+
+def sign_painted(w, lines, board=(206, 194, 166), ink=(150, 44, 34), posts=True):
+    """Доска на двух столбах, крашеная, с потёками и пулевой пробоиной. w — в клетках."""
+    W = w * 48
+    s = canvas(W, 78)
+    if posts:
+        for x in (6, W - 13):
+            _shadow(s, x - 4, 71, 15, 6)
+            rect(s, x, 33, 7, 42, (108, 76, 44))
+            rect(s, x, 33, 1, 42, (148, 112, 70))
+            rect(s, x + 6, 33, 1, 42, (72, 48, 30))
+            for yy in range(37, 74, 6):
+                px(s, x + 2, yy, (92, 64, 38))
+                px(s, x + 4, yy + 3, (130, 98, 60))
+            pygame.draw.circle(s, (54, 52, 50), (x + 3, 39), 1)
+            pygame.draw.circle(s, (54, 52, 50), (x + 3, 63), 1)
+    rect(s, 2, 2, W - 4, 32, board)
+    dither(s, 5, 5, W - 10, 26, board, (board[0] - 10, board[1] - 10, board[2] - 10), 2)
+    rect(s, 2, 2, W - 4, 2, (min(255, board[0] + 22), min(255, board[1] + 22), min(255, board[2] + 20)))
+    rect(s, 2, 32, W - 4, 2, (max(0, board[0] - 46), max(0, board[1] - 46), max(0, board[2] - 44)))
+    pygame.draw.rect(s, (120, 84, 48), (2, 2, W - 4, 32), 1)
+    for x0, y0, h0 in ((W // 3, 6, 9), (W // 3 + 5, 20, 7), (W - 24, 8, 6)):
+        rect(s, x0, y0, 2, h0, (146, 92, 58))                    # ржавые потёки
+    if W > 100:
+        pygame.draw.circle(s, (92, 84, 72), (W - 16, 27), 2)      # пробоина
+        pygame.draw.circle(s, (40, 38, 34), (W - 16, 27), 1)
+    _sign_text(s, lines, W // 2, 18, W)
+    return soft_outline(s)
+
+
+def sign_nailed(w, text, size=9):
+    """Малая дощечка на двух коротких колышках — «не берём», «досмотр»."""
+    W = w * 48
+    s = canvas(W, 40)
+    for x in (7, W - 13):
+        rect(s, x, 20, 6, 18, (112, 82, 50))
+        pygame.draw.circle(s, (58, 54, 50), (x + 3, 24), 1)
+    rect(s, 2, 2, W - 4, 22, (222, 214, 190))
+    rect(s, 2, 2, W - 4, 1, (240, 234, 214))
+    rect(s, 2, 22, W - 4, 2, (176, 164, 138))
+    pygame.draw.rect(s, (120, 84, 48), (2, 2, W - 4, 22), 1)
+    while size > 5:
+        font = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), size)
+        if font.size(text)[0] <= W - 12:
+            break
+        size -= 1
+    font = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), size)
+    t = font.render(text, False, (150, 44, 34))
+    s.blit(t, t.get_rect(center=(W // 2, 13)))
+    return soft_outline(s)
+
+
+def board_train():
+    """Расписание у платформы: 24.10.2077 — поезд, который не пришёл. Белая доска на столбах."""
+    W = 2 * 48
+    s = canvas(W, 88)
+    for x in (7, W - 13):
+        _shadow(s, x - 4, 81, 15, 6)
+        rect(s, x, 44, 7, 40, (104, 72, 42))
+        rect(s, x, 44, 1, 40, (146, 110, 68))
+    rect(s, 2, 2, W - 4, 44, (226, 220, 200))
+    rect(s, 2, 2, W - 4, 2, (242, 238, 220))
+    pygame.draw.rect(s, (122, 88, 52), (2, 2, W - 4, 44), 1)
+    f0 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans.ttf"), 7)
+    f1 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 10)
+    f2 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 12)
+    s.blit(f0.render("САНТА-ФЕ — БАРСТОУ", False, (74, 68, 60)), (7, 7))
+    s.blit(f1.render("24.10.2077", False, (60, 56, 50)), (7, 17))
+    s.blit(f2.render("НЕ ПРИШЁЛ", False, (150, 44, 34)), (7, 29))
+    return soft_outline(s)
+
+
+def steps():
+    """Две ступени к двери — крыльцо читается без стрелки (logic.md: портал ровно под дверью)."""
+    s = canvas(96, 26)
+    for i, w in enumerate((96, 86, 76)):
+        x, y = (96 - w) // 2, i * 8
+        rect(s, x, y, w, 8, (150, 116, 74))
+        rect(s, x, y, w, 1, (188, 152, 106))
+        rect(s, x, y + 7, w, 1, (92, 66, 38))
+    noise(s, [(130, 98, 60), (166, 130, 86)], 40)
+    return soft_outline(s)
+
+
+def glow_fish():
+    """Светящийся карп на доске у прилавка: рыба светится, её не берут."""
+    s = canvas(48, 40)
+    _shadow(s, 4, 28, 40, 8)
+    rect(s, 3, 22, 42, 9, (128, 92, 56))
+    rect(s, 3, 22, 42, 1, (160, 120, 76))
+    pygame.draw.ellipse(s, (166, 226, 150), (9, 12, 30, 13))
+    pygame.draw.ellipse(s, (206, 244, 176), (13, 15, 20, 7))
+    pygame.draw.ellipse(s, (120, 190, 120), (9, 12, 30, 13), 1)
+    pygame.draw.polygon(s, (150, 214, 132), [(8, 18), (2, 12), (2, 24)])       # хвост
+    pygame.draw.circle(s, (40, 60, 40), (34, 18), 1)                           # глаз
+    for x, y in ((15, 16), (20, 21), (26, 14), (31, 22), (18, 19)):            # светящиеся чешуйки
+        px(s, x, y, (236, 255, 210))
+    return soft_outline(s)
+
+
+def charred_boat():
+    """Остов лодки Кейт, сожжённой Морроу: чёрные шпангоуты, пепел, обугленные борта."""
+    s = canvas(96, 44)
+    _shadow(s, 2, 34, 92, 8)
+    pygame.draw.polygon(s, (52, 44, 40), [(6, 24), (16, 12), (78, 10), (92, 22), (86, 32), (14, 34)])
+    pygame.draw.polygon(s, (34, 30, 28), [(12, 25), (20, 16), (74, 14), (86, 22), (80, 29), (18, 30)])
+    for x in range(14, 84, 7):                                                 # шпангоуты
+        pygame.draw.line(s, (78, 66, 56), (x, 14 + (x % 3)), (x + 1, 29), 1)
+    for x in range(24, 80, 5):                                                 # пепел и угли
+        px(s, x, 22 + (x % 4), (120, 108, 96))
+        px(s, x + 2, 24 + (x % 3), (86, 74, 66))
+    pygame.draw.polygon(s, (64, 52, 44), [(70, 10), (82, 8), (86, 16), (72, 18)])   # отломанный борт
+    pygame.draw.line(s, (26, 22, 20), (6, 24), (92, 22), 1)
+    return soft_outline(s)
+
+
+def barge():
+    """Армейская баржа ниже по течению: ржавый корпус, бочки на палубе, одна проржавела —
+    из неё в воду уходит зелёный след. Отсюда светится рыба (docs/story.md §9)."""
+    s = canvas(240, 100)
+    # корпус: нос справа, плоская корма слева
+    pygame.draw.polygon(s, (96, 78, 62), [(6, 40), (14, 24), (200, 22), (232, 40), (232, 62), (24, 74), (8, 62)])
+    pygame.draw.polygon(s, (74, 60, 48), [(12, 42), (20, 30), (196, 28), (224, 42), (224, 58), (30, 68), (14, 58)])
+    pygame.draw.polygon(s, (56, 46, 38), [(20, 44), (28, 34), (190, 32), (216, 44), (216, 54), (34, 62), (22, 54)])
+    for i in range(14):                                                         # ржавые потёки по борту
+        x = 24 + i * 15
+        rect(s, x, 46 + (i % 3), 2, 10 + (i % 4) * 3, (118, 68, 44))
+    # палуба
+    rect(s, 26, 30, 168, 26, (128, 112, 88))
+    for x in range(28, 194, 6):
+        pygame.draw.line(s, (110, 96, 76), (x, 30), (x, 56), 1)
+    # рубка на корме
+    rect(s, 30, 16, 34, 20, (150, 142, 122))
+    rect(s, 30, 16, 34, 3, (176, 170, 150))
+    rect(s, 36, 22, 12, 8, (60, 78, 84))
+    rect(s, 52, 22, 8, 8, (60, 78, 84))
+    # бочки на палубе: ряд вдоль борта, одна проржавела
+    for i, x in enumerate((78, 96, 114, 132, 150, 168)):
+        y = 34 + (i % 2) * 6
+        col = (150, 96, 56) if i % 3 else (128, 76, 46)
+        pygame.draw.ellipse(s, col, (x, y, 16, 18))
+        pygame.draw.ellipse(s, (176, 118, 72), (x + 2, y + 2, 12, 13))
+        pygame.draw.ellipse(s, (88, 56, 34), (x, y, 16, 18), 1)
+        if i == 4:                                                              # проржавевшая
+            pygame.draw.ellipse(s, (54, 44, 36), (x + 3, y + 7, 9, 7))
+            px(s, x + 7, y + 10, (120, 220, 120))
+            px(s, x + 6, y + 12, (90, 190, 96))
+    pygame.draw.line(s, (70, 58, 48), (14, 40), (232, 56), 1)
+    pygame.draw.line(s, (60, 50, 42), (6, 40), (14, 24), 2)
+    # зелёный след из пробоины в воду
+    for i in range(9):
+        pygame.draw.circle(s, (110 + i * 4, 200 + i * 3, 120 + i * 2), (150 + i * 7, 66 + (i % 3)), 3 - i // 4)
+    return soft_outline(s)
+
+
+def rail_buffer():
+    """Тупик в конце пути: два стальных башмака и ржавый отбойник поперёк рельсов, в торце — шпалы."""
+    s = canvas(48, 48)
+    _shadow(s, 4, 34, 40, 12)
+    for x in (5, 33):                                                      # башмаки
+        rect(s, x, 20, 10, 16, (98, 90, 80))
+        rect(s, x, 20, 10, 2, (132, 124, 112))
+        rect(s, x + 8, 20, 2, 16, (70, 64, 56))
+        pygame.draw.circle(s, (58, 52, 46), (x + 5, 26), 1)
+    rect(s, 2, 15, 44, 9, (122, 76, 52))                                   # отбойник
+    rect(s, 2, 15, 44, 2, (156, 104, 72))
+    rect(s, 2, 22, 44, 2, (84, 52, 34))
+    for x in range(6, 44, 7):                                              # шпалы в торце
+        rect(s, x, 27, 5, 7, (86, 66, 46))
+    for x, y in ((12, 18), (26, 21), (38, 17)):                            # ржавые пятна
+        px(s, x, y, (168, 96, 60))
+    return soft_outline(s)
+
+
+def board_watch():
+    """Своя доска конторы Речной стражи: «досмотр · груз по списку» — не путать с «не берём»."""
+    return sign_painted(2, [("ДОСМОТР", 11), ("груз — по списку", 7)], board=(176, 170, 154))
+
+
+_mark_full(flag, flag_vt, sign_fuel, outhouse, wallbars, climb_rope, globe, kids_drawings, jail_cell,
+           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch)
+_mark_full(sign_painted, sign_nailed)
 
 # имя -> (рисунок, описание в каталоге)
 PROPS = {
@@ -991,6 +1194,30 @@ PROPS = {
     "x_climb_rope": (climb_rope, {"foot": [1, 1], "block": False}),          # канат в спортзале
     "x_globe": (globe, {"foot": [1, 1]}),                                   # глобус у стола учителя
     "x_kids_drawings": (kids_drawings, {"foot": [1, 1]}),                   # детский рисунок на стене
+    # Нидлс (tools/build_needles.py): вывески города, ступени, светящаяся рыба, баржа, обгоревшая лодка
+    "nd_sign_ferry": (lambda: sign_painted(3, [("ПОСЛЕДНИЙ ПАРОМ", 17), ("салун · эль и переправа", 9)]),
+                      {"foot": [3, 1], "title": "вывеска салуна"}),
+    "nd_sign_shop": (lambda: sign_painted(3, [("ВСЁ ДЛЯ РЕКИ", 17), ("сети · верёвки · смола", 9)],
+                                          board=(198, 186, 158)),
+                     {"foot": [3, 1], "title": "вывеска лавки"}),
+    "nd_sign_watch": (lambda: sign_painted(2, [("РЕЧНАЯ", 12), ("СТРАЖА", 12)], board=(186, 194, 186)),
+                      {"foot": [2, 1], "title": "вывеска стражи"}),
+    "nd_sign_church": (lambda: sign_painted(2, [("ЦЕРКОВЬ", 12), ("река — это граница", 8)],
+                                           board=(232, 226, 206)),
+                       {"foot": [2, 1], "title": "вывеска церкви"}),
+    "nd_sign_station": (lambda: sign_painted(4, [("САНТА-ФЕ", 18), ("станция · 2077", 9)], board=(196, 200, 208)),
+                        {"foot": [4, 1], "title": "вывеска вокзала"}),
+    "nd_board_train": (board_train, {"foot": [2, 1], "title": "расписание поездов"}),
+    "nd_board_prices": (lambda: sign_nailed(2, "ПАРОМ 5 · МОСТ 50", 9),
+                        {"foot": [2, 1], "title": "дощечка с ценой"}),
+    "nd_sign_nofish": (lambda: sign_nailed(1, "НЕ БЕРЁМ", 8), {"foot": [1, 1], "title": "дощечка"}),
+    "nd_steps": (steps, {"foot": [2, 1], "block": False, "layer": "floor"}),
+    "nd_glow_fish": (glow_fish, {"foot": [1, 1], "block": False, "layer": "floor",
+                                 "light": {"r": 70, "color": [150, 240, 160], "at": [0.5, 0.35], "flicker": 0.06}}),
+    "nd_charred_boat": (charred_boat, {"foot": [2, 1], "block": False, "layer": "floor"}),
+    "nd_barge": (barge, {"foot": [5, 2], "sight": True, "block": False, "layer": "floor"}),
+    "nd_buffer": (rail_buffer, {"foot": [1, 1], "title": "тупиковый упор"}),
+    "nd_board_watch": (board_watch, {"foot": [2, 1], "title": "доска досмотра"}),
 }
 
 

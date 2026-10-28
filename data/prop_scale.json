@@ -163,7 +163,11 @@
       "bk_sign_motel_big",
       "bk_sign_gas",
       "bk_sign_motel_arrow",
-      "nc_metro"
+      "nc_metro",
+      "nd_house_wood2",
+      "nd_house_boarded",
+      "nd_house_thatch",
+      "nd_stable"
     ]
   },
   "buildings_half": {
