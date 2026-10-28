@@ -726,6 +726,7 @@ class TownMap(MapBase):
         self.map_sig = None if isinstance(path, dict) else hashlib.md5(raw.encode("utf-8")).hexdigest()[:12]
         self.width, self.height = d["w"], d["h"]
         self.ground = d["ground"]
+        self._map_dir = None if isinstance(path, dict) else os.path.dirname(path)
         self.floor_src = dict(d.get("floors") or {})   # код → картинки: по имени решается звук шага (src/stepsound.py)
         self.style = d.get("style", "town")
         self.dark = d.get("dark", False)          # под землёй: тьма по краям экрана
@@ -1583,6 +1584,20 @@ class TownMap(MapBase):
         self.draw_pickups(surf, cam)
 
     _GREEN = None
+    _INTERIOR = {}   # путь карты → интерьер ли она (вокруг комнат пустота «_»)
+
+    def _is_interior_map(self, loc_id):
+        """Интерьер — дом, подвал, зал: стрелка у двери туда не нужна. Неизвестная карта — считаем улицей."""
+        if not self._map_dir:
+            return False
+        path = os.path.join(self._map_dir, loc_id + ".json")
+        if path not in TownMap._INTERIOR:
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    TownMap._INTERIOR[path] = any("_" in row for row in json.load(f).get("ground", ()))
+            except (OSError, ValueError):
+                TownMap._INTERIOR[path] = False
+        return TownMap._INTERIOR[path]
 
     def draw_arrows(self, surf, cam):
         """Стрелки на краях карты: жёлтые — выход на карту мира, зелёные — в соседний район."""
@@ -1597,8 +1612,9 @@ class TownMap(MapBase):
             for (x, y) in p["tiles"]:
                 if (x in (0, self.width - 1) or y in (0, self.height - 1)) and x0 <= x < x1 and y0 <= y < y1:
                     surf.blit(self._exit_arrow(x, y, green=True), (x * T - cam_x, y * T - cam_y))
-        # вход посреди карты (убежище, шахта, двор здания) — те же зелёные стрелки, что у переходов на краю:
-        # по одной на каждую клетку прохода — на самой клетке, куда надо встать (замечание автора 27.10), смотрят внутрь. Люки и лестницы — без стрелок.
+        # вход посреди карты в другую уличную локацию (шахта, пещера, ливнёвка) — те же зелёные стрелки, что у переходов на краю:
+        # по одной на каждую клетку прохода — на самой клетке, куда надо встать (замечание автора 27.10), смотрят внутрь.
+        # Люки, лестницы, двери в дома и выходы из домов — без стрелок (автор 28.10: стрелки только при переходе в другую локацию).
         for p in self.portals:
             if p.get("_door") is None:
                 p["_door"] = self._door_arrow_spots(p)
@@ -1607,13 +1623,15 @@ class TownMap(MapBase):
                     surf.blit(self._door_arrow(key), (ax * T - cam_x, ay * T - cam_y))
 
     def _door_arrow_spots(self, p):
-        """[(клетка перед входом, направление внутрь)]; пусто — люк, лестница или край карты."""
+        """[(клетка перед входом, направление внутрь)]; пусто — люк, лестница, дом или край карты."""
         tiles = {tuple(t) for t in p["tiles"]}
         if any(x in (0, self.width - 1) or y in (0, self.height - 1) for x, y in tiles):
             return []
         hatch = {tuple(t) for o in self.objects if o["name"] in ("x_manhole", "x_ladder", "x_ladder_wall")
                  or o["name"].endswith(("_hatch", "_ladder_up")) for t in o["foot"]}
         if tiles & hatch:
+            return []
+        if any("_" in row for row in self.ground) or self._is_interior_map(p["to"]):
             return []
         # клетки под дверью/фасадом (не напольный предмет): стрелку там закроет картинка двери
         covered = {tuple(t) for o in self.objects if not o["floor"] and o["name"] != "x_pendant" for t in o["foot"]}
