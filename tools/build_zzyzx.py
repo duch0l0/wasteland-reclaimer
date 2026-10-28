@@ -1703,7 +1703,7 @@ LM.decals(cs, "x_vd_rust1", [(8, 5), (22, 11)])
 LM.decals(cs, "x_vd_drip", [(9, 4), (21, 11), (32, 7)])
 LM.decals(cs, "x_vd_waterline", [(23, 7)])
 LM.decals(cs, "x_vd_rust0", [(3, 12)])
-LM.decals(cs, "x_vd_hz_h", [(23, 9), (23, 10), (29, 14), (30, 14)])  # площадка перед баком агента
+LM.decals(cs, "x_vd_hz_h", [(23, 9), (29, 14), (30, 14)])  # полоса у стояка x=23 — одна, у бака агента — площадка
 LM.doors(cs)
 
 city.save(gap_exempt=("springer", "nurse_ava", "gus", "bath_pilgrim", "bath_pilgrim_b"))
