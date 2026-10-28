@@ -128,7 +128,6 @@ SCALE = P("nd_scale", "pk:bazaar/bazaar_1_022", foot=[2, 1])                    
 CART = P("nd_cart", "pk:bazaar/bazaar_1_023", foot=[2, 1], sight=True)          # ручная тележка
 TENT = P("nd_tent", "pk:destown/destown_3_004", foot=[3, 2], sight=True)        # шатёр путников
 AWN_TENT = P("nd_tent_awning", "pk:destown/destown_3_011", foot=[4, 2], sight=True)
-AWN_SHOP = P("nd_awning_shop", "r22_073", foot=[2, 1], block=False, scale=1.2)   # навес над крыльцом: верхний слой
 LAUNDRY = P("nd_laundry", "pk:wfarm/p3/0,0,4,3", foot=[4, 1], keybg=True)       # бельё на верёвке
 HERB = P("nd_herb", "pk:wfarm/p1/0,8,2,2", foot=[2, 1], keybg=True)             # грядка с травами
 GATE_BAR = "by_site_gate"                                  # шлагбаум-рогатка
@@ -371,16 +370,6 @@ def worn(cx, cy, r=2.0, ry=None):
     n.blob("t", cx, cy, r, ry if ry is not None else r * 0.85, wobble=0.14)
 
 
-def awning(name, x, y, dy=-10, z=24):
-    """Навес над ступенями крыльца — верхний слой, а не floor: ступени и навес живут на одной клетке,
-    а под навесом должен быть свободный проход. z поднимает порядок отрисовки на полклетки, чтобы
-    герой, стоящий на крыльце, оказался ПОД навесом (как у навесов рынка)."""
-    n.props.append([name, x, y, 0, dy, z, "top"])
-    for t in n.footprint(name, x, y):
-        n.soft_obj.add(t)
-    n._reach = None
-
-
 # ------------------------------------------------------------ река и берег
 def bank(y):
     """Первая клетка воды в строке y: берег Колорадо гуляет плавно, 92..96."""
@@ -516,7 +505,6 @@ place(SACK, 24, 42)
 n.building(33, 33, 10, 9, "brick", south=(4,))           # лавка «Всё для реки»
 n.portal([(37, 41), (38, 41)], "needles_shop", (7, 13), "Лавка «Всё для реки»")
 place("nd_steps", 37, 42)                                # крыльцо под дверью
-awning(AWN_SHOP, 37, 42, dy=12)                          # навес над ступенями — верхний слой, под ним проход
 facade("nd_wall_lamp", 41, 42)                           # фонарь на стене, справа от двери
 place("nd_sign_shop", 34, 43, allow_reserved=True)
 place(LAMP_ST, 40, 43, allow_reserved=True)

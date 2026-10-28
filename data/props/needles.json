@@ -669,16 +669,6 @@
 2
 ]
 },
-"nd_awning_shop": {
-"img": "r22_073",
-"block": false,
-"sight": false,
-"foot": [
-2,
-1
-],
-"scale": 1.2
-},
 "nd_laundry": {
 "img": "pk:wfarm/p3/0,0,4,3",
 "block": true,
