@@ -982,6 +982,16 @@
 "layer": "floor",
 "scale": 0.5
 },
+"nd_skull_small": {
+"img": "pk:sewer/sewer_1_027",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"scale": 0.35
+},
 "nd_stove_flue": {
 "img": "x_stove_flue",
 "block": true,
