@@ -5640,6 +5640,24 @@
     1
    ],
    "title": "перила мостков"
+  },
+  "nd_boom": {
+   "img": "nd_boom",
+   "foot": [
+    1,
+    2
+   ],
+   "title": "шлагбаум"
+  },
+  "nd_autopanel": {
+   "img": "nd_autopanel",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "сорванная дверь"
   }
  }
 }

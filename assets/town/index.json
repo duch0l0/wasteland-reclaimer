@@ -6039,5 +6039,23 @@
    48
   ],
   "made_by": "tools/make_props.py"
+ },
+ "nd_boom": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   96
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_autopanel": {
+  "page": null,
+  "rect": null,
+  "size": [
+   72,
+   56
+  ],
+  "made_by": "tools/make_props.py"
  }
 }
