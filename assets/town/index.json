@@ -6399,5 +6399,32 @@
    44
   ],
   "made_by": "tools/make_props.py"
+ },
+ "x_rug_lounge": {
+  "page": null,
+  "rect": null,
+  "size": [
+   192,
+   96
+  ],
+  "made_by": "tools/make_rug.py"
+ },
+ "x_stove_flue": {
+  "page": null,
+  "rect": null,
+  "size": [
+   66,
+   144
+  ],
+  "made_by": "tools/make_stove_flue.py"
+ },
+ "x_stove_plate": {
+  "page": null,
+  "rect": null,
+  "size": [
+   80,
+   40
+  ],
+  "made_by": "tools/make_stove_flue.py"
  }
 }

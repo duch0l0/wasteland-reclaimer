@@ -4711,16 +4711,16 @@
    ]
   },
   "w_stove": {
-   "img": "pk:west/west_2_018",
+   "img": "x_stove_flue",
    "title": "печка"
   },
   "w_grand_clock": {
    "img": "pk:west/west_2_019"
   },
   "w_poker": {
-   "img": "pk:west/west_2_021",
+   "img": "pk:west/west_8_043",
    "foot": [
-    2,
+    3,
     1
    ]
   },

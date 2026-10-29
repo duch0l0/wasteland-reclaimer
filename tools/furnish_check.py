@@ -5,7 +5,12 @@
   * «лицом в стену»: мебель, которая ставится спиной к стене (верстак, стеллаж, шкаф, прилавок), стоит так,
     что стена у неё спереди (снизу), а сзади пусто;
   * «масштаб»: высота картинки в клетках выходит за рамки, которые предмет имеет в жизни рядом с героем
-    (рост героя — 1,67 клетки).
+    (рост героя — 1,67 клетки);
+  * «спиной к столу» / «далеко от стола» (29.10): стул/кресло в профиль — куда смотрит, видно по спинке
+    (высокая сторона картинки); стол должен быть перед ним и вплотную (зазор картинок ≤ 6 px);
+  * «не у стены» (29.10): шкаф, стеллаж, буфет стоит посреди пола, а не спиной к северной стене;
+  * «налезает» (29.10): непрозрачные пиксели двух предметов на полу перекрываются (кресло въехало в столик,
+    печь в шкаф). Задуманное — стул, задвинутый к столу, вещь на столе — не считается.
 Это подсказка, а не приёмка: после неё всё равно смотрю каждую комнату глазами.
 
   .venv/bin/python tools/furnish_check.py ruins fifteen_school station …
@@ -51,6 +56,37 @@ def hung(o):
     return len(o) > 6 and o[6] in ("facade", "top")
 
 
+SEAT = re.compile(r"chair|stool|bench|pew|armch|sofa|couch|seat")
+NOT_SEAT = re.compile(r"workbench|lab_bench|table_chair|table_set")
+TABLE = re.compile(r"table|desk|poker|counter|bar\b|_bar_|^bc_bar|piano|terminal|console")
+# не мебель на полу, а то, что законно лезет на соседа: висит на стене/потолке (бра x_vd_wl_*, люстра, камера,
+# трубы) или собирается из кусков встык (решётка камеры, клетка, перегородка)
+OVERLAP_OK = re.compile(r"_wl_|wall_lamp|tally|_map\b|_sheet|poster|painting|_chart|calendar|photo|mirror|clock|_sign|sconce|chandelier|camera|pipe|cell_bars|cage|^x_part|pillar|_tube|lab_arm|cable")
+_FACING = {}
+
+
+def facing(n):
+    """Куда смотрит сиденье в профиль: "R"/"L" (спинка — более высокая сторона картинки), None — анфас."""
+    if n not in _FACING:
+        m = pygame.mask.from_surface(props.image(n))
+        w, h = m.get_size()
+        def top(x0, x1):
+            return min((y for x in range(x0, x1) for y in range(h) if m.get_at((x, y))), default=h)
+        l, r = top(0, w // 3), top(w - w // 3, w)
+        _FACING[n] = ("R" if l < r else "L") if abs(l - r) > h * 0.10 else None
+    return _FACING[n]
+
+
+def drawn(o):
+    """Прямоугольник картинки в мире и её маска — как src/townmap.py кладёт предмет."""
+    inf = props.info(o[0])
+    fw, fh = inf["foot"]
+    ox, oy = o[3:5] if len(o) >= 5 else (0, 0)
+    r = pygame.Rect(0, 0, *inf["size"])
+    r.midbottom = (int((o[1] + fw / 2) * T + ox), (o[2] + fh) * T + oy)
+    return r, pygame.mask.from_surface(props.image(o[0]))
+
+
 def walls_of(d):
     codes = {"x", "_"} | set(d.get("walls", {}))
     out = {(x, y) for y, row in enumerate(d["ground"]) for x, c in enumerate(row) if c in codes}
@@ -63,6 +99,8 @@ def walls_of(d):
 
 def check(loc):
     d = json.load(open(f"data/maps/{loc}.json", encoding="utf-8"))
+    if "ground" not in d or "props" not in d:            # не карта клеток (мир, сцена) — проверять нечего
+        return []
     walls = walls_of(d)
     term_idx = {t["prop"] for t in d.get("terminals", [])}
     cells = {}                                            # клетка -> [(индекс, имя)] мебели на полу
@@ -91,6 +129,53 @@ def check(loc):
                     # (1 ряд — низкая перегородка, как в мотеле Бейкера, принята автором; 3+ — стена со срезом)
                     out.append(("стена без среза", g[y][x], x, y,
                                 "над лицом стены сразу пол — нужен ряд тёмного среза (стена ≥3 рядов)"))
+    # мебель на полу (без мелочи на столах, настенного, стен и ковров): для «налезает» и стульев
+    interior = any("_" in row for row in d["ground"])
+    roofs = d.get("roofs", [])
+    def indoor(x, y):                                     # на улице кусты и трава законно лезут друг на друга
+        return interior or d.get("dark") or any(r["x0"] <= x <= r["x1"] and r["y0"] <= y <= r["y1"] for r in roofs)
+    floor = []
+    for o in d["props"]:
+        if o[0] not in props.CATALOG or len(o) > 5 or o[0].startswith(("wall_", "vwall_")):
+            continue
+        if len(o) >= 5 and o[4] <= -20:                   # поднято на стену (часы, картина) — не на полу
+            continue
+        if not indoor(o[1], o[2]):
+            continue
+        if props.info(o[0]).get("layer") == "floor":
+            continue
+        floor.append((o, *drawn(o)))
+    for k, (a, ra, ma) in enumerate(floor):
+        sa = SEAT.search(a[0]) and not NOT_SEAT.search(a[0])
+        if sa and facing(a[0]):                            # сиденье в профиль: стол перед ним и вплотную
+            fd = facing(a[0])
+            best = None
+            for b, rb, mb in floor:
+                if b is a or not TABLE.search(b[0]) or SEAT.search(b[0]):
+                    continue
+                if min(ra.bottom, rb.bottom) - max(ra.top, rb.top) < T // 3:
+                    continue                               # не на одной высоте
+                gap = rb.left - ra.right if rb.centerx > ra.centerx else ra.left - rb.right
+                if gap < T * 1.2 and (best is None or gap < best[0]):
+                    best = (gap, b, "R" if rb.centerx > ra.centerx else "L")
+            if best:
+                gap, b, side = best
+                if side != fd:
+                    out.append(("спиной к столу", a[0], a[1], a[2], f"смотрит {'вправо' if fd == 'R' else 'влево'}, а {b[0]} с другой стороны"))
+                elif gap > 6:
+                    out.append(("далеко от стола", a[0], a[1], a[2], f"до {b[0]} {gap} px — придвинуть (ox) вплотную"))
+        for b, rb, mb in floor[k + 1:]:
+            if not ra.colliderect(rb):
+                continue
+            sb = SEAT.search(b[0]) and not NOT_SEAT.search(b[0])
+            if (sa and TABLE.search(b[0])) or (sb and TABLE.search(a[0])):
+                continue                                   # стул задвинут к столу — задумано
+            if a[0] == b[0] or OVERLAP_OK.search(a[0]) or OVERLAP_OK.search(b[0]):
+                continue
+            px = ma.overlap_area(mb, (rb.x - ra.x, rb.y - ra.y))
+            share = px / max(1, min(ma.count(), mb.count()))
+            if px > 40 and share > 0.08:                   # край в край (пара пикселей у шкафов вдоль стены) — не брак
+                out.append(("налезает", a[0], a[1], a[2], f"перекрывает {b[0]} ({b[1]}, {b[2]}) на {share:.0%}"))
     for i, o in enumerate(d["props"]):
         n, x, y = o[0], o[1], o[2]
         if n not in props.CATALOG:
@@ -110,6 +195,10 @@ def check(loc):
             back = any((x + k, y - 1) in walls for k in range(fw))
             if front and not back:
                 out.append(("лицом в стену", n, x, y, "стена спереди, сзади пусто"))
+            elif not back and info["size"][1] > T * 1.4 and (len(o) < 5 or o[4] > -20):
+                # 29.10: шкаф/стеллаж/буфет посреди пола — высокое ставится спиной к северной стене
+                # (у вертикальной стены лица нет — сбоку шкаф не «прислонён»)
+                out.append(("не у стены", n, x, y, "высокая мебель посреди пола — к северной стене"))
         for pat, lo, hi in HEIGHT:
             if re.search(pat, n):
                 if not lo <= h <= hi:

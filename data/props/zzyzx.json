@@ -749,9 +749,23 @@
 "keybg": true
 },
 "zz_stove": {
-"img": "pk:west/west_2_018",
+"img": "x_stove_flue",
 "block": true,
-"sight": false
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"zz_stove_plate": {
+"img": "x_stove_plate",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor"
 },
 "zz_outhouse": {
 "img": "x_outhouse",

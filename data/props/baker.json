@@ -435,6 +435,16 @@
 1
 ]
 },
+"bk_rug_lounge": {
+"img": "x_rug_lounge",
+"block": false,
+"sight": false,
+"foot": [
+4,
+2
+],
+"layer": "floor"
+},
 "bk_floor_lamp": {
 "img": "pk:lhotel/lhotel_1_043",
 "block": true,

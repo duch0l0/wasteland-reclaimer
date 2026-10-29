@@ -379,7 +379,9 @@ place("w_chair_r", 63, 32)
 place("w_chair_l", 66, 32)
 place("w_poker", 60, 30)                             # покер посередине зала
 place("w_chair_r", 59, 30)
-place("w_chair_l", 62, 30)
+m.props[-1] += [10, -16]                             # стулья придвинуты к бортику — сидят за столом, а не рядом
+place("w_chair_l", 63, 30)
+m.props[-1] += [-10, -16]
 place("w_pool", 66, 29)                              # бильярд у восточной стены
 place("w_candelabra", 49, 32)                        # канделябры у стен
 place("w_candelabra", 68, 32)

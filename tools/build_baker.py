@@ -84,10 +84,11 @@ CAMP_FIRE = "campfire"
 DESK = P("bk_desk", "pk:lhotel/lhotel_1_014", foot=[2, 1], sight=True)
 KEYBOX = P("bk_keybox", "pk:lhotel/lhotel_1_031", block=False)
 TROLLEY = P("bk_trolley", "pk:lhotel/lhotel_1_015", foot=[1, 1])
-ARMCHAIR_L = P("bk_armchair_l", "pk:lhotel/lhotel_1_046", foot=[1, 1])        # в профиль, лицом влево
+ARMCHAIR_L = P("bk_armchair_l", "pk:lhotel/lhotel_1_046", foot=[1, 1])        # в профиль, лицом влево (046 — спинка справа)
 ARMCHAIR_R = P("bk_armchair_r", "pk:lhotel/lhotel_1_026", foot=[1, 1])        # лицом вправо
 SOFA_C = P("bk_sofa_c", "pk:lhotel/lhotel_1_041", foot=[2, 1])                # диван на два места
 COFFEE = P("bk_coffee_table", "pk:lhotel/lhotel_1_052", foot=[1, 1])
+RUG_LOUNGE = P("bk_rug_lounge", "x_rug_lounge", block=False, layer="floor", foot=[4, 2])  # tools/make_rug.py
 FLOOR_LAMP = P("bk_floor_lamp", "pk:lhotel/lhotel_1_043", foot=[1, 1],
                light={"r": 110, "color": [255, 214, 150], "at": [0.5, 0.12]})
 
@@ -310,31 +311,47 @@ t.props.append(["bk_door", 14, 25])
 t.props.append(["bk_door", 15, 25])
 t.props.append(["bk_door", 20, 9])          # чёрный ход на задворки
 t.props.append(["bk_door", 21, 9])
-place("jt_fridge", 6, 10)                            # холод
+place("glass_cabinet", 5, 10)                        # бутылки — к северной стене в угол, не посреди пола
+t.props[-1] += [24, -12]                             # шкаф в две клетки шириной: 5–6, спиной к стене
+place("jt_fridge", 7, 10)                            # холод
+t.props[-1] += [0, -12]                              # вплотную к стене
 place("jt_kitchen_stove", 10, 10)                    # плита
+t.props[-1] += [0, -12]                              # вплотную к стене
 place("jt_sink", 12, 10)                             # мойка
+t.props[-1] += [0, -12]                              # вплотную к стене
 place("counter", 14, 10)                             # разделочный стол у стены (2 клетки)
-place("crate", 17, 10)                               # припасы у чёрного хода
+t.props[-1] += [0, -12]                              # вплотную к стене
+place("crate", 16, 10)                               # припасы у чёрного хода
+t.props[-1] += [0, -12]                              # вплотную к стене
+place("shelf_goods", 18, 10)                         # стеллаж с припасами у северной стены, у чёрного хода
+t.props[-1] += [24, -12]
 place("barrel_wood", 23, 10)
+t.props[-1] += [0, -12]                              # вплотную к стене
 place("st_counter", 6, 14)                            # стойка закусочной: 8 клеток, табуреты в спрайте
 place("st_counter", 10, 14)
-place("glass_cabinet", 5, 12)                        # бутылки у западной стены, за стойкой
-place("shelf_goods", 5, 16)
-pbox("cabinet_small", 6, 12, "шкафчик Ника", {"самогон": 2, "крышки": 25}, owner="nick")
+pbox("cabinet_small", 8, 10, "шкафчик Ника", {"самогон": 2, "крышки": 25}, owner="nick")
+t.props[-1] += [0, -12]                              # вплотную к стене
 ptable("w_table_lantern", 8, 14, dx=8, dy=-34)           # лампа на стойке, в глубине
 ptable("canteen", 10, 14, dx=-10, dy=-36)            # фляга Тобиаса на стойке
-for tx, ty in ((8, 19), (12, 19), (17, 19), (21, 19)):   # столы со стульями вплотную
-    place("table_2", tx, ty)
+SEAT_UP = [0, -14]          # сиденье стула на высоте середины столешницы, а не у её нижнего края
+for tx, ty, tb in ((8, 19, "table_3"), (12, 19, "table_1"), (17, 19, "table_2"), (21, 19, "table_6")):
+    place(tb, tx, ty)                                # столы разные: пятно, чистый, прожжённый, с забытой мелочью
     place("w_chair_r", tx - 1, ty)
+    t.props[-1] += SEAT_UP
     place("w_chair_l", tx + 1, ty)
+    t.props[-1] += SEAT_UP
 ptable("canteen", 12, 19, dx=-8, dy=-38)            # накрытый стол на двоих
 ptable("junk_small_1", 12, 19, dx=10, dy=-38)
 place("round_table_42", 7, 23)                       # угловой столик: два стула по бокам, лицом к столу
 place("w_chair_r", 6, 23)
+t.props[-1] += SEAT_UP
 place("w_chair_l", 8, 23)
+t.props[-1] += SEAT_UP
 place("round_table_45", 19, 23)
 place("w_chair_r", 18, 23)
+t.props[-1] += SEAT_UP
 place("w_chair_l", 20, 23)
+t.props[-1] += SEAT_UP
 ptable("canteen", 7, 23, dx=-4, dy=-36)              # чья-то чашка на угловом столике
 place("w_jukebox", 24, 17)                           # музыкальный автомат у восточной стены
 place("bk_pot_c", 5, 23)
@@ -342,9 +359,11 @@ place("bk_pot_c", 24, 23)
 place("x_fireext", 21, 23)                           # огнетушитель в конце зала, не в проходе
 place("bk_trash", 22, 23)
 lamp(11, 11, 120)
-lamp(20, 12, 120)
-lamp(9, 20, 135)
-lamp(19, 21, 135)
+lamp(15, 10, 120)                                    # над разделочным столом, не над проходом к чёрному ходу
+for lx in (8, 12, 17, 21):                          # лампа на шнуре над каждым столом, не над проходом
+    lamp(lx, 19, 110)
+lamp(7, 23, 100)                                     # и над угловыми столиками
+lamp(19, 23, 100)
 
 # ------------------------------------------------------------ площадь с Термометром
 # Сердце города: «самый высокий градусник в мире» (стрелка застряла на 134 °F) стоит в центре мощёной
@@ -395,14 +414,18 @@ ptable("x_register", 68, 11, dx=6, dy=-36)           # касса на стой�
 ptable("w_table_lantern", 66, 11, dx=-8, dy=-34)     # лампа на стойке
 place("bk_trolley", 70, 12)                          # багажная тележка: гостя только что проводили
 # уголок ожидания: диван спиной к северной стене, кресла в профиль вокруг столика, ковёр под ними
-place("bk_rug_a", 74, 10)                            # ковёр первым — он ложится под столик и кресла
+# ось группы — x = 75 (граница клеток 74|75): диван, ковёр, столик по центру, кресла зеркально, ничто не налезает
+place(RUG_LOUNGE, 73, 10)                            # ковёр 4×2 первым — под креслами и столиком целиком
 place(SOFA_C, 74, 9)
 place(COFFEE, 75, 11)
-place(ARMCHAIR_R, 74, 11)                            # лицом вправо, к столику
+t.props[-1] += [-24, -10]                            # столик на оси, посреди ковра
+place(ARMCHAIR_R, 73, 11)                            # лицом вправо, к столику
+t.props[-1] += [16, -10]
 place(ARMCHAIR_L, 76, 11)                            # лицом влево, к столику
+t.props[-1] += [-16, -10]
 place(FLOOR_LAMP, 77, 9)                             # торшер у дивана
 place("bk_vending", 79, 9)                           # автоматы в ряд у стены
-place("bk_ice", 80, 9)
+place("bk_ice", 81, 9)
 swall("bk_clock", 72, 8, dy=-42)                     # часы на северной стене
 place("bk_pot_c", 65, 9)                             # папоротники только в углах
 place("bk_pot_c", 82, 9)

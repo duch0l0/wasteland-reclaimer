@@ -971,6 +971,7 @@ class TownMap(MapBase):
             if P.CATALOG.get(o["name"], {}).get("light"):
                 lit.append((o["rect"].centerx // T, o["rect"].bottom // T))
         inf = P.info("x_pendant")
+        furn = {tuple(t) for o in self.objects for t in o["foot"]}   # клетки под мебелью: над столом лампа как раз нужна
         interior = any("_" in row for row in d["ground"])        # интерьер: вокруг комнат — пустота «_»
         for L in self.lights:
             if len(L) > 7:                                    # свет с явным ореолом — от предмета карты
@@ -979,7 +980,7 @@ class TownMap(MapBase):
             indoor = d.get("dark") or interior or any(r["x0"] <= tx <= r["x1"] and r["y0"] <= ty <= r["y1"] for r in d.get("roofs", []))
             if not indoor:
                 continue                                      # на улице лампа на шнуре висеть не может
-            if (tx, ty) in self.blocked or any(abs(tx - a) <= 1 and abs(ty - b) <= 1 for a, b in lit):
+            if ((tx, ty) in self.blocked and (tx, ty) not in furn) or any(abs(tx - a) <= 1 and abs(ty - b) <= 1 for a, b in lit):
                 continue
             if any(abs(tx - px) <= 1 and abs(ty - py) <= 1 for p in self.portals for px, py in p["tiles"]):
                 continue                                      # не над входом: лампа закрыла бы стрелку
