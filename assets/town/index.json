@@ -6498,5 +6498,14 @@
    24
   ],
   "made_by": "tools/make_props.py"
+ },
+ "x_wall_cap_v": {
+  "page": null,
+  "rect": null,
+  "size": [
+   24,
+   48
+  ],
+  "made_by": "tools/make_props.py"
  }
 }

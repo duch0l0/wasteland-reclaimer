@@ -286,6 +286,15 @@ def wall_cap():
     return s
 
 
+def wall_cap_v():
+    """Верх тонкой стены между комнатами — та же полоса в полклетки, что и x_wall_cap, только стоймя."""
+    s = canvas(12, 24)
+    rect(s, 0, 0, 12, 24, (30, 25, 22))
+    rect(s, 0, 0, 1, 24, (196, 180, 150))
+    rect(s, 11, 0, 1, 24, (196, 180, 150))
+    return s
+
+
 def board():
     s = canvas(40, 30)
     rect(s, 4, 18, 2, 12, (90, 64, 40))
@@ -2253,6 +2262,7 @@ PROPS = {
     "x_part_v": (partition_v, {"foot": [1, 1], "sight": False}),
     "x_part_v_low": (partition_v_low, {"foot": [1, 1], "sight": False}),
     "x_wall_cap": (wall_cap, {"block": False}),
+    "x_wall_cap_v": (wall_cap_v, {"foot": [1, 1], "sight": True}),
     "x_ladder_wall": (lambda: ladder(64), {"block": False, "layer": "floor"}),   # во всю стену подвала, до люка
     "x_board": (board, {"foot": [2, 1]}),
     "x_sandbags": (sandbags, {"foot": [2, 1]}),

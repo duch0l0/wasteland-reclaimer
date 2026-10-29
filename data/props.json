@@ -6003,6 +6003,14 @@
   "x_wall_cap": {
    "img": "x_wall_cap",
    "block": false
+  },
+  "x_wall_cap_v": {
+   "img": "x_wall_cap_v",
+   "foot": [
+    1,
+    1
+   ],
+   "sight": true
   }
  }
 }
