@@ -960,6 +960,16 @@
 2
 ]
 },
+"nd_cot_noa": {
+"img": "pk:ucamp/ucamp_3_027",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+],
+"scale": 0.5
+},
 "nd_robe_small": {
 "img": "nd_robe_cult",
 "block": false,
