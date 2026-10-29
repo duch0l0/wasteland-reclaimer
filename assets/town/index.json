@@ -6045,7 +6045,7 @@
   "rect": null,
   "size": [
    48,
-   96
+   240
   ],
   "made_by": "tools/make_props.py"
  },
@@ -6055,6 +6055,15 @@
   "size": [
    72,
    56
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_boom_up": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   240
   ],
   "made_by": "tools/make_props.py"
  }

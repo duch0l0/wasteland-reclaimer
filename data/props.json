@@ -5645,7 +5645,7 @@
    "img": "nd_boom",
    "foot": [
     1,
-    2
+    4
    ],
    "title": "шлагбаум"
   },
@@ -5658,6 +5658,15 @@
    "block": false,
    "layer": "floor",
    "title": "сорванная дверь"
+  },
+  "nd_boom_up": {
+   "img": "nd_boom_up",
+   "foot": [
+    1,
+    4
+   ],
+   "block": false,
+   "title": "поднятый шлагбаум"
   }
  }
 }

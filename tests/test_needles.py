@@ -107,6 +107,21 @@ g.close_terminal()
 ok(g.flags.get("know_cult_convoys"), "журнал пошлин: фургоны культа идут на запад без досмотра")
 ok(not g.level.is_wall(52, 23) and g.level.is_wall(52, 20), "через пролом моста — только по мосткам стражи")
 
+# шлагбаум поста: закрыт до пошлины, 50 крышек — стрела поднята, и поднятой остаётся после загрузки
+boom = next(gt for gt in g.level.gates if gt["flag"] == "bridge_paid")
+ok(not boom["open"] and all(tuple(t) in g.level.blocked for t in boom["tiles"]), "шлагбаум опущен — проезд закрыт")
+g.inventory.items["крышки"] = 10
+g.use_gate(boom)
+ok(not boom["open"] and not g.flags.get("bridge_paid"), "без пятидесяти крышек стрелу не поднимают")
+g.inventory.items["крышки"] = 60
+g.use_gate(boom)
+ok(boom["open"] and g.inventory.count("крышки") == 10 and boom["obj"]["name"] == "nd_boom_up"
+   and not any(tuple(t) in g.level.blocked for t in boom["tiles"]), "пошлина уплачена — стрела поднята, проход свободен")
+g.save_game("1")
+g.load_game("1")
+boom = next(gt for gt in g.level.gates if gt["flag"] == "bridge_paid")
+ok(boom["open"] and boom["obj"]["name"] == "nd_boom_up", "после загрузки шлагбаум поднят")
+
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")
 sys.exit(1 if failed else 0)

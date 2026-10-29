@@ -144,6 +144,13 @@ class InteractionMixin:
                      f"Карта «{gate['key']}» пищит в замке. Гермодверь с рёвом откатывается в сторону.")
             self.audio.play("gate_open")
             self.sync_story()
+        elif gate.get("toll") and self.inventory.count("крышки") >= gate["toll"]:
+            self.inventory.remove("крышки", gate["toll"])     # шлагбаум поста: платишь караулу — стрелу поднимают
+            self.flags[gate["flag"]] = True
+            self.level.open_gate(gate)
+            self.log(gate.get("open_msg") or f"Отдаёте {gate['toll']} крышек. Караульный поднимает стрелу.")
+            self.audio.play("gate_open")
+            self.sync_story()
         else:
             self.log(gate["msg"])
 

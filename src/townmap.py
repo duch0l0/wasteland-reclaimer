@@ -925,6 +925,7 @@ class TownMap(MapBase):
             obj = self.objects[g["prop"]]
             gate = {"tiles": list(obj["foot"]), "flag": g["flag"], "key": g.get("key"), "msg": g.get("msg", ""),
                     "open_msg": g.get("open_msg"), "pry": g.get("pry", False),
+                    "toll": g.get("toll"), "open_as": g.get("open_as"),   # шлагбаум: плата на месте, поднятая стрела
                     "obj": obj, "open": False}
             obj["gate"] = gate
             self.gates.append(gate)
@@ -1025,7 +1026,10 @@ class TownMap(MapBase):
 
     def open_gate(self, gate):
         gate["open"] = True
-        gate["obj"]["hidden"] = True
+        if gate.get("open_as"):                  # шлагбаум не исчезает — стрела поднимается (другая картинка того же размера)
+            gate["obj"]["name"] = gate["open_as"]
+        else:
+            gate["obj"]["hidden"] = True
         for t in gate["tiles"]:
             self.blocked.discard(t)
             self.sight.discard(t)
