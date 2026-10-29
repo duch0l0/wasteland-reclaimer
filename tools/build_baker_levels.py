@@ -490,7 +490,7 @@ for x0 in X0[1:]:                                   # стык: восточна
         mo.ground[_y][x0 - 1] = "T" if _y >= 10 else "R"   # слева у санузла — его кафель
         mo.ground[_y][x0] = "R"
     for _y in range(2, 13):
-        mo.props.append(["x_wall_cap_v", x0 - 1, _y, 24, 0])   # полоса ровно на стыке двух клеток
+        mo.props.append(["x_wall_cap_v", x0 - 1, _y, 24, 0, 1, "top"])   # полоса на стыке; z=1 — поверх кафельной стенки санузла
         mo.blocked.update({(x0 - 1, _y), (x0, _y)})
 mo._reach = None
 for _x in range(2, 45):
