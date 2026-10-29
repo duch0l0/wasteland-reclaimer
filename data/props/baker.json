@@ -400,7 +400,7 @@
 ]
 },
 "bk_armchair_l": {
-"img": "pk:lhotel/lhotel_1_026",
+"img": "pk:lhotel/lhotel_1_046",
 "block": true,
 "sight": false,
 "foot": [
@@ -409,7 +409,7 @@
 ]
 },
 "bk_armchair_r": {
-"img": "pk:lhotel/lhotel_1_046",
+"img": "pk:lhotel/lhotel_1_026",
 "block": true,
 "sight": false,
 "foot": [

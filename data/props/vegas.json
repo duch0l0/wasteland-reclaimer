@@ -1560,9 +1560,10 @@
 ]
 },
 "vg_office_chair": {
-"img": "pk:aoffice/aoffice_1_002",
-"block": true,
-"sight": false
+"img": "pk:aoffice/aoffice_1_030",
+"block": false,
+"sight": false,
+"scale": 1.4
 },
 "vg_office_plant_a": {
 "img": "pk:aoffice/aoffice_3_025",

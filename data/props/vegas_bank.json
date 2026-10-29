@@ -15,9 +15,16 @@
 "sight": false
 },
 "bk_wait_chair": {
-"img": "pk:aoffice/aoffice_1_002",
-"block": true,
-"sight": false
+"img": "pk:aoffice/aoffice_1_030",
+"block": false,
+"sight": false,
+"scale": 1.4
+},
+"bk_wait_chair_r": {
+"img": "pk:aoffice/aoffice_1_028",
+"block": false,
+"sight": false,
+"scale": 1.4
 },
 "bk_safebox": {
 "img": "pk:nbunk/nbunk_2_005",

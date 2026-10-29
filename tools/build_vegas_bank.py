@@ -26,7 +26,8 @@ def cells(page, pts):
 GRILLE_B = cells("nbunk/p2", [(0, 12)])
 COUNTER_B = P("bk_counter", "pk:lhotel/lhotel_1_012", foot=[4, 1])
 PLANT_B = P("bk_plant", "pk:aoffice/aoffice_3_025")
-CHAIR_W = P("bk_wait_chair", "pk:aoffice/aoffice_1_002")
+CHAIR_W = P("bk_wait_chair", "pk:aoffice/aoffice_1_030", block=False, scale=1.4)      # офисный стул лицом влево (002 был горшком)
+CHAIR_WR = P("bk_wait_chair_r", "pk:aoffice/aoffice_1_028", block=False, scale=1.4)   # и лицом вправо
 SAFEBOX = P("bk_safebox", "pk:nbunk/nbunk_2_005", search="locker", title="депозитная ячейка")
 SAFEBOX_B = P("bk_safebox_b", "pk:nbunk/nbunk_2_006", search="locker", title="депозитная ячейка")
 CARPET_B = "pk:lhotel/p2/10,12,2,2"
@@ -55,7 +56,6 @@ bk.portal([(6, 4)], "vegas_strip", (22, 37), "Наверх, на Стрип")
 bk.reserve(4, 4, 9, 7)
 for x in (8, 12, 16, 20):
     bk.put(DESK, x, 10)
-    bk.put(CHAIR, x, 12)
 bk.terminal(13, 18, "bank_security")
 # операционный зал: красная дорожка от входа к стойкам, стойки кассиров с решётками, зона ожидания, колонны из шкафов
 bk.stamp("bk_rug_a", CARPET_B, 10, 6, water=False)
@@ -64,8 +64,8 @@ bk.stamp("bk_rug_c", CARPET_B, 6, 22, water=False)
 bk.stamp("bk_rug_d", CARPET_B, 20, 20, water=False)
 for x in (9, 13, 17, 21):
     bk.maybe(COUNTER_B, x - 2, 8)
-for x, y in ((3, 14), (3, 18), (22, 14), (22, 18), (3, 24), (22, 24), (13, 22), (17, 22)):
-    bk.maybe(CHAIR_W, x, y)
+for x, y in ((3, 14), (3, 18), (22, 14), (22, 18), (13, 22), (17, 22)):   # не на решётке вентиляции
+    bk.maybe(CHAIR_WR if x in (3, 13) else CHAIR_W, x, y)   # у западной стены и левый в паре — лицом вправо
 for x, y in ((3, 8), (24, 8), (3, 26), (24, 26), (12, 3), (18, 3)):
     bk.maybe(PLANT_B, x, y)
 for x in range(4, 25, 4):

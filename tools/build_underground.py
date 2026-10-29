@@ -47,7 +47,7 @@ VRE_U = P("ug_vre", "pk:wlab/wlab_2_024", foot=[2, 1], sight=True)
 BIOHAZ_U = P("ug_biohaz", "pk:hosp/hosp_1_012", foot=[1, 1])
 TUBE_U = P("ug_tube", "pk:wlab/wlab_3_101", foot=[2, 1], sight=True, light={"r": 80, "color": [150, 255, 160], "at": [0.5, 0.5], "flicker": 0.3})
 LAMP_U = P("ug_lamp", "pk:cmine/cmine_1_032", foot=[1, 1], block=False, light={"r": 120, "color": [255, 190, 110], "at": [0.5, 0.5], "flicker": 0.3})
-CHAIR_U = P("ug_chair", "pk:aoffice/aoffice_1_002", foot=[1, 1])
+CHAIR_U = P("ug_chair", "pk:aoffice/aoffice_1_028", foot=[1, 1], scale=1.4)   # офисный стул (002 был горшком)
 
 
 def room(m, code, x0, y0, x1, y1):

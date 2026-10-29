@@ -843,12 +843,6 @@
 "sight": false,
 "layer": "floor"
 },
-"nd_chair_l": {
-"img": "pk:west/west_8_024",
-"block": false,
-"sight": false,
-"flip": true
-},
 "nd_helmet": {
 "img": "pk:mbase/p1/6,8,1,1",
 "block": true,

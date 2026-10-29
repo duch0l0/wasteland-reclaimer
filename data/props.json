@@ -5252,8 +5252,9 @@
    "block": false
   },
   "w_chair_l": {
-   "img": "pk:west/west_8_050",
-   "block": false
+   "img": "pk:west/west_8_024",
+   "block": false,
+   "flip": true
   },
   "rack_goods": {
    "img": "p2_006",

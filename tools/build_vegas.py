@@ -147,7 +147,7 @@ CABINETS = P("vg_cabinets", "pk:aoffice/aoffice_3_013", sight=True, search="draw
 LOCKERS_V = [P("vg_locker_a", "pk:nbunk/nbunk_2_005", foot=[1, 1], search="locker", title="шкафчик"), P("vg_locker_b", "pk:nbunk/nbunk_2_006", foot=[1, 1], search="locker", title="шкафчик")]
 BUNK_V = P("vg_bunk", "pk:nbunk/nbunk_2_000", foot=[2, 1], sight=True)
 GEN_V = P("vg_gen", "pk:nbunk/nbunk_2_028", foot=[2, 2], sight=True)
-CHAIR_V = P("vg_office_chair", "pk:aoffice/aoffice_1_002")
+CHAIR_V = P("vg_office_chair", "pk:aoffice/aoffice_1_030", block=False, scale=1.4)   # лицом влево, к стойке (002 был горшком)
 PLANT_V = [P("vg_office_plant_a", "pk:aoffice/aoffice_3_025"), P("vg_office_plant_b", "pk:aoffice/aoffice_1_002")]
 COPIER_V = P("vg_copier", "pk:aoffice/aoffice_3_021")
 WHITEBOARD_V = P("vg_whiteboard", "pk:aoffice/aoffice_2_010", block=False)
@@ -736,8 +736,7 @@ for x in (11, 12, 20, 21):
     tw.maybe(CABINETS, x, 4)
 tw.put(DESKS[0], 14, 6)
 for x, y in ((4, 8), (8, 8), (16, 8), (20, 8)):
-    tw.maybe(DESKS[(x // 4) % 2], x, y)
-    tw.maybe(CHAIR_V, x + 1, y + 1)
+    tw.maybe(DESKS[(x // 4) % 2], x, y)                  # стул нарисован в самом столе
 tw.maybe(WHITEBOARD_V, 12, 2)
 tw.maybe(COPIER_V, 3, 10)
 tw.maybe(PLANT_V[0], 21, 10)

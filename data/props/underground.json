@@ -152,13 +152,14 @@
 }
 },
 "ug_chair": {
-"img": "pk:aoffice/aoffice_1_002",
+"img": "pk:aoffice/aoffice_1_028",
 "block": true,
 "sight": false,
 "foot": [
 1,
 1
-]
+],
+"scale": 1.4
 },
 "vb_bunk_bed": {
 "img": "pk:nbunk/nbunk_3_001",

@@ -84,8 +84,8 @@ CAMP_FIRE = "campfire"
 DESK = P("bk_desk", "pk:lhotel/lhotel_1_014", foot=[2, 1], sight=True)
 KEYBOX = P("bk_keybox", "pk:lhotel/lhotel_1_031", block=False)
 TROLLEY = P("bk_trolley", "pk:lhotel/lhotel_1_015", foot=[1, 1])
-ARMCHAIR_L = P("bk_armchair_l", "pk:lhotel/lhotel_1_026", foot=[1, 1])        # в профиль, лицом влево
-ARMCHAIR_R = P("bk_armchair_r", "pk:lhotel/lhotel_1_046", foot=[1, 1])        # лицом вправо
+ARMCHAIR_L = P("bk_armchair_l", "pk:lhotel/lhotel_1_046", foot=[1, 1])        # в профиль, лицом влево
+ARMCHAIR_R = P("bk_armchair_r", "pk:lhotel/lhotel_1_026", foot=[1, 1])        # лицом вправо
 SOFA_C = P("bk_sofa_c", "pk:lhotel/lhotel_1_041", foot=[2, 1])                # диван на два места
 COFFEE = P("bk_coffee_table", "pk:lhotel/lhotel_1_052", foot=[1, 1])
 FLOOR_LAMP = P("bk_floor_lamp", "pk:lhotel/lhotel_1_043", foot=[1, 1],

@@ -2497,7 +2497,7 @@ WEST = {
     "w_table_long": (W + "5_006", {"foot": [2, 1], "title": "стол"}),        # прямой стол — для рядов
     "w_table_plain": (W + "5_001", {"foot": [2, 1], "title": "стол"}),
     "w_chair_r": (W + "8_024", {"block": False}),                           # стул в профиль: сидят лицом вправо
-    "w_chair_l": (W + "8_050", {"block": False}),                           # стул в профиль: лицом влево
+    "w_chair_l": (W + "8_024", {"block": False, "flip": True}),             # зеркало w_chair_r: 8_050 тоже смотрел вправо
     "w_crate_sacks": (W + "5_041", {"foot": [2, 1], "search": "crate", "title": "ящик"}),
     "w_junk_pile": (W + "5_036", {"foot": [2, 1], "search": "junk", "title": "куча хлама"}),
 }

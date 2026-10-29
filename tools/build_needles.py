@@ -1240,7 +1240,6 @@ def bwater(name, x, y):
 
 
 # ------------------------------------------------------------ ограждение, фонари, опоры моста
-P("nd_chair_l", "pk:west/west_8_024", block=False, flip=True)  # зеркальный w_chair_r: пара стульев одного гарнитура
 P("nd_helmet", "pk:mbase/p1/6,8,1,1", keybg=True)          # каска без песочного фона — вещь, а не квадрат
 P("nd_lamp_bridge", "r12_033", light={"r": 110, "color": [255, 176, 96], "at": [0.82, 0.1]})
 RAIL = [P("nd_rail", "pk:wrail/p2/12,6,2,1", foot=[2, 1], keybg=True),
@@ -1564,7 +1563,7 @@ npc_sl("barkeep_ned", 11, 5)                                # за стойко�
 place_sl("nd_fireplace", 16, 3)
 sl.props.append(["w_rug_red", 16, 4])                      # ковёр перед камином связывает уголок
 place_sl("w_chair_r", 15, 4)                               # два стула по бокам ковра, развёрнуты к огню
-place_sl("nd_chair_l", 18, 4)                               # и друг к другу — тут сушатся после парома
+place_sl("w_chair_l", 18, 4)                               # и друг к другу — тут сушатся после парома
 place_sl(PIANO, 20, 3)
 place_sl("w_stool_grey", 20, 4)                            # табурет пианиста
 place_sl("nd_piano_key", 21, 4)
@@ -1581,25 +1580,25 @@ sl.props.append(["w_mirror", 22, 2, 0, -6])
 # того, кто ждёт парома. Между островами — проходы в 2 клетки, у двери свободно.
 place_sl("w_round_table", 19, 8)                           # стража
 place_sl("w_chair_r", 18, 8)
-place_sl("nd_chair_l", 21, 8)
-ptable_sl("nd_cards", 19, 8, dx=24, dy=-20)                # колода и фишки посреди круглой столешницы
+place_sl("w_chair_l", 21, 8)
+ptable_sl("nd_cards", 19, 8, dx=24, dy=-32)                # колода и фишки посреди круглой столешницы
 npc_sl("river_guard_off", 18, 9)
 place_sl("w_table_long", 10, 12)                           # паромщики
 place_sl("w_chair_r", 9, 12)
-place_sl("nd_chair_l", 12, 12)
+place_sl("w_chair_l", 12, 12)
 ptable_sl("zz_mug", 10, 12, dx=12, dy=-38)
 ptable_sl("zz_mug", 11, 12, dx=-8, dy=-34)
 place_sl(POKER_BIG, 18, 15)                                # покер в юго-восточном углу; карты нарисованы на сукне
 place_sl("w_chair_r", 17, 15)
-place_sl("nd_chair_l", 21, 15)
+place_sl("w_chair_l", 21, 15)
 npc_sl("gambler_lou", 19, 14)                              # Лу за сукном, лицом к двери
 # стол путников: ждут парома с вещами — чемодан и узел у ног, не на проходе
 place_sl("w_round_table", 16, 11)
 place_sl("w_chair_r", 15, 11)
-place_sl("nd_chair_l", 18, 11)
+place_sl("w_chair_l", 18, 11)
 place_sl("nd_luggage", 15, 12)                             # чемодан у стула — всё, что увезли с собой
 place_sl("nd_bundle", 18, 12)
-ptable_sl("zz_mug", 16, 11, dx=30, dy=-24)
+ptable_sl("zz_mug", 16, 11, dx=30, dy=-36)
 place_sl("w_table_plain", 10, 16)                          # тихий стол у входа
 place_sl("w_chair_r", 9, 16)
 ptable_sl("zz_mug", 10, 16, dx=30, dy=-38)                 # недопитая — ушёл на паром
