@@ -1183,8 +1183,133 @@ def board_queue():
     return soft_outline(s)
 
 
+# ------------------------------------------------------------ мост: пулемёт, генератор, венок, щит «АРИЗОНА»
+# В наборах нет ни пулемёта, ни генератора, а на блокпосту они — половина чтения места: гнездо из мешков
+# без ствола читается кучей песка, прожектор без генератора — брошенным фонарём.
+def mg():
+    """Пулемёт на сошках: ствол на восток, лента в коробке сбоку. Две клетки в длину, одна в глубину."""
+    s = canvas(48, 24)
+    _shadow(s, 2, 18, 44, 6)
+    for a, b in (((24, 13), (14, 23)), ((24, 13), (24, 23)), ((24, 13), (35, 23))):   # сошки
+        pygame.draw.line(s, (74, 62, 46), a, b, 1)
+    rect(s, 14, 7, 22, 6, (60, 62, 66))                                            # ствольная коробка
+    rect(s, 14, 7, 22, 2, (110, 112, 114))
+    rect(s, 14, 12, 22, 1, (38, 40, 42))
+    rect(s, 36, 8, 10, 3, (48, 50, 52))                                            # ствол
+    rect(s, 36, 8, 10, 1, (98, 100, 102))
+    rect(s, 44, 7, 2, 5, (34, 36, 38))                                             # пламегаситель
+    rect(s, 18, 13, 6, 4, (44, 46, 48))                                            # приёмник
+    rect(s, 30, 5, 3, 2, (88, 90, 92))                                             # прицел
+    rect(s, 2, 8, 11, 7, (86, 84, 52))                                             # коробка с лентой
+    rect(s, 2, 8, 11, 1, (118, 116, 72))
+    rect(s, 2, 14, 11, 1, (62, 60, 38))
+    for x in range(13, 18):
+        px(s, x, 11, (156, 130, 72))                                               # лента
+    for x in range(3, 13, 3):                                                      # рёбра коробки
+        pygame.draw.line(s, (70, 68, 42), (x, 9), (x, 13), 1)
+    return s
+
+
+def rope_rail():
+    """Перила мостков: два столба и провисшая верёвка в два ряда — доски держатся на тросах."""
+    s = canvas(48, 24)
+    for x in (1, 43):
+        rect(s, x, 4, 3, 18, (96, 74, 48))
+        rect(s, x, 4, 3, 1, (128, 102, 66))
+        px(s, x + 1, 9, (70, 52, 34))
+    for base in (7, 13):                                                           # две верёвки провисают
+        for i in range(4, 44):
+            y = base + int(3.2 * math.sin(math.pi * (i - 4) / 40))
+            px(s, i, y, (146, 126, 92))
+            if i % 3 == 0:
+                px(s, i, y + 1, (112, 96, 70))
+    return soft_outline(s)
+
+
+def generator():
+    """Полевой генератор: кожух с рёбрами, выхлоп вверх, кабель уходит вбок."""
+    s = canvas(24, 24)
+    _shadow(s, 2, 18, 20, 5)
+    rect(s, 3, 8, 18, 11, (96, 96, 78))                                            # кожух
+    rect(s, 3, 8, 18, 1, (124, 124, 102))
+    rect(s, 3, 18, 18, 2, (68, 68, 54))
+    for y in range(10, 17, 2):                                                     # рёбра
+        rect(s, 5, y, 11, 1, (76, 76, 60))
+    rect(s, 17, 9, 3, 5, (120, 120, 96))                                           # щиток
+    px(s, 18, 11, (220, 190, 70))
+    rect(s, 19, 3, 2, 5, (58, 56, 50))                                             # выхлоп
+    px(s, 19, 2, (40, 38, 34))
+    for x in (4, 8):                                                               # салазки
+        rect(s, x, 20, 3, 1, (54, 52, 46))
+    pygame.draw.line(s, (40, 40, 36), (21, 16), (23, 20), 1)                       # кабель
+    return soft_outline(s)
+
+
+def wreath():
+    """Венок из сухих веток и выцветших цветов с лентой — память о том, кто ушёл под воду."""
+    s = canvas(24, 24)
+    _shadow(s, 3, 17, 18, 6)
+    pygame.draw.circle(s, (58, 74, 44), (12, 11), 8, 3)                            # ветки
+    pygame.draw.circle(s, (44, 58, 34), (12, 11), 8, 1)
+    for a in range(0, 360, 24):                                                    # хвоя
+        x = 12 + int(7.4 * math.cos(math.radians(a)))
+        y = 11 + int(7.4 * math.sin(math.radians(a)))
+        px(s, x, y, (78, 96, 56))
+    for x, y in ((9, 6), (14, 7), (16, 12), (10, 14)):                             # выцветшие цветы
+        px(s, x, y, (198, 192, 164))
+        px(s, x + 1, y, (176, 168, 140))
+        px(s, x, y + 1, (166, 158, 132))
+    rect(s, 10, 18, 4, 3, (128, 44, 44))                                           # лента
+    rect(s, 10, 18, 4, 1, (156, 62, 56))
+    return s
+
+
+def note():
+    """Приколотый к стене лист: карандашные строки и гвоздь. На будке — «фургон — без досмотра»."""
+    s = canvas(48, 54)
+    rect(s, 6, 4, 36, 44, (216, 210, 192))                                         # бумага
+    rect(s, 6, 4, 36, 1, (234, 230, 214))
+    pygame.draw.rect(s, (150, 142, 124), (6, 4, 36, 44), 1)
+    rect(s, 35, 7, 6, 6, (202, 196, 178))                                          # загнутый угол
+    pygame.draw.circle(s, (152, 46, 36), (13, 8), 2)                               # кнопка
+    f0 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 5)
+    s.blit(f0.render("ФУРГОН", False, (74, 72, 66)), (12, 13))
+    s.blit(f0.render("— БЕЗ —", False, (100, 96, 88)), (12, 21))
+    s.blit(f0.render("ДОСМОТРА", False, (74, 72, 66)), (8, 29))
+    for y in (40, 44):                                                             # карандашные строки
+        pygame.draw.line(s, (120, 116, 106), (12, y), (36, y), 1)
+    return s
+
+
+def sign_arizona():
+    """Щит на границе: «АРИЗОНА» белым по зелёному — штат начинается за мостом."""
+    W = 2 * 48
+    s = canvas(W, 76)
+    for x in (10, W - 16):
+        _shadow(s, x - 4, 68, 15, 6)
+        rect(s, x, 44, 6, 26, (98, 96, 90))
+        rect(s, x, 44, 1, 26, (132, 130, 122))
+        for yy in (50, 60):
+            pygame.draw.circle(s, (58, 56, 52), (x + 3, yy), 1)
+    pygame.draw.rect(s, (32, 78, 50), (2, 2, W - 4, 44))                           # зелёное поле
+    pygame.draw.rect(s, (216, 220, 208), (4, 4, W - 8, 40), 1)
+    pygame.draw.rect(s, (32, 78, 50), (6, 6, W - 12, 36))
+    f0 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 14)
+    f1 = pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), 6)
+    t = f0.render("АРИЗОНА", False, (238, 240, 232))
+    s.blit(t, t.get_rect(center=(W // 2, 17)))
+    t = f1.render("ПРОЕЗД · 50 КРЫШЕК", False, (206, 214, 200))
+    s.blit(t, t.get_rect(center=(W // 2, 33)))
+    for x, y, h in ((18, 50, 8), (W - 26, 54, 6)):                                 # ржавые потёки
+        rect(s, x, y, 2, h, (146, 92, 58))
+    pygame.draw.circle(s, (92, 84, 72), (W - 20, 36), 2)                           # пробоина
+    pygame.draw.circle(s, (40, 38, 34), (W - 20, 36), 1)
+    return soft_outline(s)
+
+
 _mark_full(flag, flag_vt, sign_fuel, outhouse, wallbars, climb_rope, globe, kids_drawings, jail_cell,
-           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch, board_queue, wall_lamp)
+           steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch, board_queue, wall_lamp,
+           sign_arizona, note)
 _mark_full(sign_painted, sign_nailed)
 
 # имя -> (рисунок, описание в каталоге)
@@ -1267,6 +1392,13 @@ PROPS = {
     # фонарь на наружной стене: висит на кронштейне над дверью (карта ставит его флагом "facade")
     "nd_wall_lamp": (wall_lamp, {"foot": [1, 1], "block": False, "title": "фонарь на стене",
                                  "light": {"r": 130, "color": [255, 186, 108], "at": [0.66, 0.62], "flicker": 0.16}}),
+    # мост Морроу: пулемёт в гнезде, генератор у прожектора, венок на мостках, щит «АРИЗОНА», лист на будке
+    "nd_mg": (mg, {"foot": [2, 1], "title": "пулемёт"}),
+    "nd_generator": (generator, {"foot": [1, 1], "title": "генератор"}),
+    "nd_wreath": (wreath, {"foot": [1, 1], "block": False, "layer": "floor", "title": "венок"}),
+    "nd_sign_arizona": (sign_arizona, {"foot": [2, 1], "title": "щит «АРИЗОНА»"}),
+    "nd_note": (note, {"foot": [1, 1], "block": False, "title": "лист на стене"}),
+    "nd_rope_rail": (rope_rail, {"foot": [2, 1], "title": "перила мостков"}),
 }
 
 

@@ -213,6 +213,7 @@ def helpers(mk, lights):
         _undo(snap)
         if os.environ.get("NEEDLES_SOFT") == "1":      # собрать все отказы разом, не падая на первом
             place.fails.append(why)
+            print("  ОТКАЗ:", why)
             return False
         raise AssertionError(why)
 
@@ -1187,11 +1188,14 @@ for x in range(W):
     for y in range(ROAD0, ROAD1 + 1):
         b.blocked.discard((x, y))
 GAP = (50, 55)                                             # обрушенный пролёт: дыра в полотне до воды
-for x in range(GAP[0], GAP[1] + 1):
-    for y in range(ROAD0, ROAD1 + 1):
+# Края пролома рваные: обрыв съел по клетке-две там, где рухнули плиты (не прямоугольник).
+RAGGED = {19: (0, 0), 20: (0, 1), 21: (1, 1), 22: (1, 0), 23: (0, 0), 24: (0, 0),
+          25: (0, 1), 26: (1, 0), 27: (1, 1), 28: (0, 0)}
+for y, (wl, er) in RAGGED.items():
+    for x in range(GAP[0] - wl, GAP[1] + er + 1):
         b.ground[y][x] = "≈"
         b.blocked.add((x, y))
-for x in range(GAP[0], GAP[1] + 1):                        # мостки стражи через пролом — две доски
+for x in range(GAP[0] - 1, GAP[1] + 2):                    # мостки стражи через пролом — две доски
     for y in (23, 24):
         b.ground[y][x] = "k"
         b.blocked.discard((x, y))
@@ -1225,157 +1229,210 @@ def bwater(name, x, y):
         raise AssertionError(f"«{name}» не встал в воду ({x}, {y})")
 
 
-# ------------------------------------------------------------ ограждение и фонари моста
+# ------------------------------------------------------------ ограждение, фонари, опоры моста
 P("nd_helmet", "pk:mbase/p1/6,8,1,1", keybg=True)          # каска без песочного фона — вещь, а не квадрат
+P("nd_lamp_bridge", "r12_033", light={"r": 110, "color": [255, 176, 96], "at": [0.82, 0.1]})
 RAIL = [P("nd_rail", "pk:wrail/p2/12,6,2,1", foot=[2, 1], keybg=True),
         P("nd_rail_b", "pk:wrail/p2/14,6,2,1", foot=[2, 1], keybg=True),
         P("nd_rail_broken", "pk:wrail/p2/10,7,2,1", foot=[2, 1], keybg=True)]
-LAMPS = [(26, 19), (40, 19), (34, 28), (62, 19), (70, 28), (78, 19)]
-for x, y in LAMPS:                                         # фонари моста — на бортике, свет на полотно
-    b.put("r_streetlamp", x, y, force=True)
+# Фонарь стоит НА полотне, а не на бортике: пятно света рисуется у подошвы спрайта, и у бортика
+# оно падало в воду. Северные — в ряду y20, южные — y27, бортик рядом остаётся целым.
+LAMPS = [(26, 20), (40, 20), (62, 20), (78, 20), (36, 26), (66, 26)]
+for x, y in LAMPS:
+    bput("nd_lamp_bridge", x, y)
+LAMP_COLS = {(x, y) for x, y in LAMPS}
 for x in range(22, 81, 2):                                 # ограждение: целое, местами сорвано; у пролома нет
     if GAP[0] - 2 <= x <= GAP[1] + 1:
         continue
     for y in (19, 28):
-        if (x, y) in LAMPS or (x + 1, y) in LAMPS:
-            continue
+        if (x, y - 1) in LAMP_COLS or (x, y + 1) in LAMP_COLS:
+            continue                                       # под фонарём — проём в ограждении
         k = 2 if (x * 7 + y) % 11 == 0 else (x // 2) % 2
-        b.put(RAIL[k], x, y, force=True)
+        bput(RAIL[k], x, y, force=True)
+
+# быков нет: подходящего спрайта опоры в наборах нет, а куски бетона в воде читались плавающими камнями (автор 29.10)
 
 # ------------------------------------------------------------ мост: машины сдвинуты к ограждению
 # Полоса проезда свободна: машины приткнуты к бортику и превращены в баррикады — за ними прячутся.
 for name, x, y in (("r_car_wreck", 24, 21), ("r_car_b", 36, 21), ("r_car_wreck", 58, 21),
                    ("r_car_c", 68, 21), ("r_car_wreck", 42, 26), ("r_car_b", 62, 25),
                    ("r_car_a", 30, 26), ("r_car_d", 74, 26)):
-    b.put(name, x, y)
+    bput(name, x, y)
 for x, y in ((26, 22), (39, 23), (60, 22)):                # шины между машинами — их баррикады
-    b.put(TIRES, x, y)
+    bput(TIRES, x, y)
 
-# ------------------------------------------------------------ пролом: арматура, плиты, мостки
-for x, y in ((49, 20), (49, 27), (56, 20), (56, 27)):
-    b.put("rubble_rebar", x, y)                            # торчащая арматура у краёв пролома
-b.put("concrete_slab", 48, 21)                             # плита, повисшая на краю
-b.put("concrete_slab", 56, 25)
-b.put("nd_rail_broken", 47, 19, force=True)               # сорванное ограждение у дыры
-b.put("nd_rail_broken", 58, 28, force=True)
-b.put("x_wire_coil", 47, 22)                              # бухта троса, которым тянули мостки
-for x, y in ((50, 21), (50, 26), (55, 22), (55, 20)):      # крошка бетона по кромке дыры
-    b.maybe("concrete_bits", x, y, check=False)
-b.put("nd_rope", 47, 23)
-b.put("nd_helmet", 48, 23)                                # каска, привязанная к тросу: тот, кто упал
-oskin_b("x_vd_blood0", 49, 22)
-oskin_b("x_vd_oil0", 57, 26)
+# ------------------------------------------------------------ пролом: рваные края, мостки на тросах
+# Плиты повисли над водой (спрайт уходит в дыру), арматура торчит, внизу — рухнувшие плиты и машина.
+for x, y in ((49, 21), (55, 20), (49, 26), (55, 27)):
+    bput("concrete_slab", x, y, force=True)               # край пролома повис над водой, а не ровный срез
+for x, y in ((47, 21), (56, 19), (47, 26), (56, 28)):
+    bput("rubble_rebar", x, y)                             # арматура торчит из кромки
+bput("r_planks", 48, 22, force=True)                       # кусок настила свисает в пролёт
+bput("nd_rail_broken", 47, 19, force=True)                # сорванное ограждение у дыры
+bput("nd_rail_broken", 58, 28, force=True)
+bput("x_wire_coil", 47, 22)                               # бухта троса, которым тянули мостки
+bput("nd_helmet", 48, 23)                                 # каска на тросу: тот, кто упал
+oskin_b("x_vd_blood0", 48, 25)
+oskin_b("x_vd_oil0", 57, 24)
+for x0 in (50, 52, 54):                                    # перила-верёвка вдоль мостков, с двух сторон
+    bwater("nd_rope_rail", x0, 22)
+    bwater("nd_rope_rail", x0, 25)
+b.props.append(["nd_boat", 51, 25, 0, -14])                # понтон под досками — на нём и стоят мостки
+b.props.append(["nd_boat", 54, 25, 0, -14])
+bwater("r_car_d", 51, 26)                                  # машина, ушедшая в воду вместе с пролётом
+for x, y in ((50, 27), (54, 28)):
+    bwater("concrete_slab", x, y)                          # плиты на дне под мостками
+bwater("rubble_rebar", 53, 27)
+bput("nd_wreath", 51, 23)                                 # венок на досках — по тому, кто ушёл под воду
+bput("nd_wreath", 55, 24)
 
-# ------------------------------------------------------------ блокпост: западный берег
-bput("nd_sign_watch", 2, 18)                              # «РЕЧНАЯ СТРАЖА» на въезде, лицом к дороге
-bput(CONT_R, 4, 10)                                       # казарма — красный контейнер
-bput(CONT_G, 8, 10)                                       # склад стражи — зелёный
-bput("nd_tent_awning", 4, 13)                             # навес караула: под ним стол и скамья
-bput("table_2", 9, 13)                                    # стол, на котором чистят оружие
-bput("mp_ammo", 10, 14)                                   # патроны открыты — рядом гильзы
-bput("sl_shells", 9, 14)
-bput(BENCH, 12, 13)                                       # скамья караульного у контейнера
-bput("pr_booth0", 12, 17)                                 # будка сборщика пошлины, окно в дорогу
-b.terminal(11, 19, "needles_toll")                        # журнал пошлин Речной стражи
-bput("nd_board_prices", 9, 17)                            # «ПАРОМ 5 · МОСТ 50» — та же доска, что у воды
-bput("x_board", 15, 17)                                   # приколотые бумаги: кому отказано, кого ждут
-bput("plate", 11, 17)                                     # ржавая крышка у окна: «первые 50»
-facade_b("ht_photo", 9, 12, 0, -74)                       # фотография сына Кейт в форме стражи — на стенке контейнера
-bput("by_floodlight", 20, 18)                             # прожектор на реку и на мостки
-bput("x_fire_barrel", 7, 19)                              # бочка с огнём у въезда
-bput("x_fire_barrel", 18, 29)                             # вторая — там, где очередь греется
-bpbox(CRATE, 10, 18, "ящик Речной стражи", {"патроны": 15, "дробь": 6, "бинт": 2},
+# ------------------------------------------------------------ западный блокпост: стена из контейнеров
+# Стена поперёк берега: контейнеры стоят вплотную к полотну с севера и с юга, до самой воды.
+# Пройти можно только через ворота: будка сборщика окном на полосу, шлагбаум на северной половине,
+# грузовик поперёк южной — проезд сужается до четырёх клеток, и те под стволом.
+WALL_X = 13
+for i, y in enumerate(range(0, 20, 2)):                    # север: контейнеры y0..19
+    bput([CONT_R, CONT_G, CONT_B][i % 3], WALL_X, y, force=(y == 0), allow_reserved=(y == 18))
+for i, y in enumerate(range(29, 47, 2)):                   # юг: y29..46
+    bput([CONT_G, CONT_B, CONT_R][i % 3], WALL_X, y, force=(y > 43))
+bput("pr_booth0", 16, 19, allow_reserved=True)              # будка сборщика в створе ворот
+b.terminal(17, 21, "needles_toll")                          # журнал пошлин — на стойке будки, под окном
+facade_b("ht_photo", 16, 21, 2, -50)                        # фотография Билли в форме стражи
+b.props.append(["nd_note", 18, 21, -34, -40])               # «фургон — без досмотра» карандашом
+bput("by_site_gate", 13, 20, allow_reserved=True)           # шлагбаум поперёк северной половины
+bput("r_sandbags", 15, 20, allow_reserved=True)             # и мешок в оставшуюся клетку
+bput(TRUCK, 13, 25)                                         # грузовик поперёк южной — ворота узкие
+bput("plate", 15, 21, allow_reserved=True)                  # ржавая крышка у окна: «первые 50»
+bput("nd_sign_watch", 10, 19, allow_reserved=True)          # «РЕЧНАЯ СТРАЖА» — у самых ворот
+bput("nd_board_prices", 10, 21, allow_reserved=True)        # «ПАРОМ 5 · МОСТ 50» рядом
+bput("x_board", 10, 17)                                     # приколотые бумаги: кому отказано
+bpbox(CRATE, 18, 20, "ящик Речной стражи", {"патроны": 15, "дробь": 6, "бинт": 2},
+      owner="captain_morrow")                               # пошлина и патроны — у стены, а не в конторе
+bpbox("x_safe", 19, 20, "сейф Морроу", {"крышки": 240, "патроны": 12, "стимулятор": 2},
       owner="captain_morrow")
-bpbox("x_safe", 11, 18, "сейф Морроу", {"крышки": 240, "патроны": 12, "стимулятор": 2},
-      owner="captain_morrow")
+bput("x_fire_barrel", 11, 25, allow_reserved=True)          # бочка с огнём у ворот
 
-# шлагбаум на северной полосе: мешки, стрела, проход — по южной полосе
-bput("sl_sandbag_wall", 17, 20, allow_reserved=True)
-bput("x_barrel_boom", 17, 21, allow_reserved=True)
-bput("sl_sandbag_wall", 17, 22, allow_reserved=True)
-# пулемётное гнездо из мешков у южного бортика, стволом на мост
-bput("sl_sandbag_wall", 19, 25, allow_reserved=True)
-bput("sl_sandbag_wall", 21, 26, allow_reserved=True)
-bput("x_sandbags", 19, 27, allow_reserved=True)
-bput("mp_ammo", 23, 26)
+# ------------------------------------------------------------ пулемётное гнездо у ворот
+# Одно, полукругом мешков, открытое на восток — на рейдеров; внутри пулемёт, табурет, патроны.
+bput("nd_mg", 18, 26, allow_reserved=True)                  # пулемёт стволом на мост
+bput("stool_1", 18, 27, allow_reserved=True)                # табурет наводчика
+bput("mp_ammo", 19, 27, allow_reserved=True)
+bput("sl_shells", 17, 27, allow_reserved=True)
+for x, y in ((17, 28), (19, 28)):
+    bput("sl_sandbag_wall", x, y, allow_reserved=True)      # мешки полукругом, открыто на восток
+for x, y in ((20, 26),):
+    bput("r_sandbags", x, y, allow_reserved=True)
 
-# ------------------------------------------------------------ досмотр и очередь (южная обочина)
-bworn(15, 31, 2.1)                                        # вытоптано там, где стоят и ждут
-bput("bag", 12, 30)                                       # чей-то мешок на земле
-bput("sack", 13, 30)
-bput("stool_1", 14, 31)                                   # старуха села ждать
-bput("x_cart", 17, 30)                                    # тележка того, кто с грузом
-bput("crate_broken", 3, 30)                               # этот развернулся к парому и бросил поклажу
-bput("sack", 5, 31)
-bput("bag", 6, 30)
-btrail([(12, 30), (12, 32)])                              # от дороги к столу досмотра
-btrail([(6, 30), (9, 30)])                                # и обратно, к парому
-bput("table_2", 15, 33)                                   # стол досмотра: опись и чашки весов
-ptable_b("w_newspaper", 15, 33, 8, -38)                   # опись, придавленная гильзой
-bput("nd_scale", 17, 33)                                  # весы: по ним и берут пятьдесят
-bput("crate_open", 13, 33)
-bput("crate_broken", 19, 34)
+# ------------------------------------------------------------ караул за стеной, у воды
+bput("r_tent_big", 16, 3)                                   # палатка караула
+bput("table_2", 17, 7)                                      # стол, на котором чистят оружие
+bput(BENCH, 19, 6)                                          # скамья караульного
+bput(CRATE, 16, 9)                                          # ящик стражи
+bput("mp_ammo", 18, 9)
+bput("sl_shells", 16, 11)
+bput("x_fire_barrel", 20, 10)                               # бочка с огнём — караул греется
+bput("nd_generator", 20, 16)                                # генератор у прожектора
+bput("by_floodlight", 20, 17)                               # прожектор у кромки воды светит на мост
+bput("x_wire_coil", 19, 16)                                 # провод от генератора к прожектору
+bput("nd_lamp_bridge", 17, 11)                              # фонарь над караулом
 
-# ------------------------------------------------------------ стоянка задержанного груза
-b.paint("t", 3, 36, 10, 40)                               # грунт внутри колючего забора
-for x in range(2, 12, 2):
-    bput("chain_broken_a", x, 35)                         # сетка по северу двора
-    bput("chain_broken_a", x, 41)                         # и по югу
+# ------------------------------------------------------------ очередь перед воротами (обочина)
+# Очередь стоит по южной обочине, не заходя на полосу: телега, поклажа, табурет, бочка с огнём.
+bput("x_cart", 6, 27)                                       # телега того, кто с грузом
+bput("bag", 9, 28)
+bput("sack", 4, 28)
+bput("stool_1", 8, 27)                                      # старуха села ждать
+bput("x_fire_barrel", 4, 27)                                # у огня греются
+bput("crate_broken", 3, 29)                                 # этот развернулся к парому и бросил поклажу
+bput("sack", 4, 16)                                         # брошенное у дороги — до ворот не дошёл
+
+# ------------------------------------------------------------ площадка досмотра под навесом
+# Досмотр — у ворот, но до шлагбаума: навес, стол с описью, весы. За ней — двор задержанного груза.
+bput("nd_tent_awning", 5, 31)                               # навес над площадкой
+bput("table_2", 6, 33)                                      # стол с описью
+bput("nd_scale", 8, 33)                                     # весы: по ним и берут пятьдесят
+ptable_b("w_newspaper", 6, 33, 10, -40)                     # опись, придавленная гильзой
+bput("crate_open", 10, 32)
+bput("crate_broken", 10, 34)
+bput("sack", 7, 34)
+
+# ------------------------------------------------------------ двор задержанного груза (за забором)
+for x in range(4, 12, 2):
+    bput("chain_broken_a", x, 35)                          # сетка по северу двора
+    bput("chain_broken_a", x, 41)                          # и по югу
 for y in range(36, 41):
     if y != 38:
-        bput(FENCE_V, 2, y)                               # западная сторона — жерди
-        bput(FENCE_V, 11, y)                              # восточная, с воротами на y38
-
-btrail([(12, 33), (12, 38)])                              # тропа к воротам двора
+        bput(FENCE_V, 4, y)                                # западная сторона — жерди
+        bput(FENCE_V, 11, y)                               # восточная, с воротами на y38
+b.paint("t", 5, 36, 10, 40)                                # грунт — ровно по контуру забора
+btrail([(12, 33), (12, 38)])
 btrail([(11, 38), (9, 38)])
-bput(TRUCK_B, 3, 36)                                      # задержанная цистерна стоит внутри
-bput(CRATE_A, 9, 36)                                      # ящики с описью
-bput(CRATE_B, 9, 40)
-bput(BARRELS, 3, 40)
+bput(TRUCK, 5, 36)                                         # задержанный грузовик стоит внутри
+bput(CRATE_A, 9, 36)                                       # ящики с описью
+bput(CRATE_B, 10, 40)
+bput(BARRELS, 5, 40)
 bput("sack", 10, 39)
-bput("x_fire_barrel", 13, 39)
+
+# ------------------------------------------------------------ тропа к парому Кейт (вниз по течению)
+# Кому пятьдесят не по карману — разворачивается и идёт берегом к парому за пять.
+btrail([(4, 31), (2, 35), (2, 40), (3, 45), (6, 46)])
+for x, y in ((4, 31), (2, 38), (3, 43)):
+    bput("x_vd_ruts_h", x, y)                               # колея от тачки: здесь идут к парому
+bput("x_cart", 2, 37)                                       # брошенная тачка: дальше не поехала
+bput("sack", 3, 41)
+bput("nd_boat", 7, 45)                                      # вытащенная на песок лодка у тропы
+bput("x_fire_barrel", 3, 43)                                # кто-то ждал здесь до темноты
+
+# ------------------------------------------------------------ въезд с запада: I-40 и обочины
+bput("nd_sign_arizona", 3, 18)                              # щит «АРИЗОНА» на въезде
+for x in (1, 6, 9):
+    bput("r_pole_wire", x, 16)                              # столбы ЛЭП вдоль обочины
+bput("r_car_wreck", 2, 12)                                  # брошенная машина в кювете
+bput("nd_board_prices", 3, 34)                              # та доска, что сняли с ворот и бросили
 
 # ------------------------------------------------------------ восточный берег: аванпост рейдеров
-bput("r_car_wreck", 83, 20)                               # их баррикада: машины поперёк, проход по центру
-bput("sl_barbed", 87, 21)
-bput("r_car_b", 86, 26)
-bput("x_sandbags", 85, 28, allow_reserved=True)
-bput("sign_stop", 84, 19)                                 # знак, сбитый набок
-bworn(92, 16, 2.2)                                        # вытоптано у их костра
-bput("ar_campfire", 91, 15)                               # костёр
-bput("r_tent_big", 87, 11)                                # шатёр
-bput("r_tent_low", 94, 18)
-bput("np_skull_pole", 96, 15)                             # череп на колу: граница Аризоны
-bput("mp_cage", 89, 17)                                   # клетка, дверь открыта
-bput("nd_helmet", 88, 18)                                 # каска стражи на земле у клетки
-oskin_b("x_vd_blood0", 88, 19)
-bput("mp_ammo", 94, 13)
-bput("sl_watchtower", 95, 8)                              # вышка над мостом
-bput("w_junk_pile", 85, 9)
-bput("r_shack_g", 83, 13)                                 # стена разбитой хижины — их укрытие
-bput("sl_shells", 90, 12)
-bput("r_car_wreck", 90, 32)                               # сгоревшая машина
-oskin_b("x_vd_oil0", 89, 33)
-bput("r_burning_rubble", 94, 35)                          # тлеет с тех пор
-for x, y in ((86, 29), (87, 30), (85, 31), (84, 30)):
-    bput("sl_shells", x, y)                               # гильзы — там, где стреляли
-bput("by_road_sign_a", 82, 33)
-bput("r_bones", 88, 37)
-bput("pile_scrap", 93, 38)
-bput("crate_broken", 86, 16)                              # их добро: ящик, мешок, бухта провода
-bput("sack", 93, 17)
-bput("x_wire_coil", 96, 12)
+# Их баррикада из машин — напротив ворот стражи, за ней лагерь и вышка у дороги.
+for name, x, y in (("r_car_wreck", 82, 20), ("r_car_b", 85, 23), ("r_car_a", 82, 26)):
+    bput(name, x, y, allow_reserved=True)                   # машины поперёк полотна, проход — между ними
+bput("sl_barbed", 88, 19, allow_reserved=True)
+bput("sl_barbed", 88, 28, allow_reserved=True)
+bput("sign_stop", 84, 19, allow_reserved=True)              # сбитый набок STOP
+bput("x_sandbags", 89, 26)
+bput("sl_shells", 87, 22)
+bput("sl_shells", 88, 24)
+bput("x_fire_barrel", 89, 29)
+bput("ar_campfire", 91, 14)
+bput("r_tent_big", 87, 9)                                   # шатёр
+bput("r_tent_low", 95, 12)
+bput("np_skull_pole", 97, 14)                               # череп на колу: граница Аризоны
+bput("mp_cage", 89, 16)                                     # клетка, дверь открыта
+bput("x_fs_wood_post", 91, 17)
+b.props.append(["nd_helmet", 91, 17, 2, -32])               # каска стражи на колу — трофей
+oskin_b("x_vd_blood0", 88, 18)
+bput("mp_ammo", 95, 14)
+bput("sl_watchtower", 93, 16)                               # вышка у дороги, над баррикадой
+bput("w_junk_pile", 86, 7)
+bput("r_shack_g", 96, 32)                                   # их укрытие у дороги
+bput("sl_shells", 90, 13)
+bput("crate_broken", 86, 15)
+bput("sack", 94, 10)
+bput("x_wire_coil", 98, 11)
+bput("r_car_b", 84, 33)                                     # брошенная машина в кювете
+bput("r_car_wreck", 90, 35)                                 # сгоревшая: тут их остановили
+oskin_b("x_vd_oil0", 89, 36)
+bput("r_burning_rubble", 96, 38)                            # тлеет с тех пор
+for x, y in ((86, 31), (87, 32), (83, 31), (84, 32)):
+    bput("sl_shells", x, y)                                 # гильзы — там, где стреляли
+bput("r_bones", 88, 40)
+bput("pile_scrap", 95, 41)
 
-# ------------------------------------------------------------ река: отмели, камыш, сваи
-for cx, cy, rx, ry in ((30, 9, 3, 2), (45, 6, 3, 2), (66, 8, 3, 2), (36, 38, 3, 2),
-                       (66, 39, 3, 2), (76, 42, 2, 1), (28, 42, 2, 1), (52, 32, 3, 2)):
-    b.blob("s", cx, cy, rx, ry, wobble=0.3)
-for x in (26, 34, 42, 58, 66, 74):                        # сваи старой эстакады торчат из воды
-    bwater("x_fs_wood_post", x, 18)
-for x in (30, 46, 62, 76):
-    bwater("x_fs_wood_post", x, 29)
-for x, y in ((33, 8), (47, 6), (68, 9), (38, 39), (68, 40), (30, 41), (77, 41)):
-    bwater("nd_gull" if (x + y) % 2 else "nd_gull_b", x, y)
+# ------------------------------------------------------------ река: две отмели по течению
+for cx, cy, rx, ry in ((31, 8, 1.6, 5.0), (69, 37, 1.5, 4.6)):   # вытянуты вдоль русла, не блинчики
+    b.blob("s", cx, cy, rx, ry, wobble=0.22)
+for cx, cy, rx, ry in ((24, 13, 1.6, 2.2), (78, 41, 1.5, 2.0), (25, 34, 1.4, 1.8)):
+    b.blob("s", cx, cy, rx, ry, wobble=0.26)               # отмели у самой кромки берега
+for x, y in ((33, 8), (67, 37)):
+    bwater("nd_gull" if x % 2 else "nd_gull_b", x, y)
 for y in range(0, H):                                     # камыш и камни по кромке отмелей
     for x in range(23, 80):
         if b.ground[y][x] != "s":
@@ -1385,33 +1442,30 @@ for y in range(0, H):                                     # камыш и кам
         if not edge:
             continue
         r = b.rnd.random()
-        if r < 0.42:
+        if r < 0.46:
             b.maybe(["zz_reeds0", "zz_reeds1"][(x + y) % 2], x, y, check=False)
-        elif r < 0.58:
+        elif r < 0.60:
             b.maybe("r_rocks", x, y, check=False)
-        elif r < 0.66:
+        elif r < 0.68:
             b.maybe("rock_grass", x, y, check=False)
-for x, y in ((45, 8), (66, 37), (34, 36)):                # коряги на отмелях
+for x, y in ((31, 6), (69, 39)):                          # коряги на отмелях
     b.maybe("r_logs", x, y, check=False)
-for x, y, n in ((51, 31, "concrete_slab"), (53, 33, "rubble_rebar"), (55, 32, "concrete_slab"),
-                (58, 34, "rubble_rebar")):
-    bwater(n, x, y)                                       # обломки плит легли на отмель ниже пролома
 
 # ------------------------------------------------------------ кто где
-b.npcs += [["captain_morrow", 14, 18], ["river_guard", 19, 22], ["billy", 16, 34]]
-b.enemies += [["raider_elite", 88, 22], ["sniper", 97, 24], ["raider", 92, 29], ["raider", 85, 33]]
-b.walk_zones = {"captain_morrow": [10, 17, 20, 21], "river_guard": [14, 19, 24, 24],
-                "billy": [12, 30, 20, 34]}
+b.npcs += [["captain_morrow", 12, 22], ["river_guard", 19, 27], ["billy", 9, 26]]
+b.enemies += [["raider_elite", 87, 22], ["sniper", 96, 15], ["raider", 92, 29], ["raider", 86, 30]]
+b.walk_zones = {"captain_morrow": [10, 20, 12, 23], "river_guard": [17, 26, 20, 28],
+                "billy": [7, 25, 10, 27]}
 
 b.portal([(0, y) for y in range(ROAD0, ROAD1 + 1)], "needles", (45, 2), "Нидлс")
 b.exits = [(W - 1, y) for y in range(ROAD0, ROAD1 + 1)]
 b.reserve(0, ROAD0, W - 1, ROAD1)
 
 # берега: редкий мусор там, где он у места, — не одинаковые кучи
-b.scatter(["r_rocks", "r_dry_bush", "r_dry_grass", "rock_grass"], 1, 1, 20, 8, 5)
-b.scatter(["r_rocks", "r_trash", "pile_rags", "crate_broken"], 1, 43, 20, 45, 3)
-b.scatter(["r_rocks", "r_bones", "r_trash", "pile_scrap", "r_dry_bush"], 82, 1, 98, 7, 4)
-b.scatter(["r_rocks", "r_bones", "r_trash", "pile_scrap"], 82, 40, 98, 45, 4)
+b.scatter(["r_rocks", "r_dry_bush", "r_dry_grass", "rock_grass"], 1, 1, 9, 8, 3)
+b.scatter(["r_rocks", "r_trash", "r_bones", "r_dry_bush"], 1, 43, 9, 45, 2)
+b.scatter(["r_rocks", "r_bones", "r_trash", "pile_scrap"], 82, 1, 98, 6, 3)
+b.scatter(["r_rocks", "r_bones", "r_trash"], 92, 40, 98, 45, 2)
 
 if os.environ.get("NEEDLES_SOFT") == "1":
     for f in place_b.fails:

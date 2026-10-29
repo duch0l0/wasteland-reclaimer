@@ -5589,6 +5589,57 @@
     ],
     "flicker": 0.16
    }
+  },
+  "nd_mg": {
+   "img": "nd_mg",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "пулемёт"
+  },
+  "nd_generator": {
+   "img": "nd_generator",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "генератор"
+  },
+  "nd_wreath": {
+   "img": "nd_wreath",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "венок"
+  },
+  "nd_sign_arizona": {
+   "img": "nd_sign_arizona",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "щит «АРИЗОНА»"
+  },
+  "nd_note": {
+   "img": "nd_note",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "лист на стене"
+  },
+  "nd_rope_rail": {
+   "img": "nd_rope_rail",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "перила мостков"
   }
  }
 }

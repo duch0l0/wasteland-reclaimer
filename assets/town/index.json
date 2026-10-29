@@ -5985,5 +5985,59 @@
    54
   ],
   "made_by": "tools/make_props.py"
+ },
+ "nd_mg": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   48
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_generator": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   48
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_wreath": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   48
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_arizona": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   76
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_note": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   54
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_rope_rail": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   48
+  ],
+  "made_by": "tools/make_props.py"
  }
 }

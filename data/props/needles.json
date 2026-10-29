@@ -783,6 +783,23 @@
 "sight": false,
 "keybg": true
 },
+"nd_lamp_bridge": {
+"img": "r12_033",
+"block": true,
+"sight": false,
+"light": {
+"r": 110,
+"color": [
+255,
+176,
+96
+],
+"at": [
+0.82,
+0.1
+]
+}
+},
 "nd_rail": {
 "img": "pk:wrail/p2/12,6,2,1",
 "block": true,
