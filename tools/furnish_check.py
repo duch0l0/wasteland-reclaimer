@@ -61,7 +61,7 @@ NOT_SEAT = re.compile(r"workbench|lab_bench|table_chair|table_set")
 TABLE = re.compile(r"table|desk|poker|counter|bar\b|_bar_|^bc_bar|piano|terminal|console")
 # не мебель на полу, а то, что законно лезет на соседа: висит на стене/потолке (бра x_vd_wl_*, люстра, камера,
 # трубы) или собирается из кусков встык (решётка камеры, клетка, перегородка)
-OVERLAP_OK = re.compile(r"_wl_|wall_lamp|tally|_map\b|_sheet|poster|painting|_chart|calendar|photo|mirror|clock|_sign|sconce|chandelier|camera|pipe|cell_bars|cage|^x_part|pillar|_tube|lab_arm|cable")
+OVERLAP_OK = re.compile(r"clerk|_wl_|wall_lamp|tally|_map\b|_sheet|poster|painting|_chart|calendar|photo|mirror|clock|_sign|sconce|chandelier|camera|pipe|cell_bars|cage|^x_part|pillar|_tube|lab_arm|cable")
 _FACING = {}
 
 

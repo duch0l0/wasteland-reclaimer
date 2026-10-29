@@ -951,6 +951,26 @@
 1
 ]
 },
+"nd_stove_flue": {
+"img": "x_stove_flue",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+],
+"title": "печка"
+},
+"nd_stove_plate": {
+"img": "x_stove_plate",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor"
+},
 "nd_bed_quilt": {
 "img": "x_bed_quilt",
 "block": true,
