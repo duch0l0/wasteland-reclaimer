@@ -6435,5 +6435,14 @@
    130
   ],
   "made_by": "tools/make_stove_flue.py"
+ },
+ "x_bed_quilt": {
+  "page": null,
+  "rect": null,
+  "size": [
+   87,
+   95
+  ],
+  "made_by": "tools/make_bed_quilt.py"
  }
 }

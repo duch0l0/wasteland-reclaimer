@@ -951,15 +951,14 @@
 1
 ]
 },
-"nd_quilt": {
-"img": "nd_quilt",
-"block": false,
+"nd_bed_quilt": {
+"img": "x_bed_quilt",
+"block": true,
 "sight": false,
 "foot": [
 2,
 2
-],
-"layer": "obj"
+]
 },
 "nd_robe_small": {
 "img": "nd_robe_cult",
