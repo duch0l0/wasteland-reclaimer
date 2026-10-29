@@ -347,7 +347,8 @@ class MapKit:
                 return e
         return None
 
-    def footprint(self, name, x, y):
+    def footprint(self, name, x, y, *_shift):
+        """Пятно предмета; смещение картинки (ox, oy, ...) в записи пятно не двигает."""
         fw, fh = P.info(name)["foot"]
         return [(x + i, y + j) for i in range(fw) for j in range(fh)]
 

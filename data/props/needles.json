@@ -896,6 +896,13 @@
 ],
 "keybg": true
 },
+"nd_till": {
+"img": "pk:town50/town50_2_104",
+"block": false,
+"sight": false,
+"scale": 0.5,
+"title": "касса"
+},
 "nd_luggage": {
 "img": "pk:wrail/p2/0,12,1,1",
 "block": true,
@@ -924,16 +931,26 @@
 1
 ]
 },
-"nd_runner": {
-"img": "pk:west/west_2_061",
+"nd_quilt": {
+"img": "nd_quilt",
 "block": false,
 "sight": false,
 "foot": [
 2,
 2
 ],
+"layer": "obj"
+},
+"nd_robe_small": {
+"img": "nd_robe_cult",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
 "layer": "floor",
-"scale": 1.15
+"scale": 0.5
 }
 }
 }

@@ -28,7 +28,7 @@ from src import props, settings as S  # noqa: E402
 
 T = S.TILE
 # на что можно ставить мелочь
-SURFACE = re.compile(r"table|desk|counter|bench|workbench|nightstand|stand|shelf|rack|cabinet|dresser|bar\b|"
+SURFACE = re.compile(r"table|desk|counter|bench|workbench|nightstand|stand|shelf|rack|cabinet|dresser|bar(_[a-z])?\b|"
                      r"barrel|crate|filecab|locker|sideboard|cupboard|stove|fridge|freezer|cooler|piano|chest|"
                      r"box|stash|tanks|safe|lab|vb_|cl_|counter|poker|scales|"
                      r"altar|harmonium|pew")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник

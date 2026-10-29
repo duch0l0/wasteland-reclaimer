@@ -5952,6 +5952,42 @@
    "block": false,
    "layer": "floor",
    "title": "влажный угол"
+  },
+  "nd_carpet_run": {
+   "img": "nd_carpet_run",
+   "foot": [
+    2,
+    11
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "ковровая дорожка"
+  },
+  "nd_quilt": {
+   "img": "nd_quilt",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "layer": "obj",
+   "title": "лоскутное одеяло"
+  },
+  "nd_luggage_torn_b": {
+   "img": "nd_luggage_torn_b",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "разорванный чемодан"
+  },
+  "nd_luggage_torn_c": {
+   "img": "nd_luggage_torn_c",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "разорванный чемодан"
   }
  }
 }
