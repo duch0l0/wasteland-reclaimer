@@ -733,6 +733,72 @@
 1
 ]
 },
+"nd_poker_big": {
+"img": "pk:west/west_8_043",
+"block": true,
+"sight": false,
+"foot": [
+3,
+1
+]
+},
+"nd_cards": {
+"img": "pk:west/west_8_082",
+"block": false,
+"sight": false
+},
+"nd_chips": {
+"img": "pk:west/west_8_081",
+"block": false,
+"sight": false
+},
+"nd_window": {
+"img": "pk:west/west_2_027",
+"block": false,
+"sight": false
+},
+"nd_plant": {
+"img": "pk:west/west_2_031",
+"block": true,
+"sight": false
+},
+"nd_plant_c": {
+"img": "pk:west/west_2_033",
+"block": true,
+"sight": false
+},
+"nd_rug_quilt": {
+"img": "pk:west/west_2_062",
+"block": false,
+"sight": false,
+"foot": [
+2,
+2
+],
+"layer": "floor"
+},
+"nd_fireplace": {
+"img": "pk:west/west_2_010",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+],
+"light": {
+"r": 130,
+"color": [
+255,
+150,
+70
+],
+"at": [
+0.5,
+0.7
+],
+"flicker": 0.4
+}
+},
 "nd_bar_counter": {
 "img": "pk:west/west_2_108",
 "block": true,
@@ -830,151 +896,6 @@
 ],
 "keybg": true
 },
-"nd_card_table": {
-"img": "pk:west/west_2_020",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_card_table_b": {
-"img": "pk:west/west_2_021",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_chair_l": {
-"img": "pk:west/west_2_001",
-"block": true,
-"sight": false
-},
-"nd_chair_r": {
-"img": "pk:west/west_2_002",
-"block": true,
-"sight": false
-},
-"nd_rug_red": {
-"img": "pk:west/west_2_060",
-"block": false,
-"sight": false,
-"foot": [
-2,
-2
-],
-"layer": "floor",
-"scale": 1.5
-},
-"nd_rug_quilt": {
-"img": "pk:west/west_2_062",
-"block": false,
-"sight": false,
-"foot": [
-2,
-2
-],
-"layer": "floor",
-"scale": 1.5
-},
-"nd_painting": {
-"img": "pk:west/west_2_030",
-"block": false,
-"sight": false
-},
-"nd_mona": {
-"img": "pk:west/west_2_029",
-"block": false,
-"sight": false
-},
-"nd_window": {
-"img": "pk:west/west_2_027",
-"block": false,
-"sight": false
-},
-"nd_wall_clock": {
-"img": "pk:west/west_2_011",
-"block": false,
-"sight": false
-},
-"nd_plant": {
-"img": "pk:west/west_2_031",
-"block": true,
-"sight": false
-},
-"nd_plant_b": {
-"img": "pk:west/west_2_042",
-"block": true,
-"sight": false
-},
-"nd_plant_c": {
-"img": "pk:west/west_2_033",
-"block": true,
-"sight": false
-},
-"nd_fireplace": {
-"img": "pk:west/west_2_010",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-],
-"light": {
-"r": 130,
-"color": [
-255,
-150,
-70
-],
-"at": [
-0.5,
-0.7
-],
-"flicker": 0.4
-}
-},
-"nd_station_sign": {
-"img": "pk:wrail/p2/0,8,4,2",
-"block": false,
-"sight": false
-},
-"nd_delayed": {
-"img": "pk:wrail/p2/10,0,2,1",
-"block": false,
-"sight": false
-},
-"nd_win_broken": {
-"img": "pk:wrail/p2/6,0,2,2",
-"block": false,
-"sight": false
-},
-"nd_win_broken_b": {
-"img": "pk:wrail/p2/8,2,2,2",
-"block": false,
-"sight": false
-},
-"nd_seats": {
-"img": "pk:wrail/p2/4,0,2,1",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"nd_seat_fallen": {
-"img": "pk:wrail/p2/2,4,2,1",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
 "nd_luggage": {
 "img": "pk:wrail/p2/0,12,1,1",
 "block": true,
@@ -994,13 +915,8 @@
 "block": true,
 "sight": false
 },
-"nd_oars": {
-"img": "pk:fishv/p1/2,6,2,2",
-"block": false,
-"sight": false
-},
-"nd_basket": {
-"img": "pk:fishv/p1/12,2,2,2",
+"nd_seat_fallen": {
+"img": "pk:wrail/p2/2,4,2,1",
 "block": true,
 "sight": false,
 "foot": [
@@ -1018,56 +934,6 @@
 ],
 "layer": "floor",
 "scale": 1.15
-},
-"needles_f_home_rug": {
-"img": "pk:west/west_2_060",
-"block": false,
-"sight": false,
-"layer": "floor",
-"keybg": true
-},
-"needles_f_home_table": {
-"img": "pk:west/west_2_000",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"needles_f_home_chair": {
-"img": "pk:west/west_2_001",
-"block": true,
-"sight": false
-},
-"needles_f_home_poker": {
-"img": "pk:west/west_2_020",
-"block": true,
-"sight": false,
-"foot": [
-2,
-1
-]
-},
-"needles_f_home_shelf": {
-"img": "pk:west/west_2_110",
-"block": true,
-"sight": true
-},
-"needles_f_home_books": {
-"img": "pk:west/west_2_116",
-"block": true,
-"sight": true
-},
-"needles_f_home_clock": {
-"img": "pk:west/west_2_019",
-"block": true,
-"sight": true
-},
-"needles_f_home_plant": {
-"img": "pk:bazaar/bazaar_3_206",
-"block": true,
-"sight": false
 }
 }
 }

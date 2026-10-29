@@ -6066,5 +6066,302 @@
    240
   ],
   "made_by": "tools/make_props.py"
+ },
+ "nd_board_debts": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   58
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_ferry_photo": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   56
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_piano_key": {
+  "page": null,
+  "rect": null,
+  "size": [
+   18,
+   9
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_beer_taps": {
+  "page": null,
+  "rect": null,
+  "size": [
+   32,
+   36
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_swap": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   44
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_kidmask": {
+  "page": null,
+  "rect": null,
+  "size": [
+   34,
+   38
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_gasmasks": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   46
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_oar_rack": {
+  "page": null,
+  "rect": null,
+  "size": [
+   40,
+   52
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_pew": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   54
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_bench_n": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   52
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_altar": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   74
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_pulpit": {
+  "page": null,
+  "rect": null,
+  "size": [
+   46,
+   88
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_names_board": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   58
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_river_map": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   62
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_icon": {
+  "page": null,
+  "rect": null,
+  "size": [
+   44,
+   58
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_cradle": {
+  "page": null,
+  "rect": null,
+  "size": [
+   46,
+   42
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_robe_cult": {
+  "page": null,
+  "rect": null,
+  "size": [
+   46,
+   38
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_bundle": {
+  "page": null,
+  "rect": null,
+  "size": [
+   28,
+   32
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_blanket": {
+  "page": null,
+  "rect": null,
+  "size": [
+   58,
+   36
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_harmonium": {
+  "page": null,
+  "rect": null,
+  "size": [
+   46,
+   94
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_sign_hall": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   40
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_board_delayed": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   44
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_board_arrivals": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   58
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_ticket_window": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   74
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_composter": {
+  "page": null,
+  "rect": null,
+  "size": [
+   30,
+   26
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_ticket": {
+  "page": null,
+  "rect": null,
+  "size": [
+   28,
+   18
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_clerk": {
+  "page": null,
+  "rect": null,
+  "size": [
+   44,
+   66
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_doll": {
+  "page": null,
+  "rect": null,
+  "size": [
+   22,
+   28
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_letters": {
+  "page": null,
+  "rect": null,
+  "size": [
+   30,
+   20
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_cap": {
+  "page": null,
+  "rect": null,
+  "size": [
+   32,
+   22
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_nest": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   58
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_luggage_torn": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   50
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "nd_wet": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   46
+  ],
+  "made_by": "tools/make_props.py"
  }
 }

@@ -5667,6 +5667,291 @@
    ],
    "block": false,
    "title": "поднятый шлагбаум"
+  },
+  "nd_board_debts": {
+   "img": "nd_board_debts",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "доска долгов"
+  },
+  "nd_ferry_photo": {
+   "img": "nd_ferry_photo",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "фото парома"
+  },
+  "nd_piano_key": {
+   "img": "nd_piano_key",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "сломанная клавиша"
+  },
+  "nd_beer_taps": {
+   "img": "nd_beer_taps",
+   "block": false,
+   "title": "краны"
+  },
+  "nd_sign_swap": {
+   "img": "nd_sign_swap",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "табличка «рыбу не меняем»"
+  },
+  "nd_kidmask": {
+   "img": "nd_kidmask",
+   "block": false,
+   "title": "детский противогаз"
+  },
+  "nd_gasmasks": {
+   "img": "nd_gasmasks",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "противогазы на доске"
+  },
+  "nd_oar_rack": {
+   "img": "nd_oar_rack",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "вёсла в стойке"
+  },
+  "nd_pew": {
+   "img": "nd_pew",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "скамья"
+  },
+  "nd_bench_n": {
+   "img": "nd_bench_n",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "скамья ожидания"
+  },
+  "nd_altar": {
+   "img": "nd_altar",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "алтарь"
+  },
+  "nd_pulpit": {
+   "img": "nd_pulpit",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "кафедра"
+  },
+  "nd_names_board": {
+   "img": "nd_names_board",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "доска с именами"
+  },
+  "nd_river_map": {
+   "img": "nd_river_map",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "карта реки"
+  },
+  "nd_icon": {
+   "img": "nd_icon",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "икона"
+  },
+  "nd_cradle": {
+   "img": "nd_cradle",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "пустая колыбель"
+  },
+  "nd_robe_cult": {
+   "img": "nd_robe_cult",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "роба культа"
+  },
+  "nd_bundle": {
+   "img": "nd_bundle",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "котомка"
+  },
+  "nd_blanket": {
+   "img": "nd_blanket",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "одеяло"
+  },
+  "nd_harmonium": {
+   "img": "nd_harmonium",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "фисгармония"
+  },
+  "nd_sign_hall": {
+   "img": "nd_sign_hall",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "вывеска «СТАНЦИЯ»"
+  },
+  "nd_board_delayed": {
+   "img": "nd_board_delayed",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "табло «ЗАДЕРЖАН»"
+  },
+  "nd_board_arrivals": {
+   "img": "nd_board_arrivals",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "табло прибытия"
+  },
+  "nd_ticket_window": {
+   "img": "nd_ticket_window",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "title": "окошко кассы"
+  },
+  "nd_composter": {
+   "img": "nd_composter",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "компостер"
+  },
+  "nd_ticket": {
+   "img": "nd_ticket",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "билет 24.10.2077"
+  },
+  "nd_clerk": {
+   "img": "nd_clerk",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "кассир"
+  },
+  "nd_doll": {
+   "img": "nd_doll",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "кукла"
+  },
+  "nd_letters": {
+   "img": "nd_letters",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "связка писем"
+  },
+  "nd_cap": {
+   "img": "nd_cap",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "фуражка проводника"
+  },
+  "nd_nest": {
+   "img": "nd_nest",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "гнездо ящеров"
+  },
+  "nd_luggage_torn": {
+   "img": "nd_luggage_torn",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "разорванный чемодан"
+  },
+  "nd_wet": {
+   "img": "nd_wet",
+   "foot": [
+    2,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "влажный угол"
   }
  }
 }
