@@ -271,7 +271,7 @@ box("metal_chest", 15, 28, "сейф деда",
     requires={"flag": "safe_code", "msg": "Сейф с кодовым замком: три колёсика по две цифры. Код должен быть где-то у деда."})
 place("w_bookcase", 8, 28)                          # книги деда — у северной стены
 place("w_armchair", 11, 28)                         # его кресло
-place("w_wardrobe", 13, 28)                         # выломанный шкаф: дверцы на полу
+place("w_wardrobe", 13, 28)                         # выломанный шкаф: спрайт меняется в конце, после разброса
 place("rag", 13, 30)
 place("table_upside", 9, 31)                        # стол перевёрнут посреди комнаты
 place("chair_broken", 11, 30)
@@ -285,7 +285,6 @@ wall_art("w_painting", 5, 27, dy=-44)               # картина над те
 wall_art("w_wall_clock", 16, 27)                    # часы — над сейфом
 place("w_newspaper", 7, 30)                         # бумаги сброшены со стола
 place("plank_floor", 15, 33)
-place("wardrobe_broken", 16, 31)
 
 # ------------------------------------------------------------ колодец и прачечная тёти Зины
 # Двор у колодца (20..42, 19..33): общий колодец с воротом, колонка с корытом, скамьи вокруг,
@@ -306,7 +305,6 @@ ix0, iy0, ix1, iy1 = m.building(24, 34, 12, 9, "planks", south=(4,), sign="ПР�
 place("w_bathtub", 25, 35)                          # чаны — у северной стены
 place("w_bathtub", 28, 35)
 place("w_stove", 34, 35)                            # печь — греть воду
-place("bucket", 32, 35)
 place("table_2", 25, 39)                            # гладильный стол
 place("sack", 33, 39)                               # мешки с бельём
 place("sack", 34, 39)
@@ -314,7 +312,7 @@ place("w_crate_sacks", 33, 37)
 place("w_barrels", 31, 37)                          # вода в бочках — у печи
 place("bucket", 27, 35)                             # вёдра между чанами
 place("bucket", 30, 35)
-place("w_cabinet", 25, 37)                          # шкаф с мылом и щёлоком — у западной стены
+place("w_cabinet", 31, 35)                          # шкаф с мылом и щёлоком — у северной стены, между чанами и печью
 
 
 # фургон Розы у трассы: застрял — колесо снято; Дэкс охраняет
@@ -455,10 +453,10 @@ for name, x, y in (("filecab_3", 85, 14), ("filecab_4", 90, 14), ("locker_3", 91
     WATER.place(name, x, y, check=False)
 WATER.place("w_desk_b", 82, 16)                       # рабочий стол у западной стены (без ящиков: E у терминала — терминал)
 WATER.place("canteen", 83, 18)
-WATER.place("w_table_plain", 89, 16)                  # стол сменщика, он сидит за ним (стул позади)
-WATER.place("w_chair", 90, 15)
-on_table("table_lantern", *WATER.xy(89, 16))
-on_table("cardboard", *WATER.xy(90, 16), dx=6)        # план водопровода
+WATER.place("w_table_plain", 89, 17)                  # стол сменщика, он сидит за ним (стул позади, не в картотеке)
+WATER.place("w_chair", 90, 16)
+on_table("table_lantern", *WATER.xy(89, 17))
+on_table("cardboard", *WATER.xy(90, 17), dx=6)        # план водопровода
 WATER.place("canister", 82, 18)
 WATER.place("bucket", 91, 18)
 WATER.put("shelter_b", 61, 14)
@@ -586,7 +584,7 @@ wall_art("x_vault_sign", 69, 54)
 for x in (64, 66, 68, 70):                            # ковёр под столом совета
     place("w_rug_red", x, 57)
 place("w_armchair", 68, 56)                           # кресло Ады — она стоит перед ним (68,57)
-for x in (65, 66, 70, 71):                            # советники — за столом лицом к залу
+for x in (66, 67, 69, 70):                            # советники — за столом по обе руки Ады, не за краем стола
     place("w_chair", x, 57)
 for x in (65, 67, 69):                                # прямые столы в ряд
     place("w_table_long", x, 58)
@@ -695,9 +693,9 @@ JUNK.box("metal_chest", 77, 41, "сейф конторы", {"крышки": 60, 
 # ящики сортировки у южной; от западного проёма и южной двери — проход
 JUNK.place("locker_4", 72, 41, check=False)
 JUNK.place("filecab_1", 74, 41, check=False)
-JUNK.place("w_desk_c", 76, 43)                        # стол приёмщика у восточной стены, стул — за ним
-JUNK.place("w_chair", 77, 42)
-on_table("cardboard", *JUNK.xy(76, 43))
+JUNK.place("w_desk_c", 76, 44)                        # стол приёмщика у восточной стены, стул — за ним, не в сейфе
+JUNK.place("w_chair", 77, 43)
+on_table("cardboard", *JUNK.xy(76, 44))
 JUNK.place("x_scales", 70, 45)                        # весы — у западного входа
 JUNK.place("crate", 74, 45)                           # ящики сортировки — в стороне от двери
 JUNK.place("crate_b", 75, 45)
@@ -825,6 +823,31 @@ WALK_ZONES = {
     "lenny": (61, 31, 66, 34),        # у своего столика
     "gena": (85, 23, 92, 24),         # у своей лавки
 }
+# поздняя подмена: другой след у предмета сдвигает весь случайный разброс выше — спрайт меняем здесь
+for o in m.props:
+    if o[:3] == ["w_wardrobe", 13, 28]:
+        o[0] = "wardrobe_broken"                      # дом деда: выломанный шкаф, дверцы на полу
+# трубы (30.10, автор: «что за трубы, не понятно к чему»): стоячая x_pipe — только у стены, одна на песке
+# читается как столб. Штабель у сетки — лёжа на тех же клетках, одинокие стояки у баков и в развалинах — прочь
+STACK = {WATER.xy(77, 20), WATER.xy(79, 20)}
+LONE = {WATER.xy(x, 12) for x in (64, 70, 76)} | {(16, 74)}
+def drop(o):
+    """Убрать предмет в конце сборки: ящики и терминалы держат индексы пропов — сдвинуть их."""
+    i = next(k for k, e in enumerate(m.props) if e is o)
+    del m.props[i]
+    for rec in m.containers + m.terminals:
+        assert rec["prop"] != i, o
+        if rec["prop"] > i:
+            rec["prop"] -= 1
+for o in list(m.props):
+    if o[0] == "x_pipe" and (o[1], o[2]) in STACK | {WATER.xy(78, 20), WATER.xy(80, 20)}:
+        if (o[1], o[2]) in STACK:
+            o[0] = "x_pipe_stack"
+        else:
+            drop(o)                                   # клетка остаётся под штабелем (след 2×1)
+    elif o[0] == "x_pipe" and (o[1], o[2]) in LONE:
+        drop(o)
+        m.blocked.discard((o[1], o[2]))
 m.save("data/maps/town.json", floors=m.floors, walk_zones={k: list(v) for k, v in WALK_ZONES.items()},
        folk_spots={k: ([list(t) for t in v] if k.startswith("critter:") else list(v)) for k, v in FOLK_SPOTS.items()})
 print(f"город {W}×{H}: объектов {len(m.props)}, пятен {len(m.decals)}, обыскиваемых {len(m.containers)}, "

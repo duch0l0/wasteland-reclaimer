@@ -127,8 +127,14 @@ def check(loc):
             if g[y][x] in wcodes and not wall(x, y + 1):            # нижний ряд лица
                 if wall(x, y - 1) and not wall(x, y - 2):        # лицо в полный рост (2 ряда), над ним сразу пол
                     # (1 ряд — низкая перегородка, как в мотеле Бейкера, принята автором; 3+ — стена со срезом)
-                    out.append(("стена без среза", g[y][x], x, y,
-                                "над лицом стены сразу пол — нужен ряд тёмного среза (стена ≥3 рядов)"))
+                    last = out[-1] if out else None              # соседние клетки одной стены — одной строкой
+                    if last and last[0] == "стена без среза" and last[3] == y and last[5] == x - 1:
+                        out[-1] = last[:5] + (x,)
+                    else:
+                        out.append(("стена без среза", g[y][x], x, y, "", x))
+    out = [r if r[0] != "стена без среза" else
+           (r[0], r[1], r[2], r[3], f"x {r[2]}–{r[5]}: над лицом стены сразу пол — нужен ряд тёмного среза (≥3 рядов)")
+           for r in out]
     # мебель на полу (без мелочи на столах, настенного, стен и ковров): для «налезает» и стульев
     interior = any("_" in row for row in d["ground"])
     roofs = d.get("roofs", [])
@@ -176,6 +182,24 @@ def check(loc):
             share = px / max(1, min(ma.count(), mb.count()))
             if px > 40 and share > 0.08:                   # край в край (пара пикселей у шкафов вдоль стены) — не брак
                 out.append(("налезает", a[0], a[1], a[2], f"перекрывает {b[0]} ({b[1]}, {b[2]}) на {share:.0%}"))
+    # ряды стеллажей на складе (30.10): высокая мебель стоит в ряд по 3+ с зазором до 3 клеток (проход) —
+    # так задуманы проходы склада, это не «шкаф посреди пола»
+    tall = {}
+    for o in d["props"]:
+        if o[0] in props.CATALOG and WALL_BACK.search(o[0]) and not (len(o) > 5 and not hung(o)):
+            inf = props.info(o[0])
+            if inf["size"][1] > T * 1.4 and inf.get("layer") != "floor":
+                tall.setdefault(o[2], []).append((o[1], o[1] + inf["foot"][0]))
+    def in_aisle(x, y, fw):
+        row = sorted(tall.get(y, []))
+        groups, cur = [], []
+        for x0, x1 in row:
+            if cur and x0 - cur[-1][1] > 3:
+                groups.append(cur); cur = []
+            cur.append((x0, x1))
+        if cur:
+            groups.append(cur)
+        return any(len(gr) >= 3 and gr[0][0] <= x < gr[-1][1] for gr in groups)
     for i, o in enumerate(d["props"]):
         n, x, y = o[0], o[1], o[2]
         if n not in props.CATALOG:
@@ -195,7 +219,7 @@ def check(loc):
             back = any((x + k, y - 1) in walls for k in range(fw))
             if front and not back:
                 out.append(("лицом в стену", n, x, y, "стена спереди, сзади пусто"))
-            elif not back and info["size"][1] > T * 1.4 and (len(o) < 5 or o[4] > -20):
+            elif not back and info["size"][1] > T * 1.4 and (len(o) < 5 or o[4] > -20) and not in_aisle(x, y, fw):
                 # 29.10: шкаф/стеллаж/буфет посреди пола — высокое ставится спиной к северной стене
                 # (у вертикальной стены лица нет — сбоку шкаф не «прислонён»)
                 out.append(("не у стены", n, x, y, "высокая мебель посреди пола — к северной стене"))

@@ -6480,5 +6480,14 @@
    8
   ],
   "made_by": "tools/make_threshold.py"
+ },
+ "x_pipe_stack": {
+  "page": null,
+  "rect": null,
+  "size": [
+   88,
+   48
+  ],
+  "made_by": "tools/make_props.py"
  }
 }
