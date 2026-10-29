@@ -5999,6 +5999,10 @@
     1
    ],
    "title": "штабель труб"
+  },
+  "x_wall_cap": {
+   "img": "x_wall_cap",
+   "block": false
   }
  }
 }

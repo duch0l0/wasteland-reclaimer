@@ -275,6 +275,17 @@ def partition_v_low():
     return s
 
 
+def wall_cap():
+    """Верх тонкой внутренней стены — полоса в полклетки поверх верхней половины фасада. Стена в два ряда
+    (одни фасады) выглядит картонной, в три — бункером; с этой полосой толщина в полклетки, а створка
+    в 1,5 клетки встаёт под неё, как под притолоку."""
+    s = canvas(24, 12)
+    rect(s, 0, 0, 24, 12, (30, 25, 22))
+    rect(s, 0, 0, 24, 1, (196, 180, 150))                    # кромка со стороны комнаты
+    rect(s, 0, 11, 24, 1, (196, 180, 150))                   # кромка над фасадом
+    return s
+
+
 def board():
     s = canvas(40, 30)
     rect(s, 4, 18, 2, 12, (90, 64, 40))
@@ -2241,6 +2252,7 @@ PROPS = {
     "x_part_h": (partition_h, {"foot": [1, 1], "sight": False}),
     "x_part_v": (partition_v, {"foot": [1, 1], "sight": False}),
     "x_part_v_low": (partition_v_low, {"foot": [1, 1], "sight": False}),
+    "x_wall_cap": (wall_cap, {"block": False}),
     "x_ladder_wall": (lambda: ladder(64), {"block": False, "layer": "floor"}),   # во всю стену подвала, до люка
     "x_board": (board, {"foot": [2, 1]}),
     "x_sandbags": (sandbags, {"foot": [2, 1]}),
