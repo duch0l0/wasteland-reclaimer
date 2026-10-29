@@ -4711,7 +4711,7 @@
    ]
   },
   "w_stove": {
-   "img": "x_stove_flue",
+   "img": "pk:west/west_2_018",
    "title": "печка"
   },
   "w_grand_clock": {

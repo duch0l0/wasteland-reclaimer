@@ -23,15 +23,16 @@ T = 48
 INDEX = os.path.join("assets", "town", "index.json")
 
 
-def flue(src, x0, x1, body_y, rise):
-    """Труба x0..x1 (по картинке печки) поднимается на rise пикселей; образец чугуна — строки body_y…+6."""
+def flue(src, x0, x1, body_y, rise, sh=6):
+    """Труба x0..x1 (по картинке печки) поднимается на rise пикселей; образец чугуна — строки body_y…+sh
+    (sh=1 — гладкая труба, если у обрубка поперечные кольца)."""
     w, h = src.get_size()
     out = pygame.Surface((w, h + rise), pygame.SRCALPHA)
     out.blit(src, (0, rise))
-    strip = src.subsurface((x0, body_y, x1 - x0, 6)).copy()
-    for y in range(0, rise + body_y, 6):                       # тело трубы до самого обрубка (закрывает его колпак)
+    strip = src.subsurface((x0, body_y, x1 - x0, sh)).copy()
+    for y in range(0, rise + body_y, sh):                       # тело трубы до самого обрубка (закрывает его колпак)
         out.blit(strip, (x0, y))
-    dark = strip.get_at((1, 2))
+    dark = strip.get_at((1, 0))
     for ry in (rise // 2, rise + 2):                           # стык колен трубы
         pygame.draw.rect(out, dark, (x0 - 1, ry, x1 - x0 + 2, 2))
     pygame.draw.rect(out, dark, (x0 - 3, 0, x1 - x0 + 6, 4))   # хомут: здесь труба уходит в потолок
@@ -53,6 +54,8 @@ index = json.load(open(INDEX, encoding="utf-8"))
 made = {
     # печка west_2_018: обрубок x 26..39, чугун без колпака со строки 6; поднимаем трубу на клетку — до потолка
     "x_stove_flue": flue(props.pack_image("pk:west/west_2_018"), 26, 40, 6, T),
+    # кухонная плита west_5_026: труба x 31..46, гладкий чугун; плиту ставят вплотную к стене (oy −12) — труба короче
+    "x_cookstove_flue": flue(props.pack_image("pk:west/west_5_026"), 31, 47, 8, T - 12, sh=1),
     "x_stove_plate": plate(80, 40),
 }
 for name, img in made.items():

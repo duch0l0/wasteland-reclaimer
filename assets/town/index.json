@@ -6426,5 +6426,14 @@
    40
   ],
   "made_by": "tools/make_stove_flue.py"
+ },
+ "x_cookstove_flue": {
+  "page": null,
+  "rect": null,
+  "size": [
+   78,
+   130
+  ],
+  "made_by": "tools/make_stove_flue.py"
  }
 }

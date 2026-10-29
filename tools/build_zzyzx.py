@@ -1417,7 +1417,8 @@ for _ty in (21, 23):                                  # столы на двои
 hput(T_PLAIN, 8, 21)
 hput(CHAIR_R, 7, 21)
 hput(CHAIR_L, 10, 21)
-ht.ceiling(3, 22, r=170, color=(255, 198, 138), flick=0.03)
+ht.ceiling(3, 21, r=150, color=(255, 198, 138), flick=0.03)      # лампа над каждым столом, не между ними
+ht.ceiling(3, 23, r=150, color=(255, 198, 138), flick=0.03)
 ht.ceiling(8, 21, r=165, color=(255, 198, 138), flick=0.03)
 ht.ceiling(7, 18, r=160, color=(255, 198, 138), flick=0.03)      # над разделочным столом
 

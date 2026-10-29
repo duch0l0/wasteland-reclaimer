@@ -831,6 +831,16 @@
 "block": true,
 "sight": false
 },
+"nd_cookstove": {
+"img": "x_cookstove_flue",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+],
+"title": "плита"
+},
 "nd_skin": {
 "img": "pk:west/west_1_004",
 "block": false,

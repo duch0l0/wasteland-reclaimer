@@ -2424,7 +2424,7 @@ WEST = {
     "w_wall_clock": (W + "2_011", {"block": False}),
     "w_armchair": (W + "2_013", {}),
     "w_bench": (W + "2_015", {"foot": [2, 1]}),
-    "w_stove": ("x_stove_flue", {"title": "печка"}),                          # с трубой до потолка: tools/make_stove_flue.py
+    "w_stove": (W + "2_018", {"title": "печка"}),
     "w_grand_clock": (W + "2_019", {}),
     "w_poker": (W + "8_043", {"foot": [3, 1]}),                             # стол на ножках (2_021 — столешница на полу)
     "w_bathtub": (W + "2_023", {"foot": [2, 1]}),

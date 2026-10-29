@@ -708,6 +708,8 @@ class MapKit:
         return reach
 
     def save(self, path, **extra):
+        from seats import fit_seats                  # стулья в профиль — вплотную к столу, на высоте столешницы
+        fit_seats(self.props)
         out = {"w": self.W, "h": self.H, "player": list(self.START), "exits": [list(t) for t in self.exits],
                "ground": ["".join(r) for r in self.ground], "decals": self.decals, "props": self.props,
                "containers": self.containers, "terminals": self.terminals, "portals": self.portals,
