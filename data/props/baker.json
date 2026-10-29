@@ -583,7 +583,54 @@
 1
 ]
 },
-"bk_prayer_rug_26_27": {
+"ms_pillar": {
+"img": "pk:cult/cult_2_143",
+"block": true,
+"sight": true,
+"foot": [
+1,
+1
+]
+},
+"ms_pulpit": {
+"img": "pk:cult/cult_2_059",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"ms_font": {
+"img": "pk:cult/cult_2_104",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"ms_gift_chest": {
+"img": "pk:cult/cult_2_124",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+],
+"search": "crate",
+"title": "ящик для даров"
+},
+"ms_reg_table": {
+"img": "pk:west/west_5_001",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"bk_prayer_rug_33_26": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -593,7 +640,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_26_31": {
+"bk_prayer_rug_33_29": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -603,7 +650,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_28_27": {
+"bk_prayer_rug_33_32": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -613,7 +660,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_28_31": {
+"bk_prayer_rug_35_26": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -623,7 +670,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_30_27": {
+"bk_prayer_rug_35_29": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -633,7 +680,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_30_31": {
+"bk_prayer_rug_35_32": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -643,7 +690,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_32_27": {
+"bk_prayer_rug_37_26": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -653,7 +700,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_32_31": {
+"bk_prayer_rug_37_29": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -663,7 +710,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_43_27": {
+"bk_prayer_rug_37_32": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -673,7 +720,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_43_31": {
+"bk_prayer_rug_43_26": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -683,7 +730,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_45_27": {
+"bk_prayer_rug_43_29": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -693,7 +740,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_45_31": {
+"bk_prayer_rug_43_32": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -703,7 +750,7 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_47_27": {
+"bk_prayer_rug_45_26": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
@@ -713,7 +760,47 @@
 ],
 "layer": "floor"
 },
-"bk_prayer_rug_47_31": {
+"bk_prayer_rug_45_29": {
+"img": "pk:lhotel/p2/10,12,2,2",
+"block": false,
+"sight": false,
+"foot": [
+2,
+2
+],
+"layer": "floor"
+},
+"bk_prayer_rug_45_32": {
+"img": "pk:lhotel/p2/10,12,2,2",
+"block": false,
+"sight": false,
+"foot": [
+2,
+2
+],
+"layer": "floor"
+},
+"bk_prayer_rug_47_26": {
+"img": "pk:lhotel/p2/10,12,2,2",
+"block": false,
+"sight": false,
+"foot": [
+2,
+2
+],
+"layer": "floor"
+},
+"bk_prayer_rug_47_29": {
+"img": "pk:lhotel/p2/10,12,2,2",
+"block": false,
+"sight": false,
+"foot": [
+2,
+2
+],
+"layer": "floor"
+},
+"bk_prayer_rug_47_32": {
 "img": "pk:lhotel/p2/10,12,2,2",
 "block": false,
 "sight": false,
