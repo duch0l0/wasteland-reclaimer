@@ -271,6 +271,8 @@ def image(name, darken=False):
             sc = d.get("scale", 1.0) * world_scale(name)   # целый множитель — по пикселям (пиксель-арт не мылится)
             img = pygame.transform.scale(img, d["size"]) if (float(sc).is_integer() or sc > 1) else \
                 pygame.transform.smoothscale(img, d["size"])     # увеличение — по пикселям, без мыла
+        if d.get("flip"):               # зеркало по горизонтали: стул/кресло смотрит в другую сторону
+            img = pygame.transform.flip(img, True, False)
         if name in _KEEP_FOOT and "palm" in name:
             img = strip_grey_base(img)
         if d.get("tint"):               # перекраска умножением (песчаная стена из серой): альфа не трогается
