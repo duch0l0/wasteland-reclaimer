@@ -466,6 +466,12 @@
 1
 ]
 },
+"mo_flower": {
+"img": "pk:town50/town50_1_133",
+"block": false,
+"sight": false,
+"scale": 0.72
+},
 "mo_mirror": {
 "img": "pk:west/west_2_028",
 "block": false,

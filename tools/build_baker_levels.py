@@ -399,6 +399,7 @@ ARM_B = P("mo_armchair_b", "pk:lhotel/lhotel_2_017")
 TOILET = P("mo_toilet", "pk:motel/motel_5_000", sight=True)
 SINK = P("mo_sink", "pk:hotel/hotel_1_095")                            # настенная раковина
 TUB = P("mo_bathtub", "pk:west/west_2_023", foot=[2, 1], sight=True)
+FLOWER = P("mo_flower", "pk:town50/town50_1_133", scale=0.72, block=False)   # цветок в горшке: 34 px, вдвое ниже унитаза
 MIRROR = P("mo_mirror", "pk:west/west_2_028", block=False)
 DOOR = P("mo_door", "pk:motel/motel_1_007", block=False, scale=1.06)      # створка 1,5 клетки — под верх стены (x_wall_cap), как под притолоку
 DOOR_B = P("mo_door_b", "pk:motel/motel_1_010", block=False, scale=1.06)
@@ -586,7 +587,6 @@ mput(BED_D_B, 40, 4)
 mput(STAND, 42, 4)
 mtable("w_table_lamp", 42, 4, dy=-34)
 mput("bk_rug_c", 41, 7)                             # ковёр первой ночи
-mput("r_rocks", 43, 8)                              # штукатурка и балки с потолка — в углу
 mput("r_planks", 39, 9)                             # доски у стены
 mput(ARM, 44, 6)                                    # кресло у окна
 mput("pile_rags", 39, 7)
@@ -595,6 +595,11 @@ mbath(37, mirror_x=44)                              # санузел с ванн
 mput(TUB, 42, 10)
 mput(SINK, 44, 10)
 mput(TOILET, 44, 12)                                # унитаз в углу, не перед ванной
+
+# Цветок в горшке — на полоске кафеля между унитазом и тонкой стеной (санузел стал шире на полклетки).
+# Клетка под полосой стены закрыта, цветок сдвинут в её видимую левую часть (−6 px).
+for _x, _y in ((9, 10), (18, 10), (27, 12), (36, 10)):
+    mo.props.append([FLOWER, _x, _y, -6, 0])
 
 # ------------------------------------------------------------ коридор
 for x0 in X0:                                       # створки в проёмах и половички снаружи
