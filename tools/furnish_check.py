@@ -78,6 +78,19 @@ def check(loc):
             for dy in range(fh):
                 cells.setdefault((x + dx, y + dy), []).append((i, n))
     out = []
+    # стена без среза (interior_design.md §1): движок рисует 2 нижние клетки ряда стены лицом, выше — тёмный
+    # срез. Горизонтальная стена в 1–2 ряда между полами = лицо без верха → «кирпичная коробка на полу».
+    wcodes = set(d.get("walls", {}))
+    g, H = d["ground"], len(d["ground"])
+    def wall(x, y):
+        return not (0 <= y < H and 0 <= x < len(g[y])) or g[y][x] in wcodes or g[y][x] in "x_"
+    for y in range(H):
+        for x in range(len(g[y])):
+            if g[y][x] in wcodes and not wall(x, y + 1):            # нижний ряд лица
+                if wall(x, y - 1) and not wall(x, y - 2):        # лицо в полный рост (2 ряда), над ним сразу пол
+                    # (1 ряд — низкая перегородка, как в мотеле Бейкера, принята автором; 3+ — стена со срезом)
+                    out.append(("стена без среза", g[y][x], x, y,
+                                "над лицом стены сразу пол — нужен ряд тёмного среза (стена ≥3 рядов)"))
     for i, o in enumerate(d["props"]):
         n, x, y = o[0], o[1], o[2]
         if n not in props.CATALOG:
