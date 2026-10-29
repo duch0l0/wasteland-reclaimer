@@ -6444,5 +6444,23 @@
    95
   ],
   "made_by": "tools/make_bed_quilt.py"
+ },
+ "x_floor_bed": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   70
+  ],
+  "made_by": "tools/make_floor_bed.py"
+ },
+ "x_bread": {
+  "page": null,
+  "rect": null,
+  "size": [
+   18,
+   12
+  ],
+  "made_by": "tools/make_floor_bed.py"
  }
 }

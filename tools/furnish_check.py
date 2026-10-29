@@ -36,7 +36,7 @@ T = S.TILE
 SURFACE = re.compile(r"table|desk|counter|bench|workbench|nightstand|stand|shelf|rack|cabinet|dresser|bar(_[a-z])?\b|"
                      r"barrel|crate|filecab|locker|sideboard|cupboard|stove|fridge|freezer|cooler|piano|chest|"
                      r"box|stash|tanks|safe|lab|vb_|cl_|counter|poker|scales|"
-                     r"altar|harmonium|pew|_cot\b|cot_")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник
+                     r"altar|harmonium|pew|_cot\b|cot_|floor_bed")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник
 NOT_SURFACE = re.compile(r"terminal|chair|stool|sofa|armchair|bed|bunk|door|ladder|lamp|lantern")
 # ставится спиной к стене
 WALL_BACK = re.compile(r"workbench|bookcase|bookshelf|shelf|rack|locker|cabinet|cupboard|dresser|wardrobe|"

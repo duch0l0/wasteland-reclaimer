@@ -960,26 +960,23 @@
 2
 ]
 },
-"nd_cot_noa": {
-"img": "pk:ucamp/ucamp_3_027",
+"nd_floor_bed": {
+"img": "x_floor_bed",
 "block": true,
 "sight": false,
 "foot": [
-2,
-1
-],
-"scale": 0.5
+1,
+2
+]
 },
-"nd_robe_small": {
-"img": "nd_robe_cult",
+"nd_bread": {
+"img": "x_bread",
 "block": false,
 "sight": false,
 "foot": [
 1,
 1
-],
-"layer": "floor",
-"scale": 0.5
+]
 }
 }
 }
