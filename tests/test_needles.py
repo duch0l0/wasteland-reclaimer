@@ -105,7 +105,7 @@ entries = g.term_entries()
 g.term_open_entry(next(i for i, (_, e) in enumerate(entries) if "Особые" in e["label"]))
 g.close_terminal()
 ok(g.flags.get("know_cult_convoys"), "журнал пошлин: фургоны культа идут на запад без досмотра")
-ok(not g.level.is_wall(33, 15) and g.level.is_wall(33, 13), "через пролом моста — только по мосткам стражи")
+ok(not g.level.is_wall(52, 23) and g.level.is_wall(52, 20), "через пролом моста — только по мосткам стражи")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

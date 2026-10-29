@@ -777,6 +777,12 @@
 "sight": false,
 "layer": "floor"
 },
+"nd_helmet": {
+"img": "pk:mbase/p1/6,8,1,1",
+"block": true,
+"sight": false,
+"keybg": true
+},
 "nd_rail": {
 "img": "pk:wrail/p2/12,6,2,1",
 "block": true,

@@ -8,7 +8,7 @@
                    вагонами, склад речников с контейнерами, застава на тракте к мосту; на востоке —
                    Колорадо: набережная, рыбный рынок, пристань с паромом «Упрямая Мэри», мастерская,
                    рыбацкие хижины, маяк.
-  needles_bridge   «Мост через Колорадо» (64×30): обрушенный пролёт, блокпост Речной стражи (капитан
+  needles_bridge   «Мост через Колорадо» (100×47): обрушенный пролёт с мостками стражи, блокпост (капитан
                    Морроу, пошлина), баррикады из контейнеров и грузовиков, на том берегу — Аризона.
   needles_saloon   салун «Последний паром» (интерьер): стойка, столы, сцена, комнаты наверху — проход.
   needles_depot    вокзал Санта-Фе (интерьер): зал ожидания, касса, багажное отделение — логово
@@ -441,7 +441,7 @@ n.paint("t", 79, 49, 80, 58)                             # к рыбному р�
 for zone in ((0, 44, 83, 47), (44, 0, 46, 11), (44, 12, 46, 43), (30, 18, 31, 43), (66, 35, 67, 43),
              (65, 50, 66, 51), (15, 50, 16, 66), (79, 49, 80, 58)):
     n.reserve(*zone)                                     # по проезжей части ничего не ставим
-n.portal([(x, 0) for x in (44, 45, 46)], "needles_bridge", (6, 15), "Мост через Колорадо")
+n.portal([(x, 0) for x in (44, 45, 46)], "needles_bridge", (5, 24), "Мост через Колорадо")
 
 # ================================================================ I-40: въезд в город
 # Трасса входит с запада и кончается там, где начинается утоптанная Главная улица. По обочинам — то,
@@ -1155,84 +1155,267 @@ for e in n.props:
 
 
 # ================================================================ мост
-W, H = 64, 30
-b = CityMap(city, "needles_bridge", "Мост через Колорадо", W, H, start=(6, 15), seed=92, music="raiders", night=[170, 152, 160])
+# Мост I-40 через Колорадо держит капитан Морроу: пошлина 50 крышек, у парома Кейт — пять.
+# Карта выросла ×1.56: 64×30 → 100×47. Полотно в десять клеток: две полосы, обочины и бетонный
+# бортик с ограждением; посередине — обрушенный пролёт (вода), через него узкие дощатые мостки
+# стражи (две доски). Западный берег — блокпост Речной стражи: контейнеры под казарму и склад,
+# навес караула, будка сборщика пошлины с терминалом журнала, доска тарифа, стол досмотра с весами,
+# шлагбаум на северной полосе, очередь у бочки с огнём, задержанный груз за колючей сеткой.
+# Восточный берег — ничья земля и аванпост рейдеров Аризоны: баррикада напротив, костёр, тотем,
+# клетка, следы перестрелки; между постами — пустая простреливаемая полоса моста.
+W, H = 100, 47
+b = CityMap(city, "needles_bridge", "Мост через Колорадо", W, H, start=(5, 24), seed=92,
+            music="raiders", night=[170, 152, 160])
 b.floor_code("s", *SAND)
 b.floor_code("~", *WATER)
 b.floor_code("≈", *DEEP)
 b.floor_code("k", "pk:fishv/p4/6,10,1,1", "pk:fishv/p4/6,11,1,1")   # дощатые мостки через пролом
 b.piers = ("a", "h", "k")                                  # полотно моста и мостки — над водой, без берега
 b.paint("s", 0, 0, W - 1, H - 1)
-river(b, 14, 0, 51, H - 1)
-b.paint("a", 0, 13, W - 1, 17)                           # полотно моста
-for x in range(14, 52):
-    for y in range(13, 18):
+# Колорадо не течёт по линейке: берега гуляют на клетку-две, у середины — глубина
+b.water_codes = ("~", "≈")
+bank_w = lambda y: int(round(22 + 1.0 * _m.sin(y / 5.3) + 0.7 * _m.sin(y / 2.4 + 2.1)))
+bank_e = lambda y: int(round(80 + 1.0 * _m.sin(y / 4.6 + 1.2) + 0.7 * _m.sin(y / 2.9)))
+for y in range(H):
+    w, e = bank_w(y), bank_e(y)
+    for x in range(w, e + 1):
+        b.ground[y][x] = "~" if (x < w + 3 or x > e - 3) else "≈"
+        b.blocked.add((x, y))
+ROAD0, ROAD1 = 19, 28                                      # бортик, две полосы, бортик
+b.paint("a", 0, ROAD0, W - 1, ROAD1)                       # полотно моста и подъезды к нему
+for x in range(W):
+    for y in range(ROAD0, ROAD1 + 1):
         b.blocked.discard((x, y))
-for x in (32, 33, 34, 35):                               # обрушенный пролёт: дыра в полотне
-    for y in range(13, 18):
+GAP = (50, 55)                                             # обрушенный пролёт: дыра в полотне до воды
+for x in range(GAP[0], GAP[1] + 1):
+    for y in range(ROAD0, ROAD1 + 1):
         b.ground[y][x] = "≈"
         b.blocked.add((x, y))
-for x in (32, 33, 34, 35):                               # мостки Речной стражи через пролом
-    b.ground[15][x] = "k"
-    b.blocked.discard((x, 15))
-for x in range(0, W, 4):
-    b.ground[15][x] = b.ground[15][x + 1] = "h" if b.ground[15][x] == "a" else b.ground[15][x]
-RAIL = [P("nd_rail", "pk:wrail/p2/12,6,2,1", foot=[2, 1], keybg=True), P("nd_rail_b", "pk:wrail/p2/14,6,2,1", foot=[2, 1], keybg=True),
+for x in range(GAP[0], GAP[1] + 1):                        # мостки стражи через пролом — две доски
+    for y in (23, 24):
+        b.ground[y][x] = "k"
+        b.blocked.discard((x, y))
+for x in range(2, W - 2, 4):                               # разметка по оси — обрывается у дыры
+    if b.ground[23][x] == b.ground[23][x + 1] == "a":
+        b.ground[23][x] = b.ground[23][x + 1] = "h"
+
+place_b, pbox_b, oskin_b, ptable_b, swall_b, lamp_b, npc_b, enemy_b, facade_b = helpers(b, [])
+b._near_scaled = lambda x, y, r=6: False                   # поштучно: не встал — так с причиной
+
+
+bput, bpbox = place_b, pbox_b
+
+
+def btrail(pts, width=1):
+    b.tunnel("t", pts, width=width, wobble=0)
+
+
+def bworn(cx, cy, r=2.0, ry=None):
+    b.blob("t", cx, cy, r, ry if ry is not None else r * 0.85, wobble=0.14)
+
+
+def bwater(name, x, y):
+    """Свая, обломок плиты, камыш в воде: клетки остаются непроходимыми, предмет рисуется поверх."""
+    cells = b.footprint(name, x, y)
+    for t in cells:
+        b.blocked.discard(t)
+    ok = b.put(name, x, y, check=False)
+    b.blocked.update(cells)
+    if not ok:
+        raise AssertionError(f"«{name}» не встал в воду ({x}, {y})")
+
+
+# ------------------------------------------------------------ ограждение и фонари моста
+P("nd_helmet", "pk:mbase/p1/6,8,1,1", keybg=True)          # каска без песочного фона — вещь, а не квадрат
+RAIL = [P("nd_rail", "pk:wrail/p2/12,6,2,1", foot=[2, 1], keybg=True),
+        P("nd_rail_b", "pk:wrail/p2/14,6,2,1", foot=[2, 1], keybg=True),
         P("nd_rail_broken", "pk:wrail/p2/10,7,2,1", foot=[2, 1], keybg=True)]
-for x in range(14, 52):                                    # обочины моста — бетонный бортик под ограждением
-    for y in (12, 18):
-        if not 32 <= x <= 35:
-            b.ground[y][x] = "a"
-for x in range(14, 51, 2):                                 # ограждение моста: целое, местами сорвано; у пролома — нет
-    if 32 <= x <= 35:
+LAMPS = [(26, 19), (40, 19), (34, 28), (62, 19), (70, 28), (78, 19)]
+for x, y in LAMPS:                                         # фонари моста — на бортике, свет на полотно
+    b.put("r_streetlamp", x, y, force=True)
+for x in range(22, 81, 2):                                 # ограждение: целое, местами сорвано; у пролома нет
+    if GAP[0] - 2 <= x <= GAP[1] + 1:
         continue
-    for y in (12, 18):
-        k = 2 if (x * 7 + y) % 9 == 0 else (x // 2) % 2
+    for y in (19, 28):
+        if (x, y) in LAMPS or (x + 1, y) in LAMPS:
+            continue
+        k = 2 if (x * 7 + y) % 11 == 0 else (x // 2) % 2
         b.put(RAIL[k], x, y, force=True)
-for x in (31, 36):                                         # торчащая арматура у краёв пролома
-    b.maybe("rebar_bits", x, 14, allow_reserved=True)
-b.portal([(0, y) for y in range(13, 18)], "needles", (45, 2), "Нидлс")
-b.exits = [(W - 1, y) for y in range(13, 18)]
-b.reserve(0, 12, W - 1, 18)
-# блокпост на западном въезде: контейнеры по обе стороны полотна, грузовик-ворота у южного края
-b.put(CONT_R, 8, 10)
-b.put(CONT_B, 8, 19)
-b.put(TRUCK_B, 2, 21)
-b.put(BARRELS, 5, 11)
-b.put("x_fire_barrel", 9, 12, allow_reserved=True)
-b.put("x_fire_barrel", 9, 18, allow_reserved=True)
-b.terminal(4, 10, "needles_toll")
-b.npcs += [["captain_morrow", 11, 14], ["river_guard", 12, 16], ["billy", 14, 17]]
-b.enemies += [["raider_elite", 54, 14], ["raider", 57, 16], ["raider", 59, 13], ["sniper", 60, 15]]
-b.box(CRATE, 5, 20, "ящик Речной стражи", {"патроны": 15, "дробь": 6, "бинт": 2}, owner="captain_morrow")
-b.put("r_car_wreck", 22, 14, allow_reserved=True)
-b.put("r_car_b", 44, 16, allow_reserved=True)
-b.put(TIRES, 27, 16, allow_reserved=True)
-# отмели и острова посреди реки: песок, камыш, коряги, пёстрые птицы; ржавые остовы лодок на мели
-for cx, cy, rx, ry in ((20, 6, 3, 2), (44, 9, 3, 2), (22, 23, 3, 2), (42, 25, 3, 2), (17, 21, 2, 1), (46, 4, 2, 1)):
+
+# ------------------------------------------------------------ мост: машины сдвинуты к ограждению
+# Полоса проезда свободна: машины приткнуты к бортику и превращены в баррикады — за ними прячутся.
+for name, x, y in (("r_car_wreck", 24, 21), ("r_car_b", 36, 21), ("r_car_wreck", 58, 21),
+                   ("r_car_c", 68, 21), ("r_car_wreck", 42, 26), ("r_car_b", 62, 25),
+                   ("r_car_a", 30, 26), ("r_car_d", 74, 26)):
+    b.put(name, x, y)
+for x, y in ((26, 22), (39, 23), (60, 22)):                # шины между машинами — их баррикады
+    b.put(TIRES, x, y)
+
+# ------------------------------------------------------------ пролом: арматура, плиты, мостки
+for x, y in ((49, 20), (49, 27), (56, 20), (56, 27)):
+    b.put("rubble_rebar", x, y)                            # торчащая арматура у краёв пролома
+b.put("concrete_slab", 48, 21)                             # плита, повисшая на краю
+b.put("concrete_slab", 56, 25)
+b.put("nd_rail_broken", 47, 19, force=True)               # сорванное ограждение у дыры
+b.put("nd_rail_broken", 58, 28, force=True)
+b.put("x_wire_coil", 47, 22)                              # бухта троса, которым тянули мостки
+for x, y in ((50, 21), (50, 26), (55, 22), (55, 20)):      # крошка бетона по кромке дыры
+    b.maybe("concrete_bits", x, y, check=False)
+b.put("nd_rope", 47, 23)
+b.put("nd_helmet", 48, 23)                                # каска, привязанная к тросу: тот, кто упал
+oskin_b("x_vd_blood0", 49, 22)
+oskin_b("x_vd_oil0", 57, 26)
+
+# ------------------------------------------------------------ блокпост: западный берег
+bput("nd_sign_watch", 2, 18)                              # «РЕЧНАЯ СТРАЖА» на въезде, лицом к дороге
+bput(CONT_R, 4, 10)                                       # казарма — красный контейнер
+bput(CONT_G, 8, 10)                                       # склад стражи — зелёный
+bput("nd_tent_awning", 4, 13)                             # навес караула: под ним стол и скамья
+bput("table_2", 9, 13)                                    # стол, на котором чистят оружие
+bput("mp_ammo", 10, 14)                                   # патроны открыты — рядом гильзы
+bput("sl_shells", 9, 14)
+bput(BENCH, 12, 13)                                       # скамья караульного у контейнера
+bput("pr_booth0", 12, 17)                                 # будка сборщика пошлины, окно в дорогу
+b.terminal(11, 19, "needles_toll")                        # журнал пошлин Речной стражи
+bput("nd_board_prices", 9, 17)                            # «ПАРОМ 5 · МОСТ 50» — та же доска, что у воды
+bput("x_board", 15, 17)                                   # приколотые бумаги: кому отказано, кого ждут
+bput("plate", 11, 17)                                     # ржавая крышка у окна: «первые 50»
+facade_b("ht_photo", 9, 12, 0, -74)                       # фотография сына Кейт в форме стражи — на стенке контейнера
+bput("by_floodlight", 20, 18)                             # прожектор на реку и на мостки
+bput("x_fire_barrel", 7, 19)                              # бочка с огнём у въезда
+bput("x_fire_barrel", 18, 29)                             # вторая — там, где очередь греется
+bpbox(CRATE, 10, 18, "ящик Речной стражи", {"патроны": 15, "дробь": 6, "бинт": 2},
+      owner="captain_morrow")
+bpbox("x_safe", 11, 18, "сейф Морроу", {"крышки": 240, "патроны": 12, "стимулятор": 2},
+      owner="captain_morrow")
+
+# шлагбаум на северной полосе: мешки, стрела, проход — по южной полосе
+bput("sl_sandbag_wall", 17, 20, allow_reserved=True)
+bput("x_barrel_boom", 17, 21, allow_reserved=True)
+bput("sl_sandbag_wall", 17, 22, allow_reserved=True)
+# пулемётное гнездо из мешков у южного бортика, стволом на мост
+bput("sl_sandbag_wall", 19, 25, allow_reserved=True)
+bput("sl_sandbag_wall", 21, 26, allow_reserved=True)
+bput("x_sandbags", 19, 27, allow_reserved=True)
+bput("mp_ammo", 23, 26)
+
+# ------------------------------------------------------------ досмотр и очередь (южная обочина)
+bworn(15, 31, 2.1)                                        # вытоптано там, где стоят и ждут
+bput("bag", 12, 30)                                       # чей-то мешок на земле
+bput("sack", 13, 30)
+bput("stool_1", 14, 31)                                   # старуха села ждать
+bput("x_cart", 17, 30)                                    # тележка того, кто с грузом
+bput("crate_broken", 3, 30)                               # этот развернулся к парому и бросил поклажу
+bput("sack", 5, 31)
+bput("bag", 6, 30)
+btrail([(12, 30), (12, 32)])                              # от дороги к столу досмотра
+btrail([(6, 30), (9, 30)])                                # и обратно, к парому
+bput("table_2", 15, 33)                                   # стол досмотра: опись и чашки весов
+ptable_b("w_newspaper", 15, 33, 8, -38)                   # опись, придавленная гильзой
+bput("nd_scale", 17, 33)                                  # весы: по ним и берут пятьдесят
+bput("crate_open", 13, 33)
+bput("crate_broken", 19, 34)
+
+# ------------------------------------------------------------ стоянка задержанного груза
+b.paint("t", 3, 36, 10, 40)                               # грунт внутри колючего забора
+for x in range(2, 12, 2):
+    bput("chain_broken_a", x, 35)                         # сетка по северу двора
+    bput("chain_broken_a", x, 41)                         # и по югу
+for y in range(36, 41):
+    if y != 38:
+        bput(FENCE_V, 2, y)                               # западная сторона — жерди
+        bput(FENCE_V, 11, y)                              # восточная, с воротами на y38
+
+btrail([(12, 33), (12, 38)])                              # тропа к воротам двора
+btrail([(11, 38), (9, 38)])
+bput(TRUCK_B, 3, 36)                                      # задержанная цистерна стоит внутри
+bput(CRATE_A, 9, 36)                                      # ящики с описью
+bput(CRATE_B, 9, 40)
+bput(BARRELS, 3, 40)
+bput("sack", 10, 39)
+bput("x_fire_barrel", 13, 39)
+
+# ------------------------------------------------------------ восточный берег: аванпост рейдеров
+bput("r_car_wreck", 83, 20)                               # их баррикада: машины поперёк, проход по центру
+bput("sl_barbed", 87, 21)
+bput("r_car_b", 86, 26)
+bput("x_sandbags", 85, 28, allow_reserved=True)
+bput("sign_stop", 84, 19)                                 # знак, сбитый набок
+bworn(92, 16, 2.2)                                        # вытоптано у их костра
+bput("ar_campfire", 91, 15)                               # костёр
+bput("r_tent_big", 87, 11)                                # шатёр
+bput("r_tent_low", 94, 18)
+bput("np_skull_pole", 96, 15)                             # череп на колу: граница Аризоны
+bput("mp_cage", 89, 17)                                   # клетка, дверь открыта
+bput("nd_helmet", 88, 18)                                 # каска стражи на земле у клетки
+oskin_b("x_vd_blood0", 88, 19)
+bput("mp_ammo", 94, 13)
+bput("sl_watchtower", 95, 8)                              # вышка над мостом
+bput("w_junk_pile", 85, 9)
+bput("r_shack_g", 83, 13)                                 # стена разбитой хижины — их укрытие
+bput("sl_shells", 90, 12)
+bput("r_car_wreck", 90, 32)                               # сгоревшая машина
+oskin_b("x_vd_oil0", 89, 33)
+bput("r_burning_rubble", 94, 35)                          # тлеет с тех пор
+for x, y in ((86, 29), (87, 30), (85, 31), (84, 30)):
+    bput("sl_shells", x, y)                               # гильзы — там, где стреляли
+bput("by_road_sign_a", 82, 33)
+bput("r_bones", 88, 37)
+bput("pile_scrap", 93, 38)
+bput("crate_broken", 86, 16)                              # их добро: ящик, мешок, бухта провода
+bput("sack", 93, 17)
+bput("x_wire_coil", 96, 12)
+
+# ------------------------------------------------------------ река: отмели, камыш, сваи
+for cx, cy, rx, ry in ((30, 9, 3, 2), (45, 6, 3, 2), (66, 8, 3, 2), (36, 38, 3, 2),
+                       (66, 39, 3, 2), (76, 42, 2, 1), (28, 42, 2, 1), (52, 32, 3, 2)):
     b.blob("s", cx, cy, rx, ry, wobble=0.3)
-    for dx, dy in ((0, 0), (1, 1), (-1, 0)):
-        b.maybe(["r_rocks", "rock_grass", "r_dry_bush", "r_logs"][(cx + dy + dx) % 4], cx + dx, cy + dy, check=False)
-for x, y in ((24, 8), (40, 22), (30, 4), (36, 27)):
-    b.maybe("r_planks", x, y)
-# река живёт: камни и коряги в воде, плоты и брошенные лодки у быков моста, коряги и костры на берегах, лампы на мосту, граффити Стражи
-for x, y in ((18, 6), (24, 4), (40, 5), (46, 8), (20, 24), (28, 26), (42, 22), (47, 25), (38, 27), (16, 9)):
-    b.maybe(["r_rocks", "rock_grass", "rock_grass_b"][(x + y) % 3], x, y)
-for x, y in ((21, 8), (44, 10), (26, 22), (36, 25)):
-    b.maybe("r_logs" if (x + y) % 2 else "r_planks", x, y)
-for x in range(16, 50, 6):
-    if not 31 <= x <= 36:
-        b.maybe("r_streetlamp" if x % 4 else "r_streetlamp_b", x, 12, allow_reserved=True)
-for x, y in ((6, 5), (6, 24), (58, 6), (60, 24)):
-    b.maybe("x_fire_barrel", x, y, check=False)
-for x, y in ((3, 4), (4, 26), (56, 26), (61, 4), (2, 12), (62, 20)):
-    b.maybe("r_dry_bush", x, y)
-b.scatter(["r_rocks", "pile_tires", "crate_broken", "pile_rags", "r_trash", "r_bones"], 1, 1, 12, H - 2, 8)
-b.scatter(["r_rocks", "r_bones", "r_trash", "pile_scrap", "pile_tires"], 52, 1, W - 2, H - 2, 8)
-for x, y in ((16, 14), (20, 16), (26, 13), (40, 14), (47, 16)):
-    b.maybe("x_vd_blood0", x, y, check=False)
-for x, y in ((18, 13), (28, 16), (42, 15)):
-    b.maybe("x_vd_oil0", x, y, check=False)
+for x in (26, 34, 42, 58, 66, 74):                        # сваи старой эстакады торчат из воды
+    bwater("x_fs_wood_post", x, 18)
+for x in (30, 46, 62, 76):
+    bwater("x_fs_wood_post", x, 29)
+for x, y in ((33, 8), (47, 6), (68, 9), (38, 39), (68, 40), (30, 41), (77, 41)):
+    bwater("nd_gull" if (x + y) % 2 else "nd_gull_b", x, y)
+for y in range(0, H):                                     # камыш и камни по кромке отмелей
+    for x in range(23, 80):
+        if b.ground[y][x] != "s":
+            continue
+        edge = any(0 <= x + dx < W and 0 <= y + dy < H and b.ground[y + dy][x + dx] in "~≈"
+                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if not edge:
+            continue
+        r = b.rnd.random()
+        if r < 0.42:
+            b.maybe(["zz_reeds0", "zz_reeds1"][(x + y) % 2], x, y, check=False)
+        elif r < 0.58:
+            b.maybe("r_rocks", x, y, check=False)
+        elif r < 0.66:
+            b.maybe("rock_grass", x, y, check=False)
+for x, y in ((45, 8), (66, 37), (34, 36)):                # коряги на отмелях
+    b.maybe("r_logs", x, y, check=False)
+for x, y, n in ((51, 31, "concrete_slab"), (53, 33, "rubble_rebar"), (55, 32, "concrete_slab"),
+                (58, 34, "rubble_rebar")):
+    bwater(n, x, y)                                       # обломки плит легли на отмель ниже пролома
+
+# ------------------------------------------------------------ кто где
+b.npcs += [["captain_morrow", 14, 18], ["river_guard", 19, 22], ["billy", 16, 34]]
+b.enemies += [["raider_elite", 88, 22], ["sniper", 97, 24], ["raider", 92, 29], ["raider", 85, 33]]
+b.walk_zones = {"captain_morrow": [10, 17, 20, 21], "river_guard": [14, 19, 24, 24],
+                "billy": [12, 30, 20, 34]}
+
+b.portal([(0, y) for y in range(ROAD0, ROAD1 + 1)], "needles", (45, 2), "Нидлс")
+b.exits = [(W - 1, y) for y in range(ROAD0, ROAD1 + 1)]
+b.reserve(0, ROAD0, W - 1, ROAD1)
+
+# берега: редкий мусор там, где он у места, — не одинаковые кучи
+b.scatter(["r_rocks", "r_dry_bush", "r_dry_grass", "rock_grass"], 1, 1, 20, 8, 5)
+b.scatter(["r_rocks", "r_trash", "pile_rags", "crate_broken"], 1, 43, 20, 45, 3)
+b.scatter(["r_rocks", "r_bones", "r_trash", "pile_scrap", "r_dry_bush"], 82, 1, 98, 7, 4)
+b.scatter(["r_rocks", "r_bones", "r_trash", "pile_scrap"], 82, 40, 98, 45, 4)
+
+if os.environ.get("NEEDLES_SOFT") == "1":
+    for f in place_b.fails:
+        print("  ОТКАЗ (мост):", f)
 
 
 # ================================================================ салун
