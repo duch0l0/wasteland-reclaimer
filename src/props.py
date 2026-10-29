@@ -244,6 +244,39 @@ def info(name):
             "sight": d.get("sight", False), "layer": d.get("layer", "obj")}
 
 
+# Мелочь на столе (29.10, автор: «касса огромная, кружка с бочонок, лампа с сидящего»): картинки наборов
+# нарисованы «крупно, чтобы читалось на полу» — на столешнице та же вещь выходит в 2–3 раза больше жизни.
+# Правило масштаба (клетка 48 px ≈ 1 м, герой 80 px): мелочь не выше предела своего класса; на полу та же
+# вещь остаётся прежней. Предел — по непрозрачной высоте картинки.
+TABLE_CAP = [
+    (r"mug|cup|glass|jug|pencil|chalk|crayon|vial", 14),
+    (r"newspaper|letters|ledger|book|folder|plate|ticket|_cap\b|photo|guestbook|towel|cards", 16),
+    (r"candle", 20),
+    (r"lamp|lantern|microscope|vase|flowers|buoy|bottle", 26),
+]
+TABLE_CAP_DEFAULT = 22                     # касса, радио, котелок, ящичек — не больше полклетки
+
+
+def table_cap(name):
+    import re
+    return next((cap for pat, cap in TABLE_CAP if re.search(pat, name)), TABLE_CAP_DEFAULT)
+
+
+def on_table(name):
+    """Имя картинки для вещи на столешнице: та же вещь, уменьшенная до предела своего класса (вариант «@t»
+    заводится в каталоге один раз). Имя самого предмета не меняется — по нему ищут квесты и изменения мира."""
+    cap = table_cap(name)
+    h = image(name).get_bounding_rect().h
+    if h <= cap:
+        return name
+    v = name + "@t"
+    if v not in CATALOG:
+        base = info(name)
+        CATALOG[v] = {**CATALOG[name], "scale": CATALOG[name].get("scale", 1.0) * world_scale(name) * cap / h,
+                      "foot": list(base["foot"])}
+    return v
+
+
 def strip_grey_base(img):
     """У пальм в наборах под стволом нарисована светло-серая «подставка» — в траве она торчит заплаткой.
     В нижней трети картинки блёклые светлые пиксели становятся прозрачными."""

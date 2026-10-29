@@ -4950,11 +4950,13 @@
   },
   "w_stool_red": {
    "img": "pk:west/west_8_073",
-   "block": false
+   "block": false,
+   "scale": 1.25
   },
   "w_stool_grey": {
    "img": "pk:west/west_8_075",
-   "block": false
+   "block": false,
+   "scale": 1.25
   },
   "w_portrait": {
    "img": "pk:west/west_8_018",

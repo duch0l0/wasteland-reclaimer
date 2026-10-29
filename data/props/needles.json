@@ -831,6 +831,16 @@
 "block": true,
 "sight": false
 },
+"nd_quilt_rug": {
+"img": "pk:west/west_2_062",
+"block": false,
+"sight": false,
+"foot": [
+2,
+2
+],
+"layer": "floor"
+},
 "nd_cookstove": {
 "img": "x_cookstove_flue",
 "block": true,

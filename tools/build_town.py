@@ -369,7 +369,7 @@ place("x_gramophone", 63, 25)                        # граммофон на �
 place("x_piano", 65, 25)
 place("w_stool_grey", 66, 26)
 place("w_table_set", 51, 34)                         # стол с лавками
-on_table("w_table_lamp", 52, 34, dx=-24, dy=-58)    # в глубине столешницы — не за спинкой переднего стула
+on_table("w_table_lamp", 52, 34, dx=-24, dy=-68)    # в глубине столешницы — не за спинкой переднего стула
 place("w_round_table", 56, 33)                       # круглый стол — стулья в профиль, лицом к столу
 place("w_chair_r", 55, 33)
 place("w_chair_l", 58, 33)
@@ -388,7 +388,7 @@ place("w_candelabra", 68, 32)
 place("barrel_wood", 68, 36)
 place("w_plant_b", 49, 36)
 place("w_table_set", 60, 35)                         # ещё стол с лавками в южной части зала
-on_table("w_table_lamp", 61, 35, dx=-24, dy=-58)    # в глубине столешницы — не за спинкой переднего стула
+on_table("w_table_lamp", 61, 35, dx=-24, dy=-68)    # в глубине столешницы — не за спинкой переднего стула
 # крыльцо
 place("w_hitch", 50, 41)
 place("w_hitch_b", 64, 41)

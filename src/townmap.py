@@ -788,7 +788,14 @@ class TownMap(MapBase):
             # Картинка поднята на стену тем же oy, а ключ сортировки берётся по клетке ПЕРЕД стеной:
             # иначе подъём съедает порядок и вещь рисуется раньше фасада и уходит за него.
             facade = len(entry) >= 7 and entry[6] == "facade"
-            self.objects.append({"name": name, "rect": rect, "sort_y": bottom + z if facade else bottom + oy + z,
+            img_name = name
+            if len(entry) >= 6 and not (len(entry) >= 7 and entry[6] in ("facade", "top")):
+                img_name = P.on_table(name)               # мелочь на столе — в масштабе столешницы
+                if img_name != name:
+                    rect = pygame.Rect(0, 0, *P.info(img_name)["size"])
+                    rect.midbottom = ((x + fw / 2) * T + ox, bottom + oy)
+            self.objects.append({"name": name, "img_name": img_name, "rect": rect,
+                                 "sort_y": bottom + z if facade else bottom + oy + z,
                                  "foot": foot, "container": None, "floor": inf["layer"] == "floor",
                                  "facade": facade})
 
@@ -1047,7 +1054,7 @@ class TownMap(MapBase):
     def terminal_sprite_at(self, world_pos):
         for o in sorted(self.objects, key=lambda o: -o["sort_y"]):
             if o.get("terminal") and o["rect"].collidepoint(world_pos):
-                img = P.image(o["name"])
+                img = P.image(o.get("img_name", o["name"]))
                 if img.get_at((world_pos[0] - o["rect"].x, world_pos[1] - o["rect"].y)).a > 40:
                     return o["terminal"]
         return None
@@ -1057,7 +1064,7 @@ class TownMap(MapBase):
         hits = [o for o in self.objects if o["container"]
                 and o["rect"].collidepoint(world_pos)]
         for o in sorted(hits, key=lambda o: -o["sort_y"]):
-            img = P.image(o["name"])
+            img = P.image(o.get("img_name", o["name"]))
             if img.get_at((world_pos[0] - o["rect"].x, world_pos[1] - o["rect"].y)).a > 40:
                 return o["container"]
         return None
@@ -1588,7 +1595,7 @@ class TownMap(MapBase):
                     if kk > 0.04:
                         surf.blit(door_spill(kk), (o["rect"].x - cam_x, o["rect"].bottom - cam_y))
                 else:
-                    img = P.image(o["name"])
+                    img = P.image(o.get("img_name", o["name"]))
                 surf.blit(img, (o["rect"].x - cam_x, o["rect"].y - cam_y))
         if not self.night:   # ночью стрелки рисуются поверх темноты (draw_arrows из render)
             self.draw_arrows(surf, cam)
@@ -1701,7 +1708,7 @@ class TownMap(MapBase):
                     out.append((o["sort_y"], img, (o["rect"].centerx - img.get_width() // 2 - cam_x,
                                                    o["rect"].bottom - img.get_height() - cam_y)))
                     continue
-            out.append((o["sort_y"], P.image(o["name"], darken=opened), (o["rect"].x - cam_x, o["rect"].y - cam_y)))
+            out.append((o["sort_y"], P.image(o.get("img_name", o["name"]), darken=opened), (o["rect"].x - cam_x, o["rect"].y - cam_y)))
         for r in self.roofs:
             if r["alpha"] <= 1 or not r["rect"].colliderect(view):
                 continue

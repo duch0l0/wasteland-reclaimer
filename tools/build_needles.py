@@ -163,6 +163,7 @@ BAR_STOOLS = P("nd_bar_counter", "pk:west/west_2_108", foot=[4, 1])
 PIANO = P("nd_piano", "pk:west/west_2_012", foot=[2, 1])
 BED = P("nd_bed", "pk:west/west_2_005", foot=[2, 2])
 STOVE = P("nd_stove", "pk:west/west_2_018")
+QUILT_RUG = P("nd_quilt_rug", "pk:west/west_2_062", block=False, layer="floor", foot=[2, 2])  # коврик ≈2 м — по ширине кровати, без пересчёта пикселей
 COOKSTOVE = P("nd_cookstove", "x_cookstove_flue", foot=[2, 1], title="плита")    # плита у стены — труба уходит в потолок (tools/make_stove_flue.py)
 SKIN = P("nd_skin", "pk:west/west_1_004", block=False, layer="floor")
 
@@ -1554,8 +1555,8 @@ place_sl("w_barrels", 9, 5)                                # бочонки эл
 place_sl("w_bar_b", 9, 7)                                  # стойка с кранами, 4 клетки
 for _x, _st in ((9, "w_stool_red"), (10, "w_stool_grey"), (11, "w_stool_red")):
     place_sl(_st, _x, 8)                                   # табуреты по одному (w_bar_stools — со своей второй столешницей)
-ptable_sl(TILL, 9, 7, dx=22, dy=-44)                       # касса — на левой части стойки, ближе к Неду
-ptable_sl("zz_mug", 12, 7, dx=0, dy=-42)                   # кружка, только что налитая
+ptable_sl(TILL, 9, 7, dx=22, dy=-54)                       # касса — на левой части стойки, ближе к Неду
+ptable_sl("zz_mug", 12, 7, dx=-14, dy=-54)                 # кружка, только что налитая — в глубине стойки, не на краю
 npc_sl("barkeep_ned", 11, 5)                                # за стойкой, ряд выше её столешницы
 
 # ------------------------------------------------------------ зал: камин, пианино, стена
@@ -1581,7 +1582,7 @@ sl.props.append(["w_mirror", 22, 2, 0, -6])
 place_sl("w_round_table", 19, 8)                           # стража
 place_sl("w_chair_r", 18, 8)
 place_sl("w_chair_l", 21, 8)
-ptable_sl("nd_cards", 19, 8, dx=24, dy=-32)                # колода и фишки посреди круглой столешницы
+ptable_sl("nd_cards", 19, 8, dx=24, dy=-44)                # колода и фишки посреди круглой столешницы
 npc_sl("river_guard_off", 18, 9)
 place_sl("w_table_long", 10, 12)                           # паромщики
 place_sl("w_chair_r", 9, 12)
@@ -1633,13 +1634,13 @@ sl.ceiling(4, 5, r=165, color=(255, 198, 138), flick=0.04)
 # Лоскутный коврик у изножья, стол со свечой у южной стены; середина свободна. От двери (6,12) до кровати и стола свободно.
 place_sl(BED, 1, 12)
 place_sl("w_nightstand", 3, 12)
-ptable_sl("w_table_lamp", 3, 12, dy=-30)
+ptable_sl("w_table_lamp", 3, 12, dy=-44)                  # посреди крышки тумбочки, не на краю
 place_sl("w_wardrobe", 4, 12)                              # шкаф спиной к северной стене, рядом с тумбочкой
 sl.props[-1] += [8, -10]                                   # шире клетки: не налезает на тумбочку, к стене вплотную
 place_sl("w_table_plain", 3, 17)                           # стол у южной стены
 place_sl("w_chair_r", 2, 17)
 ptable_sl("candles", 3, 17, dx=30, dy=-38)
-sl.props.append(["jt_w_rug_q", 1, 14, 24, 0])             # лоскутный коврик у изножья — память о жене
+sl.props.append([QUILT_RUG, 1, 14, 0, -16])                # лоскутный коврик по оси кровати, краем под изножьем — память о жене
 pbox_sl("x_safe", 7, 12, "сейф салуна", {"крышки": 140, "сигареты": 3},
         requires={"items_any": ["отмычка", "ключ от сейфа салуна"],
                   "msg": "Старый банковский сейф. Без отмычки — никак."}, owner="barkeep_ned")

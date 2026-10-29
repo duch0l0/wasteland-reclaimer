@@ -374,7 +374,7 @@ class MouseMixin:
             return [(what["corpse"]["img"], what["corpse"]["rect"].move(-cam_x, -cam_y))]
         if kind in ("container", "terminal") and what.get("obj"):
             o = what["obj"]
-            img = o.get("img") or P.image(o["name"])
+            img = o.get("img") or P.image(o.get("img_name", o["name"]))
             return [(img, o["rect"].move(-cam_x, -cam_y))]
         tile = what["tiles"][0] if kind in ("container", "terminal") else what
         ch = {"container": "X", "terminal": "%", "door": "D"}[kind]
