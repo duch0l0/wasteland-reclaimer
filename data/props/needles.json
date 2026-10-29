@@ -951,6 +951,37 @@
 1
 ]
 },
+"nd_threshold_v": {
+"img": "x_threshold_v",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor"
+},
+"nd_threshold_h": {
+"img": "x_threshold_h",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor"
+},
+"nd_bones_small": {
+"img": "r21_027",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor",
+"scale": 0.5
+},
 "nd_stove_flue": {
 "img": "x_stove_flue",
 "block": true,

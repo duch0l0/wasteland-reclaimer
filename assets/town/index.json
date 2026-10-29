@@ -6462,5 +6462,23 @@
    12
   ],
   "made_by": "tools/make_floor_bed.py"
+ },
+ "x_threshold_v": {
+  "page": null,
+  "rect": null,
+  "size": [
+   8,
+   48
+  ],
+  "made_by": "tools/make_threshold.py"
+ },
+ "x_threshold_h": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   8
+  ],
+  "made_by": "tools/make_threshold.py"
  }
 }
