@@ -37,6 +37,7 @@ SURFACE = re.compile(r"table|desk|counter|bench|workbench|nightstand|stand|shelf
                      r"barrel|crate|filecab|locker|sideboard|cupboard|stove|fridge|freezer|cooler|piano|chest|"
                      r"box|stash|tanks|safe|lab|vb_|cl_|counter|poker|scales|"
                      r"altar|harmonium|pew|_cot\b|cot_|floor_bed")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник
+STORAGE = re.compile(r"crate|milbox|ammo|pallet|_case\b|cl_crates")   # складская тара: член ряда стеллажей
 NOT_SURFACE = re.compile(r"terminal|chair|stool|sofa|armchair|bed|bunk|door|ladder|lamp|lantern")
 # ставится спиной к стене
 WALL_BACK = re.compile(r"workbench|bookcase|bookshelf|shelf|rack|locker|cabinet|cupboard|dresser|wardrobe|"
@@ -122,8 +123,13 @@ def check(loc):
     g, H = d["ground"], len(d["ground"])
     def wall(x, y):
         return not (0 <= y < H and 0 <= x < len(g[y])) or g[y][x] in wcodes or g[y][x] in "x_"
+    # 30.10: тонкая стена (мотель Бейкера) — 2 ряда лица и полоса верха x_wall_cap в полклетки на верхнем ряду:
+    # срез есть, просто тоньше клетки — это не «коробка на полу»
+    capped = {(o[1], o[2]) for o in d["props"] if o[0] == "x_wall_cap"}
     for y in range(H):
         for x in range(len(g[y])):
+            if (x, y - 1) in capped:
+                continue
             if g[y][x] in wcodes and not wall(x, y + 1):            # нижний ряд лица
                 if wall(x, y - 1) and not wall(x, y - 2):        # лицо в полный рост (2 ряда), над ним сразу пол
                     # (1 ряд — низкая перегородка, как в мотеле Бейкера, принята автором; 3+ — стена со срезом)
@@ -190,6 +196,9 @@ def check(loc):
             inf = props.info(o[0])
             if inf["size"][1] > T * 1.4 and inf.get("layer") != "floor":
                 tall.setdefault(o[2], []).append((o[1], o[1] + inf["foot"][0]))
+        elif o[0] in props.CATALOG and STORAGE.search(o[0]) and not (len(o) > 5 and not hung(o)):
+            # тара в том же ряду (ящики, короба, поддон) — часть ряда склада, а не разрыв в нём
+            tall.setdefault(o[2], []).append((o[1], o[1] + props.info(o[0])["foot"][0]))
     def in_aisle(x, y, fw):
         row = sorted(tall.get(y, []))
         groups, cur = [], []
