@@ -32,7 +32,8 @@ from mapkit import HIDDEN_SHARE, WALL_DECOR_SHARE, hidden_share, sprite_rect  # 
 LAMPS_FLOOR = ("x_vd_stand_", "lantern_lit", "ct_torch", "x_fire_barrel", "x_vd_sparks")
 FLAT = ("x_vd_wl_", "x_vd_plaque", "x_vd_num", "x_vd_fr_", "x_vd_exit", "x_vd_map", "x_vd_sheet", "x_vd_tally", "x_vd_drawing",
         "x_vd_nine", "x_vd_waterline", "x_vd_drip", "x_vd_hz_", "x_vd_cab_", "x_vd_wet", "x_vd_rust", "x_vd_oil", "x_vd_blood",
-        "x_vd_steps", "x_vd_ruts", "x_vd_dragh", "x_vd_dragv", "x_vd_caps")
+        "x_vd_steps", "x_vd_ruts", "x_vd_dragh", "x_vd_dragv", "x_vd_caps",
+        "x_wall_cap")   # верх тонкой стены — часть стены, а не вещь на ней: труба печи и картина его перекрывают законно
 # свет-эффекты и настенный аварийный светильник — не лампы и не вывески: не аудируем вовсе
 NOT_A_LAMP = ("x_vd_sparks",)
 NOT_A_SIGN = ("x_vd_exitlight", "x_vd_exitlight_far")

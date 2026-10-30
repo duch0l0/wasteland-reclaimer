@@ -36,12 +36,14 @@ T = S.TILE
 SURFACE = re.compile(r"table|desk|counter|bench|workbench|nightstand|stand|shelf|rack|cabinet|dresser|bar(_[a-z])?\b|"
                      r"barrel|crate|filecab|locker|sideboard|cupboard|stove|fridge|freezer|cooler|piano|chest|"
                      r"box|stash|tanks|safe|lab|vb_|cl_|counter|poker|scales|"
-                     r"altar|harmonium|pew|_cot\b|cot_|floor_bed")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник
+                     r"altar|harmonium|pew|_cot\b|cot_|floor_bed|lounger")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник; на лежак бросают полотенце
+DESK_PC = re.compile(r"desk_pc")                     # стол с монитором и местом на столешнице
 STORAGE = re.compile(r"crate|milbox|ammo|pallet|_case\b|cl_crates")   # складская тара: член ряда стеллажей
 NOT_SURFACE = re.compile(r"terminal|chair|stool|sofa|armchair|bed|bunk|door|ladder|lamp|lantern")
 # ставится спиной к стене
 WALL_BACK = re.compile(r"workbench|bookcase|bookshelf|shelf|rack|locker|cabinet|cupboard|dresser|wardrobe|"
                        r"fridge|freezer|cooler|toolboard|vending|bottle_shelf|liquor")
+FREE_STAND = re.compile(r"net_rack|fish_rack")   # вешала для сетей и рыбы на берегу — рама, стоит сама по себе
 # высота в клетках: (шаблон, мин, макс)
 HEIGHT = [(r"extinguish|fireext", 0.3, 0.75), (r"lantern(?!_post)", 0.25, 0.8), (r"jerrycan|canister", 0.3, 0.8),
           (r"register", 0.3, 0.9), (r"\bradio\b|_radio", 0.25, 0.9), (r"stool", 0.4, 1.0), (r"bucket", 0.2, 0.7),
@@ -215,8 +217,10 @@ def check(loc):
             continue
         if len(o) > 5 and not hung(o):                    # мелочь на столешнице
             under = [(j, m) for j, m in cells.get((x, y), []) if m != n]
-            bad = [m for j, m in under if j in term_idx or NOT_SURFACE.search(m)]
-            ok = [m for j, m in under if j not in term_idx and SURFACE.search(m) and not NOT_SURFACE.search(m)]
+            # терминал — монитор на тумбе, места нет; но стол оператора с монитором (`*_desk_pc`) — стол
+            term = [j for j, m in under if j in term_idx and not DESK_PC.search(m)]
+            bad = [m for j, m in under if j in term or NOT_SURFACE.search(m)]
+            ok = [m for j, m in under if j not in term and SURFACE.search(m) and not NOT_SURFACE.search(m)]
             if bad or not ok:
                 out.append(("на чём стоит", n, x, y, "под ним: " + (", ".join(m for _, m in under) or "пол")))
             continue
@@ -228,7 +232,8 @@ def check(loc):
             back = any((x + k, y - 1) in walls for k in range(fw))
             if front and not back:
                 out.append(("лицом в стену", n, x, y, "стена спереди, сзади пусто"))
-            elif not back and info["size"][1] > T * 1.4 and (len(o) < 5 or o[4] > -20) and not in_aisle(x, y, fw):
+            elif not back and info["size"][1] > T * 1.4 and (len(o) < 5 or o[4] > -20) and not in_aisle(x, y, fw) \
+                    and not FREE_STAND.search(n):
                 # 29.10: шкаф/стеллаж/буфет посреди пола — высокое ставится спиной к северной стене
                 # (у вертикальной стены лица нет — сбоку шкаф не «прислонён»)
                 out.append(("не у стены", n, x, y, "высокая мебель посреди пола — к северной стене"))

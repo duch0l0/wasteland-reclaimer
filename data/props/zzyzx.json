@@ -1348,6 +1348,43 @@
 1
 ]
 },
+"zz_locker_open_a": {
+"img": "p2_019",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"zz_locker_open_b": {
+"img": "p2_020",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"zz_locker_double": {
+"img": "p2_018",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"zz_exam_bed_e": {
+"img": "pk:hosp/hosp_1_007",
+"block": true,
+"sight": true,
+"foot": [
+3,
+1
+],
+"flip": true
+},
 "zz_pipe_floor_w": {
 "img": "zz_pipe_floor_w",
 "block": false,
@@ -1536,6 +1573,16 @@
 "block": false,
 "sight": false,
 "scale": 0.45
+},
+"ht_rug_lounge": {
+"img": "x_rug_red_lounge",
+"block": false,
+"sight": false,
+"foot": [
+4,
+2
+],
+"layer": "floor"
 },
 "zz_pump": {
 "img": "zz_pump",
