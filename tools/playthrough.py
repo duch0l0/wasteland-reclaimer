@@ -175,9 +175,11 @@ class Critic:
 class Bot:
     Stuck = Stuck
 
-    def __init__(self, seed=7, sides=True, build="guns", noheal=False):
+    def __init__(self, seed=7, sides=True, build="guns", noheal=False, path="shadow"):
         random.seed(seed)
         self.sides = sides
+        # path — каким путём спасаем деда в Бейкере: shadow (Панк), deal (Хэтти/пропуск), steel (Лира)
+        self.path = path
         # noheal — контрольный прогон: герой не ест лечилки ни в бою, ни после. Нужно, чтобы
         # понять, бой опасен сам по себе или бота спасает запас лечения. Отдых вне боя остаётся.
         self.noheal = noheal
@@ -783,16 +785,22 @@ class Bot:
                 continue
             if g.dialogue.is_active():                    # окликнул встречный (культист у ворот) — E ушла бы в разговор
                 g.dialogue.close()
-            g.handle_key(pygame.K_e)
-            self.fr(1)
+            self._open_box(box)
             if not box["opened"] and g.combat.active:     # пока шёл к ящику, напали — сперва бой, потом ящик
                 self.fight()
                 try:
                     self.stand_near(box["tiles"])
                 except Stuck:
                     continue
-                g.handle_key(pygame.K_e)
-                self.fr(1)
+                self._open_box(box)
+
+    def _open_box(self, box):
+        """E у ящика. Открылся соседний (чужой шкаф Дока рядом) — закрыть, ничего не взяв: это была бы кража."""
+        g = self.g
+        g.handle_key(pygame.K_e)
+        if g.loot and g.loot["box"] is not box:
+            g.close_loot()
+        self.fr(1)
 
     # ------------------------------------------------------------ бой
     def weapon_score(self, wid, armor=3, check_ammo=True):
@@ -1542,9 +1550,11 @@ def act1(b):
         b.terminal("grandpa", "ЛИЧНОЕ")
         if g.flags.get("safe_code"):
             b.take_from("сейф деда")
+        # Сделка держит голозапись деда как доказательство для Ансельма: Лире её не отдаём
+        avoid = ("take",) if b.path == "deal" else ()
         for npc, q in (("gena", "sq_scrap"), ("turtle", "sq_turtle"), ("gena", "sq_gang"), ("blondie", "sq_lira")):
-            b.pursue(npc, "quest:" + q, required=False)
-        b.pursue("blondie", "quest:sq_lira", required=False)
+            b.pursue(npc, "quest:" + q, required=False, avoid=avoid if npc == "blondie" else ())
+        b.pursue("blondie", "quest:sq_lira", required=False, avoid=avoid)
     b.step("Пятнадцатая: взять побочки", sides_take)
 
     def punk():
@@ -1656,9 +1666,39 @@ def act1(b):
         b.talk("loner")
         b.say("Вот твоя доля")
         b.say("Скоро")
-        b.talk("loner")
-        b.say("Веди в Бейкер")
-        b.end_talk()
+        if b.path == "shadow":
+            b.talk("loner")
+            b.say("Веди в Бейкер")
+            b.end_talk()
+        else:
+            b.end_talk()
+            # Сделка: голозапись деда — доказательство для Ансельма. Добываем так, как добыл бы игрок:
+            # пароль от папки деда выведать у Гены, взломать «ЛИЧНОЕ», открыть сейф деда.
+            if b.path == "deal" and not g.inventory.has("голозапись деда"):
+                b.pursue("gena", "know_pw_grandpa", required=False)
+                b.terminal("grandpa", "ЛИЧНОЕ")
+                if g.flags.get("safe_code"):
+                    box = next((c for c in g.level.containers if c["name"].startswith("сейф деда")), None)
+                    if box is None:
+                        raise Stuck(f"{g.loc.id}: нет сейфа деда")
+                    b.stand_near(box["tiles"])
+                    g.close_terminal()
+                    g.dialogue.close()
+                    g.open_container(box)            # ящик мог быть уже открыт в побочке — окно откроем заново
+                    if g.loot:                       # окно рюкзак/контейнер: «взять всё»
+                        g.handle_key(pygame.K_r)
+                        if g.loot:
+                            g.handle_key(pygame.K_ESCAPE)
+                        b.fr(1)
+                if not g.inventory.has("голозапись деда"):
+                    raise Stuck("не добыл голозапись деда: сейф деда пуст или не открылся "
+                                f"(safe_code={bool(g.flags.get('safe_code'))})")
+            if b.path == "steel":
+                # Лира: запись уходит Братству (если ещё у героя — отдаём), посвящённая ведёт в Бейкер
+                b.pursue("blondie", "quest:sq_lira", required=False)
+                if g.inventory.has("голозапись деда"):
+                    b.chat("blondie", "голозапись деда", "Держи")
+                b.chat("blondie", "Пора в Бейкер")
         for t in ("gena", "doc", "mo"):
             if any(n.npc_id == t for n in g.npcs) and t in g.traders:
                 b.shop(t)
@@ -1672,7 +1712,9 @@ def act1(b):
         b.clear(max_rounds=12)                                               # рейдеры у пса
         for npc, q in (("dog", "sq_dog"), ("gena", "sq_scrap"), ("turtle", "sq_turtle"), ("gena", "sq_water"),
                        ("gena", "sq_gang"), ("silas", "sq_holywater"), ("blondie", "sq_lira")):
-            b.pursue(npc, "quest:" + q, required=False)    # банду Гена даёт после лома
+            # на пути Сделки голозапись деда остаётся у героя — Лире её не отдаём
+            avoid = ("take",) if (b.path == "deal" and npc == "blondie") else ()
+            b.pursue(npc, "quest:" + q, required=False, avoid=avoid)    # банду Гена даёт после лома
             g.sync_story()
         if g.flags.get("q_gang_taken") and not any(g.flags.get(k) for k in ("gang_dead", "gang_left", "gang_paid")):
             b.go("station")                                 # к Шраму: уговорить уйти, откупиться — драка последней
@@ -1685,8 +1727,7 @@ def act1(b):
 
     b.step("Пятнадцатая: последний урок мисс Лейн", lambda: lane_lesson(b))
 
-    def baker():
-        g.go_world_map()
+    def baker_shadow():
         b.go("baker")
         b.go("baker_mission")
         if b.sides:
@@ -1720,7 +1761,74 @@ def act1(b):
                 b.fr(2)
             b.walk_to_map("baker")
             b.pursue("roy", "quest:sq_roy", required=False)
-    b.step("Бейкер: Тень — Искра, ключ, дед", baker)
+
+    def baker_deal():
+        # Хэтти ручается перед стражей, страж пропускает во двор (mission_pass), с Ансельмом
+        # дед выкупается голозаписью — без крови и без единого флага, поставленного кодом.
+        b.pursue("hattie", "hattie_vouch")
+        b.end_talk()
+        if b.sides:
+            b.pursue("roy", "записка Роя", required=False)
+        b.go("baker_mission")
+        if not b.parley("cult_guard", "mission_pass"):
+            raise Stuck("страж у ворот не пропустил по слову Хэтти")
+        b.open_gate("mission_gate_open")
+        # Сделка: запись деда (persuade) или код склада из сейфа (trade_code) — что есть в руках
+        b.chat("anselm", "держишь моего деда", ("его голос на записи", "10-23-77"),
+               ("Договорились", "Встретимся"))
+        if not g.flags.get("cells_open"):
+            raise Stuck("Ансельм не отпустил деда ни за запись, ни за код склада")
+        b.talk("amos")
+        b.say("Иди")
+        b.end_talk()
+        b.fr(2)
+        if b.sides:
+            if g.inventory.has("записка Роя"):
+                b.talk("marla")
+                b.say("записка", required=False)
+                b.say("Иди к нему", required=False)
+                b.end_talk()
+                b.fr(2)
+            b.walk_to_map("baker")
+            b.pursue("roy", "quest:sq_roy", required=False)
+
+    def baker_steel():
+        # Штурм: паладины Лиры бьют по миссии, герой добивает двор и берёт ключ у Ансельма.
+        if b.sides:                                    # записку для Марлы — до штурма, как на других путях
+            b.pursue("roy", "записка Роя", required=False)
+        b.chat("lira_baker", "Штурмуем")
+        if g.combat.active:
+            b.fight()
+        b.go("baker_mission")
+        b.clear(max_rounds=16)
+        b.loot_bodies()
+        b.chat("anselm", "Ключ от келий", "Иди")
+        if not g.inventory.has("ключ от келий"):
+            raise Stuck("Ансельм не отдал ключ от келий")
+        b.open_gate("cells_open")
+        b.talk("amos")
+        b.say("Иди")
+        b.end_talk()
+        b.fr(2)
+        if b.sides:
+            if g.inventory.has("записка Роя"):
+                b.talk("marla")
+                b.say("записка", required=False)
+                b.say("Иди к нему", required=False)
+                b.end_talk()
+                b.fr(2)
+            b.walk_to_map("baker")
+            b.pursue("roy", "quest:sq_roy", required=False)
+
+    baker_path = {"shadow": ("Бейкер: Тень — Искра, ключ, дед", baker_shadow),
+                  "deal": ("Бейкер: Сделка — Хэтти, пропуск, Ансельм", baker_deal),
+                  "steel": ("Бейкер: Сталь — Лира, штурм, ключ", baker_steel)}[b.path]
+
+    def baker():
+        g.go_world_map()
+        b.go("baker")
+        baker_path[1]()
+    b.step(baker_path[0], baker)
 
     def b7():
         b.go("baker")
@@ -2243,12 +2351,14 @@ ACTS = {"act1": act1, "act1b": act1b, "act2": act2, "act3": act3, "secrets": sec
 
 def main():
     args = sys.argv[1:]
-    opts = {"--seed": "7", "--build": "guns"}
+    opts = {"--seed": "7", "--build": "guns", "--path": "shadow"}
     for k in list(opts):
         if k in args:
             i = args.index(k)
             opts[k] = args[i + 1]
             del args[i:i + 2]
+    if opts["--path"] not in ("shadow", "deal", "steel"):
+        sys.exit(f"--path: shadow|deal|steel, а не «{opts['--path']}»")
     stats_path = None
     if "--stats" in args:
         i = args.index("--stats")
@@ -2259,8 +2369,9 @@ def main():
     sides = "--nosides" not in args
     args = [a for a in args if a != "--nosides"]
     which = args or list(ACTS)
-    b = Bot(seed=int(opts["--seed"]), sides=sides, build=opts["--build"], noheal=noheal)
-    print(f"бот: сборка {opts['--build']}, бросок {opts['--seed']}, {'с побочками' if sides else 'только сюжет'}")
+    b = Bot(seed=int(opts["--seed"]), sides=sides, build=opts["--build"], noheal=noheal, path=opts["--path"])
+    print(f"бот: сборка {opts['--build']}, бросок {opts['--seed']}, {'с побочками' if sides else 'только сюжет'}, "
+          f"путь Бейкера — {opts['--path']}")
     for name in which:
         print(f"\n===== {name} =====", flush=True)
         try:
