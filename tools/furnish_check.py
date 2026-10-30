@@ -43,7 +43,7 @@ DESK_PC = re.compile(r"desk_pc")                     # стол с монито�
 STORAGE = re.compile(r"crate|milbox|ammo|pallet|_case\b|cl_crates")   # складская тара: член ряда стеллажей
 NOT_SURFACE = re.compile(r"terminal|chair|stool|sofa|armchair|bed|bunk|door|ladder|lamp|lantern")
 # ставится спиной к стене
-WALL_BACK = re.compile(r"workbench|bookcase|bookshelf|shelf|rack|locker|cabinet|cupboard|dresser|wardrobe|"
+WALL_BACK = re.compile(r"workbench|filecab|bookcase|bookshelf|shelf|rack|locker|cabinet|cupboard|dresser|wardrobe|"
                        r"fridge|freezer|cooler|toolboard|vending|bottle_shelf|liquor")
 FREE_STAND = re.compile(r"net_rack|fish_rack")   # вешала для сетей и рыбы на берегу — рама, стоит сама по себе
 # высота в клетках: (шаблон, мин, макс)
@@ -238,7 +238,8 @@ def check(loc):
             # …но если соседи по той же стене стоят вплотную к ней, этот выбился из ряда (стеллаж Марипозы)
             row = [m for m in d["props"] if m is not o and m[2] == y - 1 and abs(m[1] - x) <= 4 and len(m) < 6
                    and m[0] in props.CATALOG and WALL_BACK.search(m[0])
-                   and any((m[1] + k, y - 2) in walls for k in range(props.info(m[0])["foot"][0]))]
+                   and any((m[1] + k, y - 2) in walls for k in range(props.info(m[0])["foot"][0]))
+                   and not any((c, y - 1) in walls for c in range(min(x, m[1]), max(x, m[1]) + 1))]   # та же комната
             if off and row:
                 out.append(("выбился из ряда", n, x, y, f"соседи у стены на ряд выше: {row[0][0]} ({row[0][1]}, {row[0][2]})"))
             back = back or off
