@@ -1220,7 +1220,7 @@ oplace("pile_scrap", 65, 71)
 oplace("r_pickup", 70, 70)
 oplace("jt_jpile0", 74, 71)
 oplace("jt_jpile2", 77, 72)
-oplace("r_junk_mound", 88, 69)                        # «гора хлама» — её обыскивают по квесту
+opbox("r_junk_mound", 88, 69, "гора хлама", {"изолента": 1, "батарейки": 2, "лом": 1})   # «запас» старьёвщика — по квесту «Термометр»
 oplace("jt_scrap0", 84, 71)
 oplace("jt_scrap1", 93, 72)
 oplace("r_moto", 96, 69)

@@ -781,8 +781,18 @@ class Bot:
                 self.stand_near(box["tiles"])
             except Stuck:
                 continue
+            if g.dialogue.is_active():                    # окликнул встречный (культист у ворот) — E ушла бы в разговор
+                g.dialogue.close()
             g.handle_key(pygame.K_e)
             self.fr(1)
+            if not box["opened"] and g.combat.active:     # пока шёл к ящику, напали — сперва бой, потом ящик
+                self.fight()
+                try:
+                    self.stand_near(box["tiles"])
+                except Stuck:
+                    continue
+                g.handle_key(pygame.K_e)
+                self.fr(1)
 
     # ------------------------------------------------------------ бой
     def weapon_score(self, wid, armor=3, check_ammo=True):

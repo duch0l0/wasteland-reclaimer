@@ -34,18 +34,18 @@ pygame.display.set_mode((1, 1))
 from src import props, settings as S  # noqa: E402
 
 T = S.TILE
-# на что можно ставить мелочь
+# на что можно ставить мелочь (матрас на полу — можно: псалтырь на одеяле в ризнице Нидлса)
 SURFACE = re.compile(r"table|desk|counter|bench|workbench|nightstand|stand|shelf|rack|cabinet|dresser|bar(_[a-z])?\b|"
                      r"barrel|crate|filecab|locker|sideboard|cupboard|stove|fridge|freezer|cooler|piano|chest|"
                      r"box|stash|tanks|safe|lab|vb_|cl_|counter|poker|scales|"
                      r"altar|harmonium|pew|_cot\b|cot_|floor_bed|lounger")   # x_scales — прилавок с весами; на алтарь, фисгармонию и скамью ставят свечу, ноты, молитвенник; на лежак бросают полотенце
 DESK_PC = re.compile(r"desk_pc")                     # стол с монитором и местом на столешнице
 STORAGE = re.compile(r"crate|milbox|ammo|pallet|_case\b|cl_crates")   # складская тара: член ряда стеллажей
-NOT_SURFACE = re.compile(r"terminal|chair|stool|sofa|armchair|bed|bunk|door|ladder|lamp|lantern")
+NOT_SURFACE = re.compile(r"terminal|chair|stool|sofa|armchair|(?<!floor_)bed|bunk|door|ladder|lamp|lantern")
 # ставится спиной к стене
 WALL_BACK = re.compile(r"workbench|filecab|bookcase|bookshelf|shelf|rack|locker|cabinet|cupboard|dresser|wardrobe|"
                        r"fridge|freezer|cooler|toolboard|vending|bottle_shelf|liquor")
-FREE_STAND = re.compile(r"net_rack|fish_rack")   # вешала для сетей и рыбы на берегу — рама, стоит сама по себе
+FREE_STAND = re.compile(r"net_rack|fish_rack|gun_rack")   # вешала для сетей и рыбы на берегу, стойка с оружием в лагере — рама, стоит сама по себе
 # высота в клетках: (шаблон, мин, макс)
 HEIGHT = [(r"extinguish|fireext", 0.3, 0.75), (r"lantern(?!_post)", 0.25, 0.8), (r"jerrycan|canister", 0.3, 0.8),
           (r"register", 0.3, 0.9), (r"\bradio\b|_radio", 0.25, 0.9), (r"stool", 0.4, 1.0), (r"bucket", 0.2, 0.7),
@@ -66,7 +66,9 @@ NOT_SEAT = re.compile(r"workbench|lab_bench|table_chair|table_set")
 TABLE = re.compile(r"table|desk|poker|counter|bar\b|_bar_|^bc_bar|piano|terminal|console")
 # не мебель на полу, а то, что законно лезет на соседа: висит на стене/потолке (бра x_vd_wl_*, люстра, камера,
 # трубы) или собирается из кусков встык (решётка камеры, клетка, перегородка)
-OVERLAP_OK = re.compile(r"clerk|_wl_|wall_lamp|tally|_map\b|_sheet|poster|painting|_chart|calendar|photo|mirror|clock|_sign|sconce|chandelier|camera|pipe|cell_bars|cage|^x_part|pillar|_tube|lab_arm|cable")
+OVERLAP_OK = re.compile(r"clerk|_wl_|wall_lamp|tally|_map\b|_sheet|poster|painting|_chart|calendar|photo|mirror|clock|_sign|sconce|chandelier|camera|pipe|cell_bars|cage|^x_part|pillar|_tube|lab_arm|cable|waterline")
+# завал: обломки, плиты, доски, арматура лежат грудой друг на друге — это и есть завал (ливнёвка)
+DEBRIS = re.compile(r"rubble|concrete_block|planks|rebar|debris|scrap_pile")
 _FACING = {}
 
 
@@ -186,7 +188,8 @@ def check(loc):
             sb = SEAT.search(b[0]) and not NOT_SEAT.search(b[0])
             if (sa and TABLE.search(b[0])) or (sb and TABLE.search(a[0])):
                 continue                                   # стул задвинут к столу — задумано
-            if a[0] == b[0] or OVERLAP_OK.search(a[0]) or OVERLAP_OK.search(b[0]):
+            if a[0] == b[0] or OVERLAP_OK.search(a[0]) or OVERLAP_OK.search(b[0]) \
+                    or (DEBRIS.search(a[0]) and DEBRIS.search(b[0])):
                 continue
             px = ma.overlap_area(mb, (rb.x - ra.x, rb.y - ra.y))
             share = px / max(1, min(ma.count(), mb.count()))
@@ -198,7 +201,7 @@ def check(loc):
     for o in d["props"]:
         if o[0] in props.CATALOG and WALL_BACK.search(o[0]) and not (len(o) > 5 and not hung(o)):
             inf = props.info(o[0])
-            if inf["size"][1] > T * 1.4 and inf.get("layer") != "floor":
+            if inf.get("layer") != "floor":            # и низкий стеллаж — член ряда (ряд из goods/metal/parts вперемешку)
                 tall.setdefault(o[2], []).append((o[1], o[1] + inf["foot"][0]))
         elif o[0] in props.CATALOG and STORAGE.search(o[0]) and not (len(o) > 5 and not hung(o)):
             # тара в том же ряду (ящики, короба, поддон) — часть ряда склада, а не разрыв в нём

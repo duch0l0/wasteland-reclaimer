@@ -848,6 +848,41 @@ for o in list(m.props):
     elif o[0] == "x_pipe" and (o[1], o[2]) in LONE:
         drop(o)
         m.blocked.discard((o[1], o[2]))
+# 30.10, первый акт под ключ (furnish_check + глаз): высокое на песке и колонки шкафов вдоль боковых стен.
+def move(o, x, y):
+    """Переставить предмет в конце сборки: след в blocked — вслед за ним (след 1×1)."""
+    m.blocked.discard((o[1], o[2]))
+    o[1], o[2] = x, y
+    m.blocked.add((x, y))
+def drop_any(o):
+    """Как drop(), но и обыскиваемое: его запись в containers уходит вместе с ним."""
+    i = next(k for k, e in enumerate(m.props) if e is o)
+    m.containers[:] = [r for r in m.containers if r["prop"] != i]
+    drop(o)
+def rename_box(o, title):
+    i = next(k for k, e in enumerate(m.props) if e is o)
+    next(r for r in m.containers if r["prop"] == i)["name"] = title
+LOCKERS_WATER = {WATER.xy(60, y) for y in (4, 5, 6, 7)}
+for o in list(m.props):
+    if o[:3] == ["wardrobe", 3, 6]:                   # двор Марты: шкаф в рост на песке → сундук под навесом
+        o[0] = "cu_chest"
+        rename_box(o, "сундук Марты")
+    elif o[:3] == ["locker_2", 39, 5]:                # огород Нюры: шкафчик посреди двора → ящик с инструментом
+        o[0] = "toolbox_blue"
+    elif o[0] in ("locker_2", "locker_3") and (o[1], o[2]) in LOCKERS_WATER:
+        drop_any(o)                                   # водокачка: столбик шкафчиков на песке у забора — прочь
+        m.blocked.discard((o[1], o[2]))
+    elif o[:3] == ["w_cupboard", 12, 35]:             # дом деда: буфет у южной стены стоял к нам спиной → кухонный стол
+        o[0] = "w_table_plain"
+    elif o[:3] == ["terminal", 50, 4]:                # лавка: терминал налезал на картотеку — на клетку правее
+        move(o, 51, 4)
+    elif o[:3] == ["filecab_2", 78, 58]:              # ратуша: шкаф Смотрительницы — к северной стене, в угол
+        move(o, 79, 55)
+    elif o[0] in ("filecab_1", "filecab_3") and o[1] == 78 and o[2] in (60, 62, 64):
+        drop_any(o)                                   # столбик картотек вдоль восточной стены — прочь
+        m.blocked.discard((o[1], o[2]))
+    elif o[0] == "w_chair_l" and o[1] == 76 and o[2] in (60, 62, 64):
+        move(o, 79, o[2])                             # просители — у восточной стены, как западные у западной
 m.save("data/maps/town.json", floors=m.floors, walk_zones={k: list(v) for k, v in WALK_ZONES.items()},
        folk_spots={k: ([list(t) for t in v] if k.startswith("critter:") else list(v)) for k, v in FOLK_SPOTS.items()})
 print(f"город {W}×{H}: объектов {len(m.props)}, пятен {len(m.decals)}, обыскиваемых {len(m.containers)}, "

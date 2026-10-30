@@ -34,7 +34,7 @@ NPC_NAMES = {"gena": "Ржавый Гена", "robot": "Почтальон-3000"
              "pilgrim_hank": "Паломник Хэнк", "pilgrim_maria": "Мария", "pilgrim_timmy": "Тимми",
              "healer_girl": "Целительница Лоис", "merchant_zz": "Торговец Абдул", "bath_pilgrim": "Паломница",
              "bath_pilgrim_b": "Паломник", "guest_widow": "Вдова Харпер",
-             "kate": "Мамаша Кейт", "captain_morrow": "Капитан Морроу", "river_guard": "Страж Билли",
+             "kate": "Мамаша Кейт", "captain_morrow": "Капитан Морроу", "river_guard": "Стражник Лукьян",
              "fisher_joe": "Рыбак Джо", "fishmonger": "Торговка Пег", "preacher_eli": "Проповедник Эли", "noa_runaway": "Беглянка Ноа", "joe_cobb": "Джо Кобб", "cafe_stranger": "Странник «13»", "cafe_dog": "Пёс в ошейнике", "gun_runner": "Оружейник Тэд", "gun_runner_guard": "Охрана Оружейников",
              "needles_girl": "Лиззи", "drunk_vic": "Пьяница Вик", "morrow_scout": "Дозорный стражи",
              "barkeep_ned": "Бармен Нед", "gambler_lou": "Картёжник Лу", "river_guard_off": "Стражник",

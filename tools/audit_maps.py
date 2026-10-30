@@ -364,6 +364,7 @@ def overlaps(path):
     ground = d.get("ground") or []
     on_wall = lambda x, y: bool(walls) and 0 <= y < len(ground) and 0 <= x < len(ground[y]) and ground[y][x] in walls
     objs = []
+    on_top = set()        # мелочь на столешнице/полке: 6-й элемент поднимает порядок отрисовки — её рисуют после мебели
     for e in d["props"]:
         try:
             inf = P.info(e[0])
@@ -373,6 +374,8 @@ def overlaps(path):
         if inf.get("layer") == "floor" or e[0].startswith(FLAT) or (not inf["block"] and not wall):
             continue
         objs.append((e[0], sprite_rect(*e[:3], *(e[3:5] if len(e) >= 5 else ())), (e[1], e[2])))
+        if len(e) > 5 and isinstance(e[5], (int, float)) and e[5] > 0:
+            on_top.add((e[0], e[1], e[2]))
     out = []
     for i, (n1, r1, p1) in enumerate(objs):
         if r1.right > W * T + 12 or r1.left < -12:
@@ -381,6 +384,8 @@ def overlaps(path):
             if p1 == p2 or not r1.colliderect(r2):
                 continue
             for (fn, fr, fp), (bn, br, bp) in (((n1, r1, p1), (n2, r2, p2)), ((n2, r2, p2), (n1, r1, p1))):
+                if (bn, *bp) in on_top:
+                    continue                           # вещь на столе рисуется поверх стола, а не за ним
                 share = hidden_share((fn, fr), (bn, br))
                 if share > HIDDEN_SHARE:
                     out.append(("заслон", f"{fn} прячет {bn}", bp, f"закрыто {int(100 * share)}% картинки"))
