@@ -106,6 +106,8 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
             player_anims = loader.load_humanoid_animations(
                 S.PLAYER_DIR, loader.FRAME_SIZE, base_color=(90, 110, 90), accent_color=(200, 190, 160))
         self.player = Player(self.level.player_spawn, player_anims)
+        if hero_look.available():
+            self.player.anim = hero_look.FlatHeroAnimator(player_anims, S.ANIM_FRAME_MS)
         self.inventory = Inventory("data/recipes.json")
         self.player.inventory = self.inventory
         self.inventory.on_add = self.on_item_added
@@ -183,14 +185,13 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
     def refresh_hero_look(self):
         """Переоделся или сменил оружие — спрайт героя собирается заново (кэш — в hero_look)."""
         from .. import hero_look
-        if (self.merc_mode or not hero_look.available() or getattr(self.cam, "iso", False)
-                or getattr(self.level, "iso", False)
-                or getattr(self.player.anim, "direction", "down") not in hero_look.DIRS):
-            return   # на изометрической карте у героя свой аниматор (8 сторон) — его не трогаем
-        key = hero_look.look_key(self.player)
+        if self.merc_mode or not hero_look.available():
+            return
+        key = (self.cam.iso, *hero_look.look_key(self.player))
         if key != getattr(self, "_hero_key", None):
             self._hero_key = key
-            self.player.anim.frames_by_action = hero_look.animations(*key)
+            frames = hero_look.iso_animations if self.cam.iso else hero_look.animations
+            self.player.anim.frames_by_action = frames(*key[1:])
 
     def open_journal_tab(self, tab):
         """Из рюкзака — сразу в журнал на нужную вкладку (клик по навыку или перку)."""
@@ -206,17 +207,24 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
     STEP_PX = 44   # шаг героя: столько пикселей между двумя звуками шагов
 
     def update_steps(self):
-        """Шаги: звук на каждые STEP_PX пройденных пикселей. Чем шагаем — решает клетка под
+        """Шаги: звук при постановке стопы или по расстоянию у запасного спрайта. Чем шагаем — решает клетка под
         ногами (src/stepsound.py): земля, гравий, песок, стальной пол, вода, бетон."""
         x, y = self.player.rect.center
         px, py = getattr(self, "_step_pos", (x, y))
         self._step_pos = (x, y)
         d = ((x - px) ** 2 + (y - py) ** 2) ** 0.5
-        if d > 30 or d == 0:   # переход между картами или стоим
-            return
-        self._step_dist = getattr(self, "_step_dist", 0) + d
-        if self._step_dist >= self.STEP_PX:
-            self._step_dist = 0
+        anim = self.player.anim
+        if hasattr(anim, "footfall"):
+            landed = anim.footfall
+            anim.footfall = False
+        else:
+            if d > 30 or d == 0:
+                return
+            self._step_dist = getattr(self, "_step_dist", 0) + d
+            landed = self._step_dist >= self.STEP_PX
+            if landed:
+                self._step_dist = 0
+        if landed and 0 < d <= 30:
             under = LOCATION_DEFS.get(self.loc.id, {}).get("underground")
             self.audio.play(step_sound(self.level, (x // S.TILE, y // S.TILE), under), volume=0.5)
 
@@ -238,6 +246,8 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
             return
         Minimap.reveal(self)  # туман войны: открыть клетки вокруг героя
         self.refresh_hero_look()
+        if hasattr(self.player.anim, "calm"):
+            self.player.anim.calm = not (self.combat.active or self.action.active)
         self.player.update(dt_ms)
         self.update_steps()
         for e in self.enemies:

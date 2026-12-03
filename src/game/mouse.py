@@ -176,6 +176,8 @@ class MouseMixin:
             self._attack_from_explore(target)
         else:
             tile = self.tile_at_screen(pos)
+            if hasattr(self.level, "entry_at"):
+                tile = self.level.entry_at(self.world_pos(pos)) or tile
             obj = self.object_at_screen(pos)
             if obj:
                 kind, what = obj

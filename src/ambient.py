@@ -124,6 +124,21 @@ def _critter(rnd, loc_id, i, species):
                  "talk": list(c["talk"]), "stroll": rnd.choice((6, 8, 9)) if species != "brahmin" else 5}
 
 
+def workers(level, location):
+    """The same resident at work in a detailed view of their home district."""
+    from .entities import NPC
+    from .location import NPC_NAMES, npc_animations
+    for home, key, tile, image, anchor in getattr(level, "workstations", ()):
+        index, card = next((i, card) for i, card in enumerate(folks()[home]) if card["key"] == key)
+        rng = random.Random(zlib.crc32(key.encode()))
+        nid, persona = _folk_persona(rng, home, index, card)
+        AMBIENT[nid] = persona
+        NPC_NAMES[nid] = card["name"]
+        worker = NPC((tile[0]*T, tile[1]*T), npc_animations(nid, location, key), nid, card["name"])
+        worker.work_pose = image, anchor
+        yield worker
+
+
 def populate(loc, loc_id=None):
     """Поставить в Location жителей и зверей по data/ambient.json (если для локации они заданы)."""
     from .entities import NPC
@@ -211,7 +226,10 @@ def populate(loc, loc_id=None):
         AMBIENT[nid] = p
         NPC_NAMES[nid] = p["name"]
         NPC_SPRITES[nid] = p["sheet"]
-        npc = NPC((t[0] * T, t[1] * T), npc_animations(nid), npc_id=nid, name=p["name"])
+        art_id = p.get("key") or p.get("species")
+        if art_id == "dog":
+            art_id = "stray"
+        npc = NPC((t[0] * T, t[1] * T), npc_animations(nid, loc_id, art_id), npc_id=nid, name=p["name"])
         npc.stroll = p["stroll"]
         loc.npcs.append(npc)
         loc.npcs_all.append(npc)

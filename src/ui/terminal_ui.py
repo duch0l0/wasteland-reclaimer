@@ -3,6 +3,9 @@
 строки развёртки, виньетка. Тем же экраном показываются записки (янтарная
 бумага) и голозаписи (зелёный с помехами).
 """
+from functools import lru_cache
+from pathlib import Path
+
 import pygame
 
 from .. import settings as S
@@ -101,7 +104,7 @@ def draw_terminal(surf, game):
         e = term["entries"][t["entry"]]
         surf.blit(f.render(e["label"], True, GREEN), (x, y))
         y += 34
-        _draw_text(surf, fs, game.term_entry_text(), x, y, rect, t, GREEN)
+        _draw_text(surf, fs, game.term_entry_text(), x, y, _illustrated_page(surf, rect, e, y), t, GREEN)
         _line(surf, f, "> Назад", (x, rect.bottom - 58), GREEN, game.term_back)
         _footer(surf, fs, rect, "↑↓ — прокрутка · Esc — назад", game)
     elif view == "locked":
@@ -120,6 +123,21 @@ def draw_terminal(surf, game):
     elif view == "hack":
         _draw_hack(surf, game, rect, x, y)
     surf.blit(_crt_overlay(rect.size), rect)
+
+
+@lru_cache(maxsize=24)
+def _archive_image(filename):
+    return pygame.image.load(str(Path(S.ASSET_ROOT) / filename)).convert_alpha()
+
+
+def _illustrated_page(surf, rect, entry, top):
+    if not entry.get("illustration") or rect.w < 560:
+        return rect
+    img = _archive_image(entry["illustration"])
+    surf.blit(img, img.get_rect(topright=(rect.right - 32, top)))
+    text_rect = rect.copy()
+    text_rect.width -= img.get_width() + 16
+    return text_rect
 
 
 def _draw_text(surf, font, text, x, y, rect, t, color):
@@ -207,7 +225,7 @@ def _draw_doc(surf, game, rect):
     prefix = "" if paper else "ГОЛОЗАПИСЬ ▶ "
     surf.blit(title_font.render(prefix + d["title"], True, color), (x, y))
     y += 44
-    _draw_text(surf, body, d["text"], x, y, r, game.term, color)
+    _draw_text(surf, body, d["text"], x, y, _illustrated_page(surf, r, d, y), game.term, color)
     hint_font = _mono(15)
     hint = hint_font.render("↑↓ — прокрутка · Esc/Enter/клик — закрыть", True, (150, 130, 100) if paper else GREEN_DIM)
     surf.blit(hint, (x, r.bottom - 30))

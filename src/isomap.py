@@ -17,6 +17,7 @@
 гаснущий к цвету фона кадра. Это только картинка — логика, коллизии и пути считают
 край карты так же, как раньше (за краем is_wall = True).
 """
+from functools import lru_cache
 import json
 import math
 import os
@@ -70,6 +71,19 @@ def _paint_sign(img, r, origin):
     img.blit(flat, flat.get_rect(center=(px - origin[0], py - ROOF_LIFT - origin[1])))
 
 
+@lru_cache(maxsize=1)
+def _wall_mask():
+    """Soft elliptical aperture, centred slightly above the player's feet."""
+    mask = pygame.Surface((220, 202), pygame.SRCALPHA)
+    mask.fill((255, 255, 255, 255))
+    for radius in range(100, 0, -1):
+        t = max(0.0, (radius - 53) / 47)
+        alpha = round(32 + 223 * t * t * (3 - 2 * t))
+        rect = mask.get_rect().scale_by(radius / 100)
+        pygame.draw.ellipse(mask, (255, 255, 255, alpha), rect)
+    return mask
+
+
 class IsoMap(MapBase):
     parallax = False
     iso = True
@@ -98,6 +112,8 @@ class IsoMap(MapBase):
             self.add_pickup((x * T, y * T), item, count)
 
         self.objects = []
+        self.entry_hits = []
+        self.workstations = []
         for o in d["objs"]:
             img = tile_image(o["t"])
             cx, cy = tile_center_iso(o["x"], o["y"])
@@ -106,7 +122,20 @@ class IsoMap(MapBase):
             obj = {"name": o["t"], "anim": ([tile_image(t) for t in anim["frames"]], anim["ms"], anim.get("phase", 0))
                    if anim else None, "img": img, "rect": rect, "tile": (o["x"], o["y"]), "foot": [(o["x"], o["y"])],
                    "key": o["x"] + o["y"] + o.get("k", 1.0), "floor": o.get("floor", False),
-                   "front": o.get("front"), "roof": o.get("roof"), "container": None}
+                   "occludes": o.get("occludes", False), "interior": o.get("interior"), "front": o.get("front"), "roof": o.get("roof"), "container": None}
+            if "resident" in o:
+                obj["resident"] = True
+                self.workstations.append((*o["resident"], obj["tile"], img,
+                                          (round(cx - rect.x), round(cy - rect.y))))
+            if "entry_hit" in o:
+                area = pygame.Rect(o["entry_hit"]).move(rect.topleft)
+                self.entry_hits.append((area, tuple(o["entry_tile"]), o["roof"]))
+            if "depth_strips" in o:
+                # A long facade or rope has a different ground contact at each end.
+                offsets = o["depth_strips"]
+                obj["strips"] = [(o["x"] + o["y"] + offset,
+                                  img.subsurface((x, 0, min(16, img.get_width()-x), img.get_height())), x)
+                                 for x, offset in zip(range(0, img.get_width(), 16), offsets)]
             if o.get("b"):
                 self.blocked.add((o["x"], o["y"]))
             if o.get("s"):
@@ -175,6 +204,7 @@ class IsoMap(MapBase):
 
     def update_roofs(self, player_tile, dt_ms):
         inside = self.roof_over(player_tile)
+        self._active_roof = inside
         for r in self.roofs:
             target = 0.0 if r is inside else 255.0
             step = dt_ms * 1.4
@@ -286,11 +316,38 @@ class IsoMap(MapBase):
             cx, cy = cam.p(x * T + T / 2, y * T + T / 2)
             pygame.draw.circle(surf, color, (int(cx), int(cy)), 4)
 
-    def drawables(self, cam, size=None):
+    def drawables(self, cam, size=None, player=None):
         size = size or (S.SCREEN_W, S.SCREEN_H)
+        aperture = None
+        if player is not None:
+            fx, fy = cam.foot(player)
+            mask = _wall_mask()
+            aperture = mask.get_rect(center=(round(fx), round(fy - 66)))
+            player_depth = self.entity_key(player)
         out = []
         for o in self.objects:
-            if o["floor"] or o.get("hidden") or not self._visible(o["rect"], cam, size):
+            if o["floor"] or o.get("resident") or o.get("hidden") or not self._visible(o["rect"], cam, size):
+                continue
+            alpha = 255
+            if o["roof"] is not None:
+                alpha = int(self.roofs[o["roof"]]["alpha"])
+            elif o["interior"] is not None:
+                alpha = 255 - int(self.roofs[o["interior"]]["alpha"])
+            if alpha <= 0:
+                continue
+            if "strips" in o:
+                left, top = o["rect"].x - cam.x, o["rect"].y - cam.y
+                for key, strip, x in o["strips"]:
+                    if alpha < 255:
+                        strip = strip.copy()
+                        strip.set_alpha(alpha)
+                    if o["occludes"] and aperture and key >= player_depth:
+                        bounds = strip.get_rect(topleft=(left + x, top))
+                        if bounds.colliderect(aperture):
+                            strip = strip.copy()
+                            strip.blit(mask, (aperture.x - bounds.x, aperture.y - bounds.y),
+                                       special_flags=pygame.BLEND_RGBA_MULT)
+                    out.append((key, strip, (left + x, top)))
                 continue
             img = o["img"]
             if o.get("anim"):
@@ -300,13 +357,9 @@ class IsoMap(MapBase):
             if c is not None and c["opened"] and not c["loot"]:
                 img = img.copy()
                 img.fill((150, 140, 130, 255), special_flags=pygame.BLEND_RGBA_MULT)
-            if o.get("roof") is not None:   # хлам на крыше тает вместе с ней
-                a = self.roofs[o["roof"]]["alpha"]
-                if a <= 1:
-                    continue
-                if a < 255:
-                    img = img.copy()
-                    img.set_alpha(int(a))
+            if alpha < 255:
+                img = img.copy()
+                img.set_alpha(alpha)
             if o["front"] is not None:   # передняя стена здания, где стоит герой, — полупрозрачная
                 a = self.roofs[o["front"]]["alpha"]
                 if a < 255:
@@ -314,7 +367,7 @@ class IsoMap(MapBase):
                     img.set_alpha(int(70 + 185 * a / 255))
             out.append((o["key"], img, (o["rect"].x - cam.x, o["rect"].y - cam.y)))
         for r in self.roofs:
-            if r["alpha"] <= 1:
+            if r.get("shell") or r["alpha"] <= 1:
                 continue
             if r["img"] is None:
                 r["img"] = self._roof_image(r)
@@ -392,10 +445,23 @@ class IsoMap(MapBase):
         fx, fy = cam.p(*cc["foot"])
         return cc["img"].get_rect(topleft=(fx - cc["anchor"][0], fy - cc["anchor"][1]))
 
+    def entry_at(self, world_pos):
+        point = w2i(*world_pos)
+        for area, tile, idx in self.entry_hits:
+            if area.collidepoint(point) and self.roofs[idx]["alpha"] > 128:
+                return tile
+        return None
+
+    def container_accessible(self, box):
+        interior = (box.get("obj") or {}).get("interior")
+        return interior is None or self.roofs[interior] is getattr(self, "_active_roof", None)
+
     def _sprite_hit(self, world_pos, key):
         ix, iy = w2i(*world_pos)
         hits = [o for o in self.objects if o.get(key) and not o.get("hidden") and o["rect"].collidepoint(ix, iy)]
         for o in sorted(hits, key=lambda o: -o["key"]):
+            if key == "container" and not self.container_accessible(o[key]):
+                continue
             if o["img"].get_at((int(ix - o["rect"].x), int(iy - o["rect"].y))).a > 40:
                 return o[key]
         return None

@@ -144,8 +144,12 @@ def enemy_animations(type_id):
     return _ANIM_CACHE[type_id]
 
 
-def make_enemy(pos, type_id, iso=False):
+def make_enemy(pos, type_id, iso=False, location=None):
     """iso — на изометрической карте: кадры из iso_sprite (data/enemies.json), если есть."""
+    from . import city_art
+    painted = city_art.animations(location, type_id)
+    if painted and not iso:
+        return Enemy(pos, painted, type_id, ENEMY_DEFS[type_id])
     sprite = ENEMY_DEFS[type_id].get("iso_sprite") if iso else None
     if sprite:
         alt = ENEMY_DEFS[type_id].get("iso_alt")       # другие горожане набора — чтобы толпа не была клоном
@@ -201,8 +205,12 @@ def npc_variant(npc_id):
     return zlib.crc32(npc_id.encode()) % 8
 
 
-def npc_animations(npc_id):
+def npc_animations(npc_id, location=None, art_id=None):
     """Кадры NPC — assets/sprites/<npc_id>/ (см. tools/slice_sprites.py), иначе плейсхолдер."""
+    from . import city_art
+    painted = city_art.animations(location, art_id or npc_id)
+    if painted:
+        return painted
     key = f"npc:{npc_id}"
     if key not in _ANIM_CACHE:
         folder = f"{S.ASSET_ROOT}/sprites/{NPC_SPRITES.get(npc_id, npc_id)}"
@@ -248,7 +256,7 @@ class Location:
         iso = getattr(self.level, "iso", False)
         self.enemies = []
         for sp in self.level.enemy_spawns:          # (место, тип[, роль в отряде])
-            e = make_enemy(sp[0], sp[1], iso)
+            e = make_enemy(sp[0], sp[1], iso, loc_id)
             if len(sp) > 2 and sp[2]:
                 apply_role(e, sp[2])
             self.enemies.append(e)
@@ -271,10 +279,11 @@ class Location:
                 set_action_hp(e)
         self.hero = hero                        # Барстоу: создана героем (поредевшая орда) или Дэксом (аркада)
         self.enemies_all = list(self.enemies)  # исходный порядок — для сохранений (ушедшие исчезают из enemies)
-        self.npcs = [NPC(pos, npc_animations(nid), npc_id=nid, name=NPC_NAMES.get(nid, nid))
+        self.npcs = [NPC(pos, npc_animations(nid, loc_id), npc_id=nid, name=NPC_NAMES.get(nid, nid))
                      for pos, nid in self.level.npc_spawns]
-        self.npcs_all = list(self.npcs)   # все жители карты — тот, кто ушёл со спутником и вернулся, снова здесь
         from . import ambient
+        self.npcs.extend(ambient.workers(self.level, loc_id))
+        self.npcs_all = list(self.npcs)   # все жители карты — тот, кто ушёл со спутником и вернулся, снова здесь
         if ambient.enabled() and not (self.is_encounter or d.get("scene")):
             ambient.populate(self, loc_id)    # живое население: жители с характерами и зверьё (src/ambient.py)
 

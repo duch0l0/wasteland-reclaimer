@@ -1,21 +1,17 @@
+"""Восемь ракурсов стойки и ходьбы из tools/render_reed.py.
+Боевые кадры прямых карт собираются из слоёв tools/make_hero.py, изометрических —
+из набора iso/chars/hero. Сочетания экипировки кэшируются.
 """
-Как выглядит герой: слои из assets/hero/ (tools/make_hero.py) склеиваются по тому,
-что надето и что в руках, — каска на голове, бронежилет из дорожных знаков на теле,
-дробовик в руках видны на спрайте.
-
-  основа + броня на теле + головной убор + оружие; если герой смотрит вверх,
-  оружие кладётся первым — оно за спиной.
-
-Анимации те же, что у остальных персонажей (src/loader.load_directional_animations):
-walk/idle/attack по сторонам, melee — удар ломом, shoot — выстрел из того, что в руках,
-плюс вздрагивание/уворот и атаки из стоячего кадра. Наборы кадров кэшируются по
-сочетанию (броня, шлем, оружие) — переодевание мгновенное.
-"""
+import math
 import os
+import random
+from functools import lru_cache
 
 import pygame
 
-from . import loader
+from . import loader, reed_motion as motion
+from .iso import IsoAnimator, load_char, w2i
+from .animator import Animator
 
 ROOT = os.path.join("assets", "hero")
 DIRS = ("down", "left", "right", "up")
@@ -24,7 +20,6 @@ BODY = {"куртка из покрышек": "body_tire", "бронежилет
 HEAD = {"каска строителя": "head_hardhat", "мотошлем": "head_moto"}
 FRAMES = {"walk": 4, "melee": 3, "shoot": 3}
 _LAYERS = {}
-_LOOKS = {}
 
 
 def available():
@@ -50,11 +45,181 @@ def look_key(player):
     return body, head, player.weapon
 
 
+# Columns contain walk, breathing, looking around and scratching, in order.
+ROWS = ("s", "se", "e", "ne", "n", "nw", "w", "sw")
+FLAT = {"s": "down", "w": "left", "e": "right", "n": "up"}
+SPRITE_SCALE = motion.SPRITE_SCALE
+CELL = motion.FRAME_SIZE
+FOOT = tuple(round(n * SPRITE_SCALE) for n in motion.ANCHOR)
+
+
+class CourierPlayback:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.stride = 0.22
+        self.footfall = False
+        self.idle_ms = 0
+        self.idle_clip = "breath"
+        self.next_gesture = "look"
+        self.gesture_delay = 5200
+        self.gesture_rng = random.Random()
+        self.calm = True
+
+    def advance_walk(self, dx, dy):
+        """Advance by actual travel in the same ground plane as the drawn feet."""
+        if isinstance(self, IsoAnimator):
+            dx, dy = w2i(dx, dy)
+        distance = math.hypot(dx, dy / motion.DEPTH)
+        stride_length = SPRITE_SCALE * 2 * motion.HALF_STEP / motion.STANCE
+        travelled = self.stride + distance / stride_length
+        if int(2 * travelled) != int(2 * self.stride):
+            self.footfall = True
+        self.stride = travelled % 1
+        self.index = int(self.stride * motion.WALK)
+
+    def set_action(self, action):
+        if action != self.action:
+            self.idle_ms = 0
+            self.idle_clip = "breath"
+            self.gesture_delay = self.gesture_rng.uniform(5000, 8500)
+        super().set_action(action)
+
+    def update(self, dt_ms):
+        if self.busy or self.action not in ("idle", "walk"):
+            return super().update(dt_ms)
+        if self.action == "walk":
+            return
+        self.idle_ms += dt_ms
+        if not self.calm and self.idle_clip != "breath":
+            self.idle_clip, self.idle_ms = "breath", 0
+        if self.idle_clip == "breath":
+            if self.calm:
+                self.gesture_delay -= dt_ms
+            if self.calm and self.gesture_delay <= 0:
+                self.idle_clip, self.idle_ms = self.next_gesture, 0
+                self.next_gesture = "scratch" if self.next_gesture == "look" else "look"
+        if self.idle_clip == "breath":
+            self.index = int(self.idle_ms / 140) % motion.BREATH
+        else:
+            offset, count = (
+                (motion.BREATH, motion.LOOK)
+                if self.idle_clip == "look"
+                else (motion.BREATH + motion.LOOK, motion.SCRATCH)
+            )
+            self.index = offset + min(count - 1, int(self.idle_ms / 80))
+            if self.idle_ms >= count * 80:
+                self.idle_clip, self.idle_ms, self.index = "breath", 0, 0
+                self.gesture_delay = self.gesture_rng.uniform(4800, 9000)
+
+
+class IsoHeroAnimator(CourierPlayback, IsoAnimator):
+    def __init__(self):
+        frames, anchor = load_char("hero")
+        scaled_anchor = tuple(round(n * SPRITE_SCALE) for n in anchor)
+        super().__init__(frames, scaled_anchor)
+
+    @property
+    def foot(self):
+        key = f"{self.action}_{self.direction}"
+        if self.action in ("walk", "idle") or not (
+            key in self.frames_by_action or self.action in self.frames_by_action
+        ):
+            return FOOT
+        return self.combat_anchor
+
+    @foot.setter
+    def foot(self, value):
+        self.combat_anchor = value
+
+
+class FlatHeroAnimator(CourierPlayback, Animator):
+    @property
+    def foot(self):
+        return FOOT if self.action in ("walk", "idle") else None
+
+    def face(self, dx, dy):
+        if dx or dy:
+            sector = round(math.atan2(dx, dy) * 4 / math.pi) % 8
+            direction = ROWS[sector]
+            self.direction = FLAT.get(direction, direction)
+
+
+@lru_cache(maxsize=16)
+def _tiles(layer):
+    path = os.path.join(ROOT, "reed", layer + ".png")
+    if not os.path.isfile(path):
+        return None
+    sheet = pygame.image.load(path)
+    w, h = CELL
+    tiles = []
+    for row in range(len(ROWS)):
+        for col in range(motion.COLUMNS):
+            cell = sheet.subsurface((col * w, row * h, w, h))
+            box = cell.get_bounding_rect()
+            tiles.append((cell.subsurface(box).copy(), box.topleft) if box else None)
+    return tiles
+
+
+@lru_cache(maxsize=256)
+def _composite(layers, cell_index):
+    frame = pygame.Surface(CELL, pygame.SRCALPHA)
+    for layer in layers:
+        tiles = _tiles(layer)
+        if tiles and tiles[cell_index]:
+            frame.blit(*tiles[cell_index])
+    return frame
+
+
+class FrameStrip:
+    """Compose only frames actually displayed for this outfit."""
+
+    def __init__(self, layers, start, count):
+        self.layers, self.start, self.count = layers, start, count
+
+    def __len__(self):
+        return self.count
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return [self[i] for i in range(*index.indices(self.count))]
+        if index < 0:
+            index += self.count
+        if not 0 <= index < self.count:
+            raise IndexError(index)
+        return _composite(self.layers, self.start + index)
+
+
+@lru_cache(maxsize=12)
+def locomotion(body, head, weapon):
+    layers = tuple(x for x in ("base", body, head, "weapon_" + weapon) if x)
+    result = {}
+    for row, direction in enumerate(ROWS):
+        start = row * motion.COLUMNS
+        result["walk_" + direction] = FrameStrip(layers, start, motion.WALK)
+        result["idle_" + direction] = FrameStrip(layers, start + motion.WALK, motion.COLUMNS - motion.WALK)
+    return result
+
+
+@lru_cache(maxsize=1)
+def _iso_combat():
+    original, _ = load_char("hero")
+    return {
+        key: [pygame.transform.smoothscale_by(img, SPRITE_SCALE) for img in seq]
+        for key, seq in original.items()
+        if not key.startswith(("walk", "idle"))
+    }
+
+
+@lru_cache(maxsize=8)
+def iso_animations(body, head, weapon):
+    frames = dict(_iso_combat(), **locomotion(body, head, weapon))
+    frames["idle"] = frames["idle_s"]
+    return frames
+
+
+@lru_cache(maxsize=12)
 def animations(body=None, head=None, weapon="melee"):
     """Кадры героя для сочетания слоёв — в формате load_directional_animations."""
-    key = (body, head, weapon)
-    if key in _LOOKS:
-        return _LOOKS[key]
     wlayer = f"weapon_{weapon}"
     out = {}
     for d in DIRS:
@@ -83,7 +248,13 @@ def animations(body=None, head=None, weapon="melee"):
             out.pop(f"melee_{d}", None)
         out[f"hit_{d}"], out[f"dodge_{d}"] = loader.make_reactions(hit_src, d)
         out[f"attack_melee_{d}"], out[f"attack_ranged_{d}"] = loader.make_attacks(hit_src, d)
-    # запасные кадры без стороны: аниматор берёт их, если сторона чужая (после изометрии — «se»)
+    # Keep the existing four combat poses available when walking diagonally.
+    for diagonal, side in (("ne", "right"), ("se", "right"), ("nw", "left"), ("sw", "left")):
+        for action_key, sequence in list(out.items()):
+            if action_key.endswith("_" + side):
+                out[action_key[:-len(side)] + diagonal] = sequence
+    for action_key, sequence in locomotion(body, head, weapon).items():
+        action, direction = action_key.split("_")
+        out[action + "_" + FLAT.get(direction, direction)] = sequence
     out["idle"], out["walk"], out["attack"] = out["idle_down"], out["walk_down"], out["attack_down"]
-    _LOOKS[key] = out
     return out

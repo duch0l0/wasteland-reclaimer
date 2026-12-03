@@ -1,0 +1,51 @@
+"""Painted city actors. Location IDs select an art pack; gameplay IDs remain authoritative."""
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import pygame
+
+from . import loader
+
+
+@lru_cache(maxsize=1)
+def _packs():
+    packs = {}
+    locations = {}
+    for path in sorted(Path("data/city_art").glob("*.json")):
+        pack = json.loads(path.read_text(encoding="utf-8"))
+        packs[path.stem] = pack["cast"]
+        for loc in pack["locations"]:
+            if loc in locations:
+                raise ValueError(f"{loc}: two city art packs")
+            locations[loc] = path.stem
+    return locations, packs
+
+
+def animations(location, actor):
+    locations, packs = _packs()
+    city = locations.get(location)
+    if city and actor in packs[city] and packs[city][actor]["kind"] != "archive":
+        return _load(city, actor)
+    return None
+
+
+@lru_cache(maxsize=96)
+def _load(city, actor):
+    # Three authored views. The builder mirrors the profile and uses a shared gait.
+    path = Path("assets/cities") / city / "actors" / (actor + ".png")
+    sheet = pygame.image.load(str(path)).convert_alpha()
+    w, h = sheet.get_width() // 10, sheet.get_height() // 4
+    frames = {}
+    for row, direction in enumerate(("down", "right", "up", "left")):
+        strip = [sheet.subsurface((col*w, row*h, w, h)) for col in range(10)]
+        idle = strip[0]
+        frames["idle_" + direction] = [idle, strip[1]]
+        frames["walk_" + direction] = strip[2:]
+        frames["hit_" + direction], frames["dodge_" + direction] = loader.make_reactions(idle, direction)
+        melee, ranged = loader.make_attacks(idle, direction)
+        frames["attack_melee_" + direction] = melee
+        frames["attack_ranged_" + direction] = ranged
+        frames["attack_" + direction] = melee
+    frames["idle"] = frames["idle_down"]
+    return frames

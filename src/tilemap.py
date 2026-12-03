@@ -138,9 +138,12 @@ class MapBase:
                 continue
             surf.blit(c["corpse"]["img"], (r.x - int(cam.x), r.y - int(cam.y)))
 
+    def container_accessible(self, box):
+        return True
+
     def container_at(self, tile):
         """Контейнер, занимающий клетку (открыть можно и повторно — положить или добрать)."""
-        return next((c for c in self.containers if tuple(tile) in c["tiles"]), None)
+        return next((c for c in self.containers if tuple(tile) in c["tiles"] and self.container_accessible(c)), None)
 
     def container_near(self, player_rect):
         """Контейнер вплотную к игроку: сначала тела (за добычей идут к ним), потом
@@ -152,7 +155,7 @@ class MapBase:
             corpse = 0 if str(c.get("name", "")).startswith("тело:") else 1
             return (corpse, own, bool(c["opened"]))
 
-        near = [c for c in self.containers if self.adjacent(c["tiles"], player_rect)]
+        near = [c for c in self.containers if self.adjacent(c["tiles"], player_rect) and self.container_accessible(c)]
         return min(near, key=rank) if near else None
 
     def draw_pickups(self, surf, cam):

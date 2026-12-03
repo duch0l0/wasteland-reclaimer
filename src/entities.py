@@ -1,4 +1,6 @@
 """Игровые сущности: игрок, враг-мутант, NPC."""
+from weakref import WeakKeyDictionary
+
 import pygame
 
 from . import settings as S
@@ -25,24 +27,25 @@ def sprite_of(ent, cam):
     (изометрический персонаж — точкой ног из его кадров)."""
     frame = ent.anim.current_frame(flip=getattr(ent, "facing_left", False))
     fx, fy = cam.foot(ent) if hasattr(cam, "foot") else (ent.rect.centerx - cam.x, ent.rect.bottom - cam.y)
-    foot = getattr(ent.anim, "foot", None)
+    if getattr(ent, "work_pose", None) and ent.anim.action == "idle":
+        frame, foot = ent.work_pose
+    else:
+        foot = getattr(ent.anim, "foot", None)
     if foot:
         return frame, frame.get_rect(topleft=(round(fx - foot[0]), round(fy - foot[1])))
     return frame, frame.get_rect(midbottom=(round(fx), round(fy)))
 
 
-_VISIBLE = {}
+_VISIBLE = WeakKeyDictionary()
 
 
 def visible_rect(ent, cam):
     """Где на экране видимая фигура (без прозрачных полей кадра) — для полосок здоровья и
     облачков речи: у героя кадр с запасом сверху под поднятый лом."""
     frame, r = sprite_of(ent, cam)
-    key = id(frame)
-    box = _VISIBLE.get(key)
-    if box is None or box[0] is not frame:
-        box = _VISIBLE[key] = (frame, frame.get_bounding_rect(min_alpha=10))
-    b = box[1]
+    b = _VISIBLE.get(frame)
+    if b is None:
+        b = _VISIBLE[frame] = frame.get_bounding_rect(min_alpha=10)
     return pygame.Rect(r.x + b.x, r.y + b.y, b.w, b.h) if b.w and b.h else r
 
 
@@ -193,18 +196,22 @@ class Player(CombatStats):
 
     def walk(self, dx, dy, solid_rects):
         """Сдвиг на (dx, dy) пикселей со стенами; анимация и поворот — по движению."""
-        moving = dx != 0 or dy != 0
         if dx:
             self.facing_left = dx < 0
-        self.anim.face(dx, dy)
-
+        before = self.rect.topleft
         self._move_axis(dx, 0, solid_rects)
         self._move_axis(0, dy, solid_rects)
+        moving = self.rect.topleft != before
+        if moving:
+            self.anim.face(dx if self.rect.x != before[0] else 0,
+                           dy if self.rect.y != before[1] else 0)
 
         if self.attacking:
             self.anim.set_action("attack")
         elif moving:
             self.anim.set_action("walk")
+            if hasattr(self.anim, "advance_walk"):
+                self.anim.advance_walk(self.rect.x - before[0], self.rect.y - before[1])
         else:
             self.anim.set_action("idle")
 

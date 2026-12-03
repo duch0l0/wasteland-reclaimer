@@ -15,10 +15,10 @@ T = S.TILE
 # спутники-люди: кого можно взять с собой (второй слот — к псу). npc — житель, который «уходит» с героем;
 # sprite_npc — чьи кадры; флаг <id>_with_hero — сейчас в отряде.
 ALLIES = {
-    "lira": {"id": "lira", "name": "Лира", "npc": "lira_baker", "sprite_npc": "blondie", "hp": 60, "damage": 9, "skill": 75,
+    "lira": {"id": "lira", "name": "Лира", "npc": "lira_baker", "sprite_npc": "blondie", "art_home": "ruins", "hp": 60, "damage": 9, "skill": 75,
              "ai": "ranged", "range": 8, "ap": 9, "ac": 18, "sequence": 9, "hitbox": (28, 32),
              "hit_verb": "стреляет из лазерного пистолета Братства"},
-    "punk": {"id": "punk", "name": "Панк", "npc": "loner_baker", "sprite_npc": "loner", "hp": 55, "damage": 11, "skill": 70,
+    "punk": {"id": "punk", "name": "Панк", "npc": "loner_baker", "sprite_npc": "loner", "art_home": "ruins", "hp": 55, "damage": 11, "skill": 70,
              "ai": "melee", "range": 1, "ap": 10, "ac": 14, "sequence": 10, "hitbox": (28, 32),
              "hit_verb": "бьёт трубой с размаху"},
     "hugo": {"id": "hugo", "name": "Хьюго Ли", "npc": "hugo_lee", "sprite_npc": "hugo_lee", "hp": 50, "damage": 8, "skill": 72,
@@ -37,7 +37,7 @@ def make_ally(ally_id):
     from .entities import Companion
     from .location import npc_animations
     prof = ALLIES[ally_id]
-    return Companion((0, 0), npc_animations(prof["sprite_npc"]), profile=prof)
+    return Companion((0, 0), npc_animations(prof["sprite_npc"], prof.get("art_home")), profile=prof)
 
 
 def party(game):

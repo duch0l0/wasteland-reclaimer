@@ -6011,6 +6011,210 @@
     1
    ],
    "sight": true
+  },
+  "hb_board_water": {
+   "img": "hb_board_water",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "доска цен на воду"
+  },
+  "hb_board_trips": {
+   "img": "hb_board_trips",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "доска рейсов"
+  },
+  "hb_board_wanted": {
+   "img": "hb_board_wanted",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "розыскные листы"
+  },
+  "hb_post_tally": {
+   "img": "hb_post_tally",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "столб с зарубками"
+  },
+  "hb_gauge": {
+   "img": "hb_gauge",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "мерная рейка артели"
+  },
+  "hb_bowls": {
+   "img": "hb_bowls",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "title": "миски с нетронутой едой"
+  },
+  "hb_wheel": {
+   "img": "hb_wheel",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "колесо в починке"
+  },
+  "hb_mark": {
+   "img": "hb_mark",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "метка Декера"
+  },
+  "hb_van_cult": {
+   "img": "hb_van_cult",
+   "foot": [
+    5,
+    1
+   ],
+   "sight": true,
+   "title": "белый фургон культа"
+  },
+  "hb_sign_water": {
+   "img": "hb_sign_water",
+   "foot": [
+    3,
+    1
+   ],
+   "title": "вывеска «ВОДА»",
+   "scale": 0.5
+  },
+  "hb_sign_falcon": {
+   "img": "hb_sign_falcon",
+   "foot": [
+    3,
+    1
+   ],
+   "title": "вывеска «Мальтийский сокол»",
+   "scale": 0.5
+  },
+  "hb_sign_guard": {
+   "img": "hb_sign_guard",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "вывеска «СТРАЖА»",
+   "scale": 0.5
+  },
+  "hb_sign_warehouse": {
+   "img": "hb_sign_warehouse",
+   "foot": [
+    3,
+    1
+   ],
+   "title": "вывеска склада",
+   "scale": 0.5
+  },
+  "hb_sign_cult": {
+   "img": "hb_sign_cult",
+   "foot": [
+    2,
+    1
+   ],
+   "title": "вывеска культа",
+   "scale": 0.5
+  },
+  "hb_sign_hub": {
+   "img": "hb_sign_hub",
+   "foot": [
+    3,
+    1
+   ],
+   "title": "въездной щит «ХАБ»",
+   "scale": 0.5
+  },
+  "hb_silt": {
+   "img": "hb_silt",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "полоса ила"
+  },
+  "hb_silt_b": {
+   "img": "hb_silt_b",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "полоса ила"
+  },
+  "hb_worn": {
+   "img": "hb_worn",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "утоптанная земля"
+  },
+  "hb_worn_b": {
+   "img": "hb_worn_b",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "утоптанная земля"
+  },
+  "hb_pipe": {
+   "img": "hb_pipe",
+   "foot": [
+    1,
+    1
+   ],
+   "block": false,
+   "layer": "floor",
+   "title": "труба артели"
+  },
+  "hb_mudwall_v": {
+   "img": "hb_mudwall_v",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "саманная стенка двора"
+  },
+  "hb_mudwall_v_top": {
+   "img": "hb_mudwall_v_top",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "саманная стенка двора"
+  },
+  "hb_mudwall_v_end": {
+   "img": "hb_mudwall_v_end",
+   "foot": [
+    1,
+    1
+   ],
+   "title": "саманная стенка двора"
   }
  }
 }

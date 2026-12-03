@@ -6516,5 +6516,203 @@
    96
   ],
   "made_by": "tools/make_rug.py"
+ },
+ "hb_board_water": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   62
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_board_trips": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   62
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_board_wanted": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   62
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_post_tally": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   74
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_gauge": {
+  "page": null,
+  "rect": null,
+  "size": [
+   30,
+   84
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_bowls": {
+  "page": null,
+  "rect": null,
+  "size": [
+   22,
+   14
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_wheel": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   48
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_mark": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   40
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_van_cult": {
+  "page": null,
+  "rect": null,
+  "size": [
+   240,
+   96
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_sign_water": {
+  "page": null,
+  "rect": null,
+  "size": [
+   288,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_sign_falcon": {
+  "page": null,
+  "rect": null,
+  "size": [
+   288,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_sign_guard": {
+  "page": null,
+  "rect": null,
+  "size": [
+   192,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_sign_warehouse": {
+  "page": null,
+  "rect": null,
+  "size": [
+   288,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_sign_cult": {
+  "page": null,
+  "rect": null,
+  "size": [
+   192,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_sign_hub": {
+  "page": null,
+  "rect": null,
+  "size": [
+   288,
+   156
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_silt": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   96
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_silt_b": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   96
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_worn": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   96
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_worn_b": {
+  "page": null,
+  "rect": null,
+  "size": [
+   96,
+   96
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_pipe": {
+  "page": null,
+  "rect": null,
+  "size": [
+   48,
+   48
+  ],
+  "made_by": "tools/make_props.py"
+ },
+ "hb_mudwall_v": {
+  "size": [
+   48,
+   48
+  ]
+ },
+ "hb_mudwall_v_top": {
+  "size": [
+   48,
+   48
+  ]
+ },
+ "hb_mudwall_v_end": {
+  "size": [
+   48,
+   48
+  ]
  }
 }

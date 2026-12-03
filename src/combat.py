@@ -845,7 +845,11 @@ class Combat:
         for tw in self.tweens:
             tw["t"] = min(1.0, tw["t"] + dt_ms / S.COMBAT_STEP_MS)
             pos = tw["from"].lerp(tw["to"], tw["t"])
-            tw["ent"].rect.topleft = (round(pos.x), round(pos.y))
+            ent = tw["ent"]
+            x, y = ent.rect.topleft
+            ent.rect.topleft = (round(pos.x), round(pos.y))
+            if hasattr(ent.anim, "advance_walk") and ent.anim.action == "walk":
+                ent.anim.advance_walk(ent.rect.x - x, ent.rect.y - y)
         for tw in self.tweens:
             if tw["t"] >= 1.0:
                 tw["ent"].rect.topleft = (int(tw["to"].x), int(tw["to"].y))

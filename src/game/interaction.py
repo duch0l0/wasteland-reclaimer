@@ -201,7 +201,7 @@ class InteractionMixin:
         from ..location import npc_animations
         dog = next((n for n in self.npcs if n.npc_id == "dog"), None)
         pos = dog.rect.topleft if dog else self.player.rect.topleft
-        self.companion = Companion((0, 0), npc_animations("dog"))
+        self.companion = Companion((0, 0), npc_animations("dog", "ruins"))
         self.companion.rect.topleft = pos
         self.loc.npcs[:] = [n for n in self.npcs if n.npc_id != "dog"]
         self.flags["dog_joined"] = True

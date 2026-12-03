@@ -1013,5 +1013,11 @@
     "known": false,
     "music": "vats",
     "underground": true
+  },
+  "fifteen_yard": {
+    "name": "Пятнадцатая · Двор у колодца",
+    "map": "data/maps/fifteen_yard.json",
+    "known": false,
+    "music": "desert"
   }
 }

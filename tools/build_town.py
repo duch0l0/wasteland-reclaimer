@@ -754,6 +754,7 @@ scatter_out(STONES + FLOOR_BITS[:5], 50)
 
 
 # ------------------------------------------------------------ переходы
+m.portal([(34, 48)], "fifteen_yard", (14, 16), "Двор у колодца")
 m.portal([(W - 1, y) for y in range(ROAD, ROAD + 4)], "fifteen_school", (2, 46), "Старая школа")
 
 

@@ -171,7 +171,7 @@ def tile_image(tid):
     """Тайл набора (assets/iso/tiles/<id>.png), 128×256: ромб пола — внизу, центр ромба в (64, 207)."""
     if tid not in _TILE_CACHE:
         img = pygame.image.load(os.path.join(S.ASSET_ROOT, "iso", "tiles", tid + ".png")).convert_alpha()
-        _TILE_CACHE[tid] = brighten(img, TILE_GAIN, TILE_WARM)
+        _TILE_CACHE[tid] = img if tid.startswith("painted/") else brighten(img, TILE_GAIN, TILE_WARM)
     return _TILE_CACHE[tid]
 
 

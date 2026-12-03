@@ -117,7 +117,7 @@ class CrimeMixin:
         role = ROLES.get(npc.npc_id, "civilian")
         d = self._hardened({"name": NPC_NAMES.get(npc.npc_id, npc.name), "faction": faction, "hitbox": [28, 32],
                             **STATS[role]}, role)
-        e = Enemy(npc.rect.topleft, npc_animations(npc.npc_id), "npc:" + npc.npc_id, d)
+        e = Enemy(npc.rect.topleft, npc.anim.frames_by_action, "npc:" + npc.npc_id, d)
         e.rect = npc.rect.copy()
         e.npc_id = npc.npc_id
         e.hostile = True
@@ -188,7 +188,7 @@ class CrimeMixin:
         """Чей облик у подкрепления: у кого-то из бойцов этого города (остальные берутся из набора врагов)."""
         for n in list(getattr(self.loc, "npcs_all", [])) + list(self.npcs):
             if ROLES.get(n.npc_id, "civilian") in ("guard", "brawler"):
-                return npc_animations(n.npc_id), n.npc_id
+                return n.anim.frames_by_action, n.npc_id
         return None, None
 
     def _spawn_posse(self, n, near, lo, hi, elite=False):

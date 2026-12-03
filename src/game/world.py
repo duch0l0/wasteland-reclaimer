@@ -166,14 +166,19 @@ class WorldMixin:
         self.cam.iso = iso
         p = self.player
         p.iso = iso
+        if not hasattr(self, "_hero_flat"):
+            self._hero_flat = p.anim
         if iso:
-            if getattr(self, "_hero_iso", None) is None:
-                from ..iso import char_animator
-                self._hero_flat = p.anim
-                self._hero_iso = char_animator("hero")
-            p.anim = self._hero_iso
-        elif getattr(self, "_hero_flat", None) is not None:
+            from ..iso import char_animator
+            slot = "_dex_iso" if self.merc_mode else "_hero_iso"
+            if getattr(self, slot, None) is None:
+                from .. import hero_look
+                custom = not self.merc_mode and hero_look.available()
+                setattr(self, slot, hero_look.IsoHeroAnimator() if custom else char_animator("hero"))
+            p.anim = getattr(self, slot)
+        else:
             p.anim = self._hero_flat
+        self.refresh_hero_look()
 
     def reveal_location(self, loc_id):
         self.worldmap.known.add(loc_id)

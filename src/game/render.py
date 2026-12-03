@@ -99,10 +99,15 @@ class RenderMixin:
                 frame, r = sprite_of(e, cam)
                 if r.colliderect(surf.get_rect()):
                     sh = _shadow(max(20, min(64, int(e.rect.w * 1.25))))
-                    surf.blit(sh, sh.get_rect(center=(r.centerx, r.bottom - 3)))
+                    fx, fy = cam.foot(e)
+                    surf.blit(sh, sh.get_rect(center=(fx, fy - 3)))
         key = getattr(self.level, "entity_key", lambda e: e.rect.bottom)   # глубина: y или u+v в изометрии
+        if getattr(self.level, "iso", False):
+            scenery = self.level.drawables(cam, surf.get_size(), player=self.player if hero else None)
+        else:
+            scenery = self.level.drawables(cam, surf.get_size())
         layers = [(key(e), e) for e in entities] + \
-            [(y, (img, pos)) for y, img, pos in self.level.drawables(cam, surf.get_size())]
+            [(y, (img, pos)) for y, img, pos in scenery]
         layers.sort(key=lambda item: item[0])
         outlined = combat_ui.highlights(combat)
         for _, thing in layers:

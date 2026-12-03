@@ -99,7 +99,7 @@
 1
 ]
 },
-"hb_armor_rack": {
+"hb_armor_stall": {
 "img": "pk:bazaar/bazaar_2_017",
 "block": true,
 "sight": true,
@@ -107,6 +107,16 @@
 2,
 1
 ]
+},
+"hb_pipe": {
+"img": "hb_pipe",
+"block": false,
+"sight": false,
+"foot": [
+1,
+1
+],
+"layer": "floor"
 },
 "hb_jars": {
 "img": "pk:bazaar/bazaar_2_048",
@@ -438,11 +448,50 @@
 "block": true,
 "sight": false
 },
-"x_door": {
-"img": "pk:west/p2/12,6,1,2",
-"block": false,
-"sight": false,
-"layer": "floor"
+"hb_house_red": {
+"img": "pk:destown/destown_3_000",
+"block": true,
+"sight": true,
+"foot": [
+3,
+2
+]
+},
+"hb_house_red_b": {
+"img": "pk:destown/destown_3_002",
+"block": true,
+"sight": true,
+"foot": [
+3,
+2
+]
+},
+"hb_house_yellow": {
+"img": "pk:destown/destown_3_003",
+"block": true,
+"sight": true,
+"foot": [
+4,
+2
+]
+},
+"hb_house_small": {
+"img": "pk:destown/destown_3_012",
+"block": true,
+"sight": true,
+"foot": [
+2,
+2
+]
+},
+"hb_house_awning": {
+"img": "pk:destown/destown_3_014",
+"block": true,
+"sight": true,
+"foot": [
+4,
+2
+]
 },
 "hb_adobe_red": {
 "img": "pk:destown/p3/0,0,3,3",
@@ -452,7 +501,7 @@
 4,
 2
 ],
-"scale": 1.25
+"scale": 1.0
 },
 "hb_adobe_red_b": {
 "img": "pk:destown/p3/4,0,3,3",
@@ -462,7 +511,7 @@
 4,
 2
 ],
-"scale": 1.25
+"scale": 1.0
 },
 "hb_adobe_red_c": {
 "img": "pk:destown/p3/0,4,3,3",
@@ -472,7 +521,7 @@
 4,
 2
 ],
-"scale": 1.25
+"scale": 1.0
 },
 "hb_adobe_sand": {
 "img": "pk:destown/p3/8,0,4,3",
@@ -482,7 +531,7 @@
 5,
 2
 ],
-"scale": 1.25
+"scale": 1.0
 },
 "hb_adobe_sand_b": {
 "img": "pk:destown/p3/4,3,4,4",
@@ -490,9 +539,9 @@
 "sight": true,
 "foot": [
 5,
-3
+2
 ],
-"scale": 1.25
+"scale": 1.0
 },
 "hb_big_tent": {
 "img": "pk:destown/p3/12,0,4,3",
@@ -597,12 +646,44 @@
 ],
 "keybg": true
 },
+"hb_trough": {
+"img": "pk:west/p1/12,3,2,1",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+]
+},
+"hb_herb": {
+"img": "pk:wfarm/p1/0,8,2,2",
+"block": true,
+"sight": false,
+"foot": [
+2,
+1
+],
+"keybg": true
+},
+"hb_armor_rack": {
+"img": "pk:bazaar/bazaar_2_017",
+"block": true,
+"sight": true,
+"foot": [
+2,
+1
+]
+},
 "hb_firepit": {
 "img": "pk:destown/p3/11,12,1,1",
 "block": true,
 "sight": false,
+"foot": [
+1,
+1
+],
 "light": {
-"r": 120,
+"r": 130,
 "color": [
 255,
 150,
@@ -614,6 +695,73 @@
 ],
 "flicker": 0.35
 }
+},
+"x_door": {
+"img": "pk:west/p2/12,6,1,2",
+"block": false,
+"sight": false,
+"layer": "floor"
+},
+"hb_mud_low0": {
+"img": "pk:destown/p3/8,8,1,1",
+"block": true,
+"sight": false
+},
+"hb_mud_low1": {
+"img": "pk:destown/p3/11,8,1,1",
+"block": true,
+"sight": false
+},
+"hb_mud_low2": {
+"img": "pk:destown/p3/12,8,1,1",
+"block": true,
+"sight": false
+},
+"hb_mud_low3": {
+"img": "pk:destown/p3/13,8,1,1",
+"block": true,
+"sight": false
+},
+"hb_mud_gate": {
+"img": "pk:destown/p3/14,8,1,1",
+"block": false,
+"sight": false
+},
+"hb_mud_arch": {
+"img": "pk:destown/p3/12,10,4,2",
+"block": false,
+"sight": false,
+"foot": [
+4,
+1
+]
+},
+"hb_mudwall_v": {
+"img": "hb_mudwall_v",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"hb_mudwall_v_top": {
+"img": "hb_mudwall_v_top",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
+},
+"hb_mudwall_v_end": {
+"img": "hb_mudwall_v_end",
+"block": true,
+"sight": false,
+"foot": [
+1,
+1
+]
 },
 "hb_round_table": {
 "img": "pk:west/west_2_020",

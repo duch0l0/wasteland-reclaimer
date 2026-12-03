@@ -119,7 +119,7 @@ class SaveMixin:
         if c:
             from ..entities import Companion
             from ..location import npc_animations
-            dog = Companion((0, 0), npc_animations("dog"))
+            dog = Companion((0, 0), npc_animations("dog", "ruins"))
             dog.hp, dog.max_hp = max(1, c["hp"]), c["max_hp"]
             c = dog
         a = prof.get("ally")
@@ -202,8 +202,6 @@ class SaveMixin:
         p.skip_turns = 0
         p.rads = ps.get("rads", 0)
         p.dots = []
-        p.anim.direction = ps.get("dir", "down")
-        p.anim.set_action("idle")
 
         self.worldmap.known = set(st["world"]["known"])
         if st["world"].get("v") == 2:
@@ -231,7 +229,7 @@ class SaveMixin:
         if cs:
             from ..entities import Companion
             from ..location import npc_animations
-            self.companion = Companion((0, 0), npc_animations("dog"))
+            self.companion = Companion((0, 0), npc_animations("dog", "ruins"))
             self.companion.hp, self.companion.max_hp = max(1, cs["hp"]), cs["max_hp"]
         self.ally = None
         al = st.get("ally")
@@ -253,6 +251,8 @@ class SaveMixin:
             self.apply_view()
             p.rect.topleft = tuple(ps["pos"])
             self.snap_camera()
+        p.anim.direction = ps.get("dir", "s" if p.iso else "down")
+        p.anim.set_action("idle")
         from .. import companion
         companion.place_near_player(self)
         if self.mode == "local":
@@ -276,15 +276,15 @@ class SaveMixin:
             loc.enemies[:] = [e for e, es in zip(loc.enemies_all, ls["enemies"]) if es.get("present", True)]
         spawned = {n.npc_id for n in loc.npcs}
         keep = {n["id"]: n["pos"] for n in ls["npcs"]}
-        loc.npcs[:] = [n for n in loc.npcs if n.npc_id in keep]
+        loc.npcs[:] = [n for n in loc.npcs if n.npc_id in keep or getattr(n, "work_pose", None)]
         from ..entities import NPC
         from ..location import npc_animations, NPC_NAMES
         have = {n.npc_id for n in loc.npcs}
         for nid in keep:   # пришедшие по ходу сюжета (караван Розы, спутники в Бейкере) — вернуть
             if nid not in have:
-                loc.npcs.append(NPC((0, 0), npc_animations(nid), npc_id=nid, name=NPC_NAMES.get(nid, nid)))
+                loc.npcs.append(NPC((0, 0), npc_animations(nid, loc.id), npc_id=nid, name=NPC_NAMES.get(nid, nid)))
         for n in loc.npcs:
-            if not stale or n.npc_id not in spawned:
+            if n.npc_id in keep and (not stale or n.npc_id not in spawned):
                 n.rect.topleft = tuple(keep[n.npc_id])
         lv.met = set(ls["met"])
         if stale:

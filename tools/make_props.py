@@ -2237,6 +2237,385 @@ def wet_patch():
     return soft_outline(s)
 
 
+# ------------------------------------------------------------ Хаб: то, чем живёт торговая столица
+# У оазиса всё считается и всё переписывается: цена воды, рейсы караванов, фургоны культа, кто в розыске.
+# В наборах есть доски, но на них нет ни одной надписи, а в Хабе надпись — это и есть место: доску цен
+# переписывали столько раз, что под последней цифрой видно все прежние. Рисуется в полный размер (48 px =
+# клетка), поэтому все функции — в _mark_full.
+def _board_frame(W, H, board=(206, 194, 166), posts=34, legs=26):
+    """Доска на двух столбах: общая основа для уличных объявлений Хаба (как sign_painted, но без текста)."""
+    s = canvas(W, H)
+    for x in (8, W - 15):
+        _shadow(s, x - 5, H - 8, 17, 7)
+        rect(s, x, posts, 8, legs, (108, 76, 44))
+        rect(s, x, posts, 1, legs, (148, 112, 70))
+        rect(s, x + 7, posts, 1, legs, (72, 48, 30))
+        for yy in range(posts + 4, H - 6, 6):
+            px(s, x + 2, yy, (92, 64, 38))
+            px(s, x + 5, yy + 3, (130, 98, 60))
+        pygame.draw.circle(s, (54, 52, 50), (x + 4, posts + 5), 1)
+    rect(s, 3, 2, W - 6, posts, board)
+    dither(s, 6, 5, W - 12, posts - 6, board, (board[0] - 10, board[1] - 10, board[2] - 10), 2)
+    rect(s, 3, 2, W - 6, 2, (min(255, board[0] + 22), min(255, board[1] + 22), min(255, board[2] + 20)))
+    rect(s, 3, posts, W - 6, 2, (max(0, board[0] - 46), max(0, board[1] - 46), max(0, board[2] - 44)))
+    pygame.draw.rect(s, (120, 84, 48), (3, 2, W - 6, posts), 1)
+    return s
+
+
+def board_water():
+    """Доска цен на воду: ценовая война Веги и Дарквотера. Каждую неделю цифру замазывают и пишут новую —
+    под свежей краской видны все прежние, а рядом приписка мелом: «у культа — даром»."""
+    W, H = 96, 62
+    s = _board_frame(W, H, board=(198, 190, 168), posts=36, legs=26)
+    font = _font
+    s.blit(font(8).render("ЦЕНА ВОДЫ", False, (62, 58, 50)), (9, 7))
+    pygame.draw.line(s, (150, 44, 34), (8, 18), (W - 9, 18), 1)
+    # старые цены: каждая замазана и перечёркнута, последняя — свежая, поверх заплатки
+    for i, (val, col) in enumerate((("5", (150, 44, 34)), ("7", (58, 66, 96)), ("9", (72, 62, 48)))):
+        x = 11 + i * 21
+        rect(s, x - 2, 22, 18, 16, (186, 178, 156) if i % 2 else (200, 192, 170))   # заплатка
+        s.blit(font(13).render(val, False, col), (x, 22))
+        pygame.draw.line(s, (128, 42, 34), (x - 1, 29), (x + 14, 31), 2)            # перечёркнуто
+    rect(s, 73, 20, 20, 20, (212, 204, 182))
+    pygame.draw.rect(s, (120, 84, 48), (73, 20, 20, 20), 1)
+    s.blit(font(16).render("12", False, (150, 44, 34)), (77, 21))
+    s.blit(font(6).render("за ведро", False, (74, 68, 58)), (75, 40))
+    s.blit(font(6).render("ВЕГА · ДЖАНКТАУН", False, (86, 80, 68)), (9, 43))
+    s.blit(font(6).render("у культа — даром", False, (74, 68, 58)), (9, 50))    # мел
+    for x, y, h0 in ((16, 30, 10), (58, 24, 9), (88, 22, 12)):
+        rect(s, x, y + 14, 2, h0, (146, 92, 58))                                # потёки краски
+    return soft_outline(s)
+
+
+def board_trips():
+    """Доска рейсов во дворе Красного каравана: три рейса в месяц, и два перечёркнуты — караваны не вернулись.
+    Мелом дописано «НЕ ВЕРНУЛИСЬ», и это не расписание, а список потерь."""
+    W, H = 96, 62
+    s = _board_frame(W, H, board=(74, 62, 48), posts=36, legs=26)
+    font = lambda n: pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), n)
+    s.blit(font(9).render("РЕЙСЫ", False, (228, 220, 198)), (9, 5))
+    pygame.draw.line(s, (128, 108, 80), (8, 18), (60, 18), 1)
+    rows = (("НИДЛС", (206, 200, 180), True),
+            ("БАРСТОУ", (206, 200, 180), True),
+            ("ВЕГАС", (186, 178, 160), False),
+            ("ДЖАНКТАУН", (186, 178, 160), False))
+    for i, (line, col, back) in enumerate(rows):
+        y = 21 + i * 10
+        s.blit(font(8).render(line, False, col), (10, y))
+        if not back:
+            pygame.draw.line(s, (196, 84, 62), (8, y + 6), (62, y + 8), 2)      # перечёркнуто
+            s.blit(font(6).render("НЕТ", False, (206, 138, 116)), (68, y + 1))
+    pygame.draw.circle(s, (52, 46, 40), (14, 24), 1)                            # гвоздь
+    rect(s, 60, 30, 2, 12, (150, 96, 60))                                       # потёк
+    return soft_outline(s)
+
+
+def board_wanted():
+    """Розыскные листы у поста стражи: три бумаги на гвоздях, на одной нарисовано лицо.
+    Нижний лист снят и приколот криво — того, кто на нём, уже поймали, но доску не переделали."""
+    W, H = 96, 62
+    s = _board_frame(W, H, board=(96, 72, 46), posts=36, legs=26)
+    font = lambda n: pygame.font.Font(os.path.join(ROOT, "assets", "fonts", "DejaVuSans-Bold.ttf"), n)
+    s.blit(font(7).render("РАЗЫСКИВАЕТСЯ", False, (214, 206, 184)), (10, 6))
+    for i, (x, y, w, h, tilt) in enumerate(((10, 17, 24, 18, 0), (38, 16, 22, 20, 0), (64, 20, 24, 16, 1))):
+        rect(s, x, y, w, h, (224, 217, 198))
+        pygame.draw.rect(s, (150, 132, 104), (x, y, w, h), 1)
+        for k in range(2):                                             # строки «текста»
+            rect(s, x + 3, y + 4 + k * 3, w - 8, 1, (176, 168, 148))
+        if i == 1:                                                     # лицо на среднем листе
+            pygame.draw.circle(s, (150, 132, 108), (x + w // 2, y + 12), 5, 1)
+            px(s, x + w // 2 - 2, y + 11, (108, 92, 74))
+            px(s, x + w // 2 + 2, y + 11, (108, 92, 74))
+        else:
+            for k in range(2):
+                rect(s, x + 3, y + 10 + k * 3, w - 9, 1, (176, 168, 148))
+        pygame.draw.circle(s, (58, 52, 46), (x + w // 2, y + 2), 1)    # гвоздь
+    s.blit(font(5).render("ЗА ВОДУ · ЗА КРАЖУ", False, (150, 44, 34)), (10, 40))
+    return soft_outline(s)
+
+
+def post_tally():
+    """Столб у заставы Братства: зарубки на фургоны культа. Каждая пятая — косой, чтобы считать десятками;
+    ниже — цифра, вырезанная ножом. Разведчица обновляет её каждый вечер."""
+    s = canvas(48, 74)
+    _shadow(s, 8, 66, 30, 7)
+    rect(s, 18, 8, 13, 62, (112, 80, 46))                     # столб
+    rect(s, 18, 8, 2, 62, (148, 112, 70))
+    rect(s, 29, 8, 2, 62, (78, 54, 32))
+    for y in range(12, 62, 5):                                # зарубки: 4 вертикальные + косой
+        rect(s, 21, y, 1, 3, (58, 40, 26))
+        rect(s, 23, y, 1, 3, (58, 40, 26))
+        rect(s, 25, y, 1, 3, (58, 40, 26))
+        rect(s, 27, y, 1, 3, (58, 40, 26))
+        pygame.draw.line(s, (58, 40, 26), (20, y + 3), (28, y), 1)
+    rect(s, 21, 62, 7, 1, (58, 40, 26))
+    f = _font(9)
+    s.blit(f.render("23", False, (226, 214, 190)), (21, 48))  # цифра поверх зарубок
+    rect(s, 20, 47, 9, 12, (96, 68, 40))
+    rect(s, 20, 47, 9, 1, (138, 102, 62))
+    return soft_outline(s)
+
+
+def gauge():
+    """Мерная рейка артели у кромки оазиса: узкий шест с редкими зарубками и крупными цифрами,
+    ниже тёмная полоса — мокрая отметка, до которой вода стояла месяц назад."""
+    s = canvas(30, 84)
+    pygame.draw.ellipse(s, (86, 72, 52, 150), (4, 74, 22, 9))     # тень на песке
+    rect(s, 12, 4, 8, 74, (198, 186, 158))                        # шест
+    rect(s, 12, 4, 2, 74, (226, 216, 190))                        # светлая грань
+    rect(s, 18, 4, 2, 74, (156, 144, 120))                        # тень
+    pygame.draw.rect(s, (104, 84, 56), (12, 4, 8, 74), 1)
+    rect(s, 12, 0, 8, 5, (120, 92, 58))                           # железный колпачок
+    rect(s, 10, 42, 12, 4, (74, 76, 64))                          # мокрая отметка — выше воды
+    rect(s, 10, 46, 12, 2, (96, 99, 84))
+    f = _font(7)
+    for i, y in enumerate(range(10, 74, 13)):                     # зарубки короткие, цифры крупные
+        rect(s, 12, y, 4, 2, (52, 48, 42))
+        if i % 2 == 0:
+            s.blit(f.render(str(8 - i), False, (52, 48, 42)), (20, y - 3))
+    rect(s, 11, 74, 10, 3, (128, 112, 84))                        # след воды у основания
+    return soft_outline(s)
+
+
+def hb_pipe():
+    """Труба водной артели: вертикальный отрезок, стыкуется клетка в клетку — от бака к окну выдачи.
+    Ржавая, с фланцами на стыках, у основания подтёк."""
+    s = canvas(48, 48)
+    rect(s, 18, 0, 12, 48, (96, 84, 66))                      # тело трубы
+    rect(s, 20, 0, 3, 48, (128, 114, 92))                     # блик
+    rect(s, 27, 0, 3, 48, (74, 64, 50))                       # тень
+    for y in (0, 21, 43):                                     # фланцы на стыках
+        rect(s, 15, y, 18, 5, (74, 78, 74))
+        rect(s, 15, y, 18, 1, (104, 108, 102))
+        rect(s, 16, y + 4, 16, 1, (54, 58, 56))
+    for y in (7, 13, 30, 37):                                 # ржавые пятна
+        pygame.draw.line(s, (122, 82, 54), (19, y), (22, y + 3), 1)
+    for y in (9, 33):                                         # подтёки
+        pygame.draw.line(s, (86, 70, 52), (26, y), (26, y + 6), 1)
+    return s
+
+
+def bowls():
+    """Глиняная миска с лепёшкой у ног нищего в очереди культа: в масштабе к герою (~0,4 клетки).
+    После «святой воды» не хочется есть — еду оставляют рядом, и она стоит нетронутой."""
+    s = canvas(22, 14)
+    pygame.draw.ellipse(s, (70, 56, 40, 120), (1, 8, 20, 6))         # тень
+    pygame.draw.ellipse(s, (150, 92, 58), (1, 4, 20, 9))             # глина, бок
+    pygame.draw.ellipse(s, (184, 118, 74), (2, 3, 18, 6))            # кромка
+    pygame.draw.ellipse(s, (226, 196, 140), (4, 3, 14, 5))           # каша
+    pygame.draw.ellipse(s, (206, 160, 96), (7, 1, 9, 4))             # лепёшка сверху, целая
+    px(s, 9, 2, (238, 210, 160)); px(s, 13, 2, (180, 130, 76))
+    return s
+
+
+def wheel():
+    """Колесо в починке: снято с телеги и прислонено к чурбаку, одна спица треснула и подвязана.
+    Во дворе каравана чинят то, что доехало."""
+    s = canvas(48, 48)
+    _shadow(s, 4, 38, 40, 8)
+    rect(s, 6, 30, 14, 10, (108, 76, 44))                    # чурбак
+    rect(s, 6, 30, 14, 2, (146, 110, 68))
+    pygame.draw.circle(s, (96, 66, 38), (28, 26), 17, 4)
+    pygame.draw.circle(s, (140, 102, 60), (28, 26), 17, 1)
+    pygame.draw.circle(s, (86, 60, 34), (28, 26), 5)
+    pygame.draw.circle(s, (60, 54, 46), (28, 26), 2)
+    for a in (0.3, 1.1, 1.9, 2.7, 3.5, 4.3, 5.1):
+        pygame.draw.line(s, (128, 92, 54), (28 + math.cos(a) * 5, 26 + math.sin(a) * 5),
+                         (28 + math.cos(a) * 15, 26 + math.sin(a) * 15), 2)
+    pygame.draw.line(s, (58, 46, 34), (30, 39), (34, 44), 3)   # треснувшая спица
+    pygame.draw.line(s, (186, 168, 130), (29, 40), (33, 44), 1)  # подвязана ремнём
+    return soft_outline(s)
+
+
+def mark():
+    """Метка Декера: красно-чёрный знак на стене или на земле. В Хабе их видно у базара и у караванного
+    двора — Декер берёт деньги со всех, и все об этом знают."""
+    s = canvas(48, 40)
+    for i in range(22):                                        # грубая кисть
+        a = i / 22 * 6.28
+        pygame.draw.circle(s, (128, 40, 34), (24 + int(math.cos(a) * (7 + 3 * math.sin(a * 3))),
+                                              20 + int(math.sin(a) * (6 + 2 * math.cos(a * 2)))), 3)
+    pygame.draw.circle(s, (58, 34, 30), (24, 20), 4)
+    for x, y in ((12, 34), (36, 33), (24, 37)):                # три капли
+        rect(s, x, y, 2, 3, (118, 38, 32))
+    for x, y in ((8, 12), (38, 10)):                           # штрихи по краям
+        pygame.draw.line(s, (96, 32, 28), (x, y), (x + 5, y + 3), 2)
+    return soft_outline(s)
+
+
+def worn():
+    """Утоптанная земля: мягкое пятно с рваным краем и прозрачной кромкой — им и рисуются тропы,
+    чтобы пол города не превращался в плиты со ступеньками. 2×2 клетки, кладётся внахлёст."""
+    s = canvas(96, 96)
+    rnd = random.Random(41)
+    for _ in range(26):
+        cx, cy = rnd.randint(20, 76), rnd.randint(20, 76)
+        r = rnd.randint(14, 30)
+        pygame.draw.ellipse(s, (126, 106, 78, 26), (cx - r, cy - r, r * 2, int(r * 1.7)))
+    for _ in range(18):
+        cx, cy = rnd.randint(30, 66), rnd.randint(30, 66)
+        r = rnd.randint(10, 22)
+        pygame.draw.ellipse(s, (138, 118, 88, 34), (cx - r, cy - r, r * 2, int(r * 1.6)))
+    for _ in range(7):                                        # камешки и соломинки
+        x, y = rnd.randint(26, 70), rnd.randint(26, 70)
+        px(s, x, y, (108, 92, 68, 90))
+        px(s, x + 1, y + 1, (150, 132, 100, 70))
+    for _ in range(5):                                        # трещинки
+        x, y = rnd.randint(28, 68), rnd.randint(28, 68)
+        pygame.draw.line(s, (104, 88, 64, 60), (x, y), (x + 4, y + 2), 1)
+    return s
+
+
+def worn_b():
+    """Второе пятно утоптанной земли — другой рисунок, чтобы тропа не повторялась."""
+    s = canvas(96, 96)
+    rnd = random.Random(77)
+    for _ in range(22):
+        cx, cy = rnd.randint(18, 78), rnd.randint(18, 78)
+        r = rnd.randint(16, 32)
+        pygame.draw.ellipse(s, (120, 100, 74, 24), (cx - r, cy - r, r * 2, int(r * 1.8)))
+    for _ in range(16):
+        cx, cy = rnd.randint(28, 68), rnd.randint(28, 68)
+        r = rnd.randint(10, 20)
+        pygame.draw.ellipse(s, (134, 114, 84, 32), (cx - r, cy - r, r * 2, int(r * 1.5)))
+    for _ in range(6):
+        x, y = rnd.randint(24, 72), rnd.randint(24, 72)
+        px(s, x, y, (112, 96, 70, 80))
+    return s
+
+
+def _silt_tex(seed, base, tones, size=96):
+    """Корка высохшей глины: пятна разных тонов, светлая пыль, ветвящиеся трещины, камешки."""
+    s = canvas(size, size)
+    s.fill(base)
+    rnd = random.Random(seed)
+    for _ in range(90):
+        x, y = rnd.randint(-2, size), rnd.randint(-2, size)
+        pygame.draw.circle(s, rnd.choice(tones), (x, y), rnd.randint(3, 8))
+    for _ in range(28):
+        x, y = rnd.randint(0, size - 2), rnd.randint(0, size - 2)
+        pygame.draw.circle(s, (182, 164, 132), (x, y), rnd.randint(1, 3))
+    for i in range(12):                                       # трещины: длинные и ветвящиеся
+        x, y = rnd.randint(8, size - 8), rnd.randint(8, size - 8)
+        pts = [(x, y)]
+        for _ in range(rnd.randint(3, 6)):
+            x += rnd.randint(-8, 8)
+            y += rnd.randint(-7, 7)
+            pts.append((max(0, min(size - 1, x)), max(0, min(size - 1, y))))
+        pygame.draw.lines(s, (106, 90, 68), False, pts, 1)
+    for _ in range(6):
+        x, y = rnd.randint(10, size - 10), rnd.randint(10, size - 10)
+        pygame.draw.circle(s, (192, 176, 150), (x, y), 2)
+        pygame.draw.circle(s, (146, 132, 112), (x + 1, y + 1), 1)
+    return s
+
+
+def _feather(s, seed):
+    """Рваный мягкий край: пятна кладутся внахлёст, и полоса ила не складывается в ступеньки по сетке."""
+    w, h = s.get_size()
+    rnd = random.Random(seed)
+    k = [rnd.uniform(0, 6.3) for _ in range(3)]
+    c = (w - 1) / 2
+    for y in range(h):
+        for x in range(w):
+            dx, dy = (x - c) / c, (y - c) / c
+            r = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            edge = 0.90 + 0.06 * math.sin(3 * a + k[0]) + 0.04 * math.sin(5 * a + k[1]) + 0.03 * math.sin(9 * a + k[2])
+            if r >= edge:
+                al = 0
+            elif r > edge - 0.12:
+                al = int(255 * (edge - r) / 0.12)
+            else:
+                al = 255
+            col = s.get_at((x, y))
+            s.set_at((x, y), (col.r, col.g, col.b, min(col.a, al)))
+    return s
+
+
+def silt():
+    """Высохшая глина на бывшем дне оазиса: мягкое пятно 80 px с рваным краем. Кладётся на каждую клетку
+    полосы со сдвигом к центру клетки (dy +16), пятна перекрываются — полоса сплошная, а край неровный."""
+    return _feather(_silt_tex(11, (176, 156, 122), [(184, 164, 128), (168, 149, 116), (190, 170, 134)]), 3)
+
+
+def silt_b():
+    """Второе пятно ила — другой рисунок трещин и другой край, чтобы полоса не повторялась."""
+    return _feather(_silt_tex(29, (172, 152, 118), [(180, 160, 124), (164, 145, 112), (186, 166, 130)]), 8)
+
+
+def _mudwall_strip(h, y0=0):
+    """Саманная стенка север—юг сверху: верх — фактура верха низкой стенки набора desert-town (p3, ряд 8),
+    повёрнутая вдоль, 16 px; тёмный контур и падающая тень на землю справа — стенка стоит, а не лежит доской."""
+    s = canvas(48, h)
+    page = pygame.image.load(os.path.join(ROOT, "assets/packs/destown/pages/p3.png")).convert_alpha()
+    top = page.subsurface((6 * 48, 8 * 48 + 6, 48, 8)).copy()             # верх стенки: 48×8
+    strip = pygame.transform.scale(pygame.transform.rotate(top, 90), (16, 48))
+    x0 = 15
+    sh = canvas(9, h - y0)
+    sh.fill((40, 28, 18, 70))
+    s.blit(sh, (x0 + 16, y0 + 4))                                          # тень на землю (к востоку)
+    yy = y0
+    while yy < h:
+        s.blit(strip, (x0, yy), (0, 0, 16, min(48, h - yy)))
+        yy += 48
+    rect(s, x0 - 1, y0, 1, h - y0, (92, 70, 58))                           # контур
+    rect(s, x0 + 16, y0, 1, h - y0, (92, 70, 58))
+    rect(s, x0 + 13, y0, 3, h - y0, (214, 170, 108))                       # скат к тени
+    return s
+
+
+def mudwall_v():
+    """Саманная стенка двора, север—юг, средний кусок."""
+    return _mudwall_strip(48)
+
+
+def mudwall_v_top():
+    """Северный конец: верх начинается там же, где верх горизонтальной стенки (6 px от верха клетки)."""
+    s = _mudwall_strip(48, 6)
+    rect(s, 14, 5, 18, 1, (92, 70, 58))
+    return s
+
+
+def mudwall_v_end():
+    """Южный конец: верх полосы и под ним лицо стенки — тот же саман, что у горизонтальной стенки."""
+    s = canvas(48, 48)
+    s.blit(_mudwall_strip(14), (0, 0))
+    page = pygame.image.load(os.path.join(ROOT, "assets/packs/destown/pages/p3.png")).convert_alpha()
+    face = page.subsurface((6 * 48 + 14, 8 * 48 + 14, 18, 30)).copy()
+    s.blit(face, (14, 14))
+    return s
+
+
+def hb_van_cult():
+    """Белый фургон «Детей Единства»: тот самый, что прошёл мост в Нидлсе без досмотра. Стоит на песке
+    за шатром, борт в пыли, сзади — бочки, которые он привёз и которые возницы культа не пьют."""
+    s = canvas(240, 96)
+    _shadow(s, 8, 78, 224, 12)
+    rect(s, 14, 20, 150, 58, (226, 222, 210))                 # кузов
+    rect(s, 14, 20, 150, 4, (242, 238, 228))
+    rect(s, 14, 74, 150, 4, (188, 184, 172))
+    rect(s, 16, 40, 148, 2, (206, 202, 190))
+    rect(s, 164, 34, 58, 44, (214, 210, 198))                 # кабина
+    rect(s, 166, 36, 30, 18, (96, 108, 116))                  # лобовое
+    rect(s, 168, 38, 26, 14, (130, 146, 152))
+    rect(s, 200, 38, 20, 16, (96, 108, 116))
+    rect(s, 12, 28, 4, 50, (198, 194, 182))
+    for x in (30, 62, 94, 126):                               # рёбра кузова
+        rect(s, x, 24, 3, 50, (208, 204, 192))
+    rect(s, 40, 52, 60, 12, (176, 170, 152))                  # выцветшая наклейка
+    s.blit(_font(8).render("ЕДИНСТВО", False, (150, 108, 76)), (46, 54))
+    for x in (44, 142, 186):                                  # колёса
+        pygame.draw.circle(s, (44, 40, 38), (x, 78), 15)
+        pygame.draw.circle(s, (72, 66, 60), (x, 78), 15, 3)
+        pygame.draw.circle(s, (96, 90, 82), (x, 78), 5)
+    for x, y in ((28, 62), (78, 66), (120, 58), (160, 70), (196, 62), (216, 72)):   # пыль и потёртости
+        rect(s, x, y, 10, 3, (188, 184, 168))
+    rect(s, 100, 20, 8, 4, (150, 146, 138))                   # вмятина на крыше
+    return soft_outline(s)
+
+
+
 _mark_full(pew, station_bench, altar, pulpit, names_board, river_map, icon, cradle, cult_robe, bundle,
            blanket, harmonium, carpet_run, sign_hall, board_delayed, board_arrivals, ticket_window, composter, ticket,
            clerk, doll, letters, conductor_cap, lizard_nest, luggage_torn, luggage_torn_b, luggage_torn_c,
@@ -2244,8 +2623,9 @@ _mark_full(pew, station_bench, altar, pulpit, names_board, river_map, icon, crad
 _mark_full(flag, flag_vt, sign_fuel, outhouse, wallbars, climb_rope, globe, kids_drawings, jail_cell,
            steps, glow_fish, charred_boat, barge, board_train, rail_buffer, board_watch, board_queue, wall_lamp,
            sign_arizona, note)
-_mark_full(sign_painted, sign_nailed, board_debts, ferry_photo, piano_key, beer_taps, sign_swap, kidmask, gasmasks,
+_mark_full(sign_painted, hb_pipe, sign_nailed, board_debts, ferry_photo, piano_key, beer_taps, sign_swap, kidmask, gasmasks,
            oar_rack)
+_mark_full(mudwall_v, mudwall_v_top, mudwall_v_end, board_water, board_trips, board_wanted, post_tally, gauge, bowls, wheel, mark, hb_van_cult, silt, silt_b, worn, worn_b)
 
 # имя -> (рисунок, описание в каталоге)
 PROPS = {
@@ -2384,6 +2764,45 @@ PROPS = {
     "nd_wet": (wet_patch, {"foot": [2, 1], "block": False, "layer": "floor", "title": "влажный угол"}),
     # штабель труб лёжа (30.10): стоячие x_pipe в ряд читались как столбы, ни к чему не подключённые
     "x_pipe_stack": (pipe_stack, {"foot": [2, 1], "title": "штабель труб"}),
+    # Хаб (акт II): вода — валюта, и всё, что с ней связано, здесь написано на досках. В наборах таких
+    # надписей нет: доска цен переписана поверх прежних, рейсы перечёркнуты, на столбе — зарубки.
+    "hb_board_water": (board_water, {"foot": [2, 1], "title": "доска цен на воду"}),
+    "hb_board_trips": (board_trips, {"foot": [2, 1], "title": "доска рейсов"}),
+    "hb_board_wanted": (board_wanted, {"foot": [2, 1], "title": "розыскные листы"}),
+    "hb_post_tally": (post_tally, {"foot": [1, 1], "title": "столб с зарубками"}),
+    "hb_gauge": (gauge, {"foot": [1, 1], "title": "мерная рейка артели"}),
+    "hb_pipe": (hb_pipe, {"foot": [1, 1], "block": False, "layer": "floor", "title": "труба артели"}),
+    "hb_bowls": (bowls, {"foot": [1, 1], "block": False, "title": "миски с нетронутой едой"}),
+    "hb_wheel": (wheel, {"foot": [1, 1], "title": "колесо в починке"}),
+    "hb_mark": (mark, {"foot": [1, 1], "block": False, "layer": "floor", "title": "метка Декера"}),
+    "hb_van_cult": (hb_van_cult, {"foot": [5, 1], "sight": True, "title": "белый фургон культа"}),
+    "hb_mudwall_v": (mudwall_v, {"foot": [1, 1], "title": "саманная стенка двора"}),
+    "hb_mudwall_v_top": (mudwall_v_top, {"foot": [1, 1], "title": "саманная стенка двора"}),
+    "hb_mudwall_v_end": (mudwall_v_end, {"foot": [1, 1], "title": "саманная стенка двора"}),
+    "hb_silt": (silt, {"foot": [1, 1], "block": False, "layer": "floor", "title": "полоса ила"}),
+    "hb_silt_b": (silt_b, {"foot": [1, 1], "block": False, "layer": "floor", "title": "полоса ила"}),
+    "hb_worn": (worn, {"foot": [1, 1], "block": False, "layer": "floor", "title": "утоптанная земля"}),
+    "hb_worn_b": (worn_b, {"foot": [1, 1], "block": False, "layer": "floor", "title": "утоптанная земля"}),
+    # Вывески — по одной на здание, чтобы дверь читалась без стрелки (docs/furnish/logic.md).
+    # sign_painted рисует 48 px на клетку, а лямбда не помечена full_size — картинка выходит вдвое крупнее,
+    # поэтому scale 0.5, как у вывесок Нидлса (nd_sign_ferry).
+    "hb_sign_water": (lambda: sign_painted(3, [("ВОДА", 17), ("артель Долорес Веги", 8)],
+                                           board=(198, 206, 214)),
+                      {"foot": [3, 1], "scale": 0.5, "title": "вывеска «ВОДА»"}),
+    "hb_sign_falcon": (lambda: sign_painted(3, [("МАЛЬТИЙСКИЙ", 13), ("СОКОЛ · бар", 9)],
+                                            board=(188, 168, 132)),
+                       {"foot": [3, 1], "scale": 0.5, "title": "вывеска «Мальтийский сокол»"}),
+    "hb_sign_guard": (lambda: sign_painted(2, [("СТРАЖА", 13), ("ХАБ", 9)], board=(186, 194, 186)),
+                      {"foot": [2, 1], "scale": 0.5, "title": "вывеска «СТРАЖА»"}),
+    "hb_sign_warehouse": (lambda: sign_painted(3, [("КРАСНЫЙ", 13), ("КАРАВАН · склад", 8)],
+                                               board=(196, 188, 168)),
+                          {"foot": [3, 1], "scale": 0.5, "title": "вывеска склада"}),
+    "hb_sign_cult": (lambda: sign_painted(2, [("ЕДИНСТВО", 11), ("вода — даром", 8)],
+                                          board=(230, 228, 220), ink=(88, 108, 132)),
+                     {"foot": [2, 1], "scale": 0.5, "title": "вывеска культа"}),
+    "hb_sign_hub": (lambda: sign_painted(3, [("ХАБ", 20), ("вода · караваны · торг", 8)],
+                                         board=(206, 190, 160)),
+                    {"foot": [3, 1], "scale": 0.5, "title": "въездной щит «ХАБ»"}),
 }
 
 
