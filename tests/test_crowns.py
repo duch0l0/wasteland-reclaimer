@@ -1,5 +1,5 @@
 """
-Ранги в Коронах Вегаса (docs/city_plan.md, этап 2): по три задания у Сапогов, Змей и Ладоней —
+Ранги в Коронах Вегаса (docs/city_plan.md, этап 2): по три задания у Кнутов, Лис и Ладоней —
 ступени 1→4, звание «правой руки», голос на совете Корон и последствия для других Корон.
 
     .venv/bin/python tests/test_crowns.py
@@ -102,9 +102,9 @@ def fresh(crown, lid):
     return g
 
 
-# ===================================================== Сапоги
+# ===================================================== Кнуты
 g = fresh("boots", "vegas_boots")
-ok(g.flags.get("boots_rank") == 1, "вступил в Сапоги — первая ступень")
+ok(g.flags.get("boots_rank") == 1, "вступил в Кнуты — первая ступень")
 talk(g, "boots_rider_b"); say(g, "работа"); say(g, "Найду")
 go(g, "vegas_strip")
 talk(g, "strip_kid"); say(g, "медной стружке"); say(g, "поговорю")
@@ -116,12 +116,12 @@ g.inventory.add("ядерный элемент", 1)
 talk(g, "boots_engineer"); say(g, "турбина"); say(g, "ядерный элемент"); say(g, "...")
 ok(g.flags.get("boots_rank") == 3 and g.flags.get("boots_turbine"), "турбина поёт ровно — ранг 3")
 talk(g, "boots_rider_b"); say(g, "Ещё работа"); say(g, "Найду")
-ok("расписка Змей за ток" in g.pocket("boots_rider"), "расписка — в кармане у Дасти")
-g.inventory.add("расписка Змей за ток", 1)
+ok("расписка Лис за ток" in g.pocket("boots_rider"), "расписка — в кармане у Дасти")
+g.inventory.add("расписка Лис за ток", 1)
 g.player.skills["speech"] = 70
 talk(g, "boots_rider_b"); say(g, "Расписка"); say(g, "Красноречие"); say(g, "...")
 ok(g.flags.get("boots_rank") == 4 and g.flags.get("dusty_confessed") and any(t[0] == "boots_hand" for t in g.titles()),
-   "Дасти сознался Хэнку — правая рука Сапогов")
+   "Дасти сознался Хэнку — правая рука Кнутов")
 go(g, "vegas_strip")
 talk(g, "judge_sol")
 opts = [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
@@ -138,7 +138,7 @@ talk(g, "boots_rider_b"); say(g, "Вор — Тим"); say(g, "...")
 go(g, "vegas_strip")
 ok(g.flags.get("boots_rank") == 2 and not any(n.npc_id == "strip_kid" for n in g.npcs) and g.karma < 0, "кодекс без жалости — Тима выгнали")
 
-# ===================================================== Змеи
+# ===================================================== Лисы
 g = fresh("snakes", "vegas_den")
 g.flags["palms_secret"] = True
 talk(g, "mother_snake"); say(g, "дело"); say(g, "Агата"); say(g, "...")
@@ -149,18 +149,18 @@ g.player.skills["speech"] = 50
 talk(g, "strip_drunk"); say(g, "двести"); say(g, "Красноречие"); say(g, "...")
 go(g, "vegas_den")
 talk(g, "mother_snake"); say(g, "Фрэнки"); say(g, "...")
-ok(g.flags.get("snakes_rank") == 3 and g.flags.get("frankie_spy"), "Фрэнки стал слушателем у «Лаки 38» — ранг 3")
+ok(g.flags.get("snakes_rank") == 3 and g.flags.get("frankie_spy"), "Фрэнки стал слушателем у «Фортуна-83» — ранг 3")
 talk(g, "mother_snake"); say(g, "нужно родне"); say(g, "Доставлю")
 go(g, "vegas_strip")
 g.player.skills["science"] = 50
 talk(g, "grey_buyer"); say(g, "Наука"); say(g, "отдать"); say(g, "...")
-ok(g.inventory.has("копия схемы ходов") and g.flags.get("rk_s4_delivered"), "посылка Анклаву доставлена — а копия схемы у героя")
+ok(g.inventory.has("копия схемы ходов") and g.flags.get("rk_s4_delivered"), "посылка Эксклаву доставлена — а копия схемы у героя")
 go(g, "vegas_den")
 talk(g, "mother_snake"); say(g, "доставлена"); say(g, "...")
-ok(g.flags.get("snakes_rank") == 4, "правая рука Змей")
+ok(g.flags.get("snakes_rank") == 4, "правая рука Лис")
 go(g, "hub")
 talk(g, "bos_scout"); say(g, "Схема ходов"); say(g, "Мало")
-ok(g.flags.get("bos_vegas_map"), "копия — Братству: Анклав в Вегасе")
+ok(g.flags.get("bos_vegas_map"), "копия — Рыцарству: Эксклав в Вегасе")
 
 # ===================================================== Ладони
 g = fresh("palms", "vegas_library")

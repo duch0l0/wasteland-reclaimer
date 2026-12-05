@@ -1,6 +1,6 @@
 """
 Гудспрингс (tools/build_goodsprings.py) — без окна: «Колокол и мальчик» — мальчик-беглец из культа,
-голоса Создателя, решение посёлка, брат-ловчий у ворот.
+голоса Зодчего, решение посёлка, брат-ловчий у ворот.
 
     .venv/bin/python tests/test_goodsprings.py
 """
@@ -102,7 +102,7 @@ for to in ("goodsprings_doc", "goodsprings_cave"):
     g.dialogue.active_node = None
     goto(g, sorted(next(p for p in g.level.portals if p["to"] == "goodsprings")["tiles"])[0])
 
-# мальчик в салуне: голоса Создателя — наводка на Ниптон
+# мальчик в салуне: голоса Зодчего — наводка на Ниптон
 goto(g, sorted(portal(g, "goodsprings_saloon")["tiles"])[0])
 talk("ezekiel")
 say("голоса")
@@ -115,7 +115,7 @@ g.flags["know_shaw_serum"] = True
 goto(g, sorted(portal(g, "goodsprings")["tiles"])[0])
 goto(g, sorted(portal(g, "goodsprings_doc")["tiles"])[0])
 talk("doc_mitchell")
-say("ВРЭ")
+say("ВНЭ")
 say("Поведу")
 g.dialogue.active_node = None
 goto(g, sorted(portal(g, "goodsprings")["tiles"])[0])

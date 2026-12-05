@@ -1,5 +1,5 @@
 """
-Убежище 15 (tools/build_vault15.py) — без окна: лагерь Шакалов у двери, верхний ярус девяти оставшихся,
+Убежище 30 (tools/build_vault15.py) — без окна: лагерь Шакалов у двери, верхний ярус девяти оставшихся,
 нижний ярус с генераторной.
 
     .venv/bin/python tests/test_vault15.py
@@ -87,7 +87,7 @@ def talk(nid):
 g.enter_location("boneyard")
 fr(g)
 g.sync_story()
-ok("vault15" in g.worldmap.known, "после Боунъярда на карте — Убежище 15")
+ok("vault15" in g.worldmap.known, "после Костницы на карте — Убежище 30")
 g.enter_location("vault15")
 fr(g)
 ok(g.loc.id == "vault15" and any(n.npc_id == "captive_mira" for n in g.npcs), "у двери — лагерь Шакалов и пленница в клетке")
@@ -116,7 +116,7 @@ goto(g, sorted(portal(g, "vault15_lower")["tiles"])[0])
 ok(g.loc.id == "vault15_lower", "нижний ярус")
 for e in g.enemies:
     e.alive = False
-g.inventory.add("предохранитель Vault-Tec", 1)
+g.inventory.add("предохранитель Safe-Tec", 1)
 g.open_terminal("v15_generator")
 g.term_open_entry(1)
 g.close_terminal()
@@ -125,7 +125,7 @@ goto(g, sorted(portal(g, "vault15_atrium")["tiles"])[0])
 g.open_terminal("v15_mainframe")
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("know_vault4"), "сеть убежищ: Убежище 4 на побережье до сих пор отвечает")
+ok(g.flags.get("know_vault4"), "сеть убежищ: Убежище 44 на побережье до сих пор отвечает")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

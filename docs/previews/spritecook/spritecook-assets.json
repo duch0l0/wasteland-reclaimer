@@ -1,0 +1,22 @@
+[
+ {
+  "asset_id": "54cd7025-c743-40ae-93a3-2ac969fee4ec",
+  "sha12": "76ac03a68890",
+  "label": "ref_reed_concept"
+ },
+ {
+  "asset_id": "a03e955a-0a8c-4ea5-b2c7-7d1460e19772",
+  "sha12": "926893ee8896",
+  "label": "ref_fifteen_yard"
+ },
+ {
+  "asset_id": "35c19ad8-d754-4ec3-85b1-5a4d9d213f01",
+  "sha12": "a1c58094b71a",
+  "label": "enclave_hound base (NB2.1, 12 cr)"
+ },
+ {
+  "asset_id": "fbb694b8-c8ce-4564-9e9f-8265b44cac70",
+  "sha12": "d3e7e248ea23",
+  "label": "enclave_hound run SE 8f 640px (20 cr)"
+ }
+]

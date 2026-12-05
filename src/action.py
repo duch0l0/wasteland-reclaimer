@@ -30,6 +30,7 @@ from collections import deque
 import pygame
 
 from . import settings as S
+from . import creature_battle as battle
 from .combat import tile_of, rect_pos_for_tile, has_los, voice_of, death_voice_of
 
 T = S.TILE
@@ -235,17 +236,18 @@ class ActionMode:
         g.audio.play(f"{gun.snd}_hit", fx, volume=0.6)
         e.flash_ms = 70                         # вспыхивает
         g.gore.hit(g.level, e.rect, (e.rect.centerx - math.cos(a) * 40, e.rect.centery - math.sin(a) * 40),
-                   "ranged", crit=gun.pellets > 1, kill=not e.alive, delay_ms=0)
+                   "ranged", crit=gun.pellets > 1, kill=not e.alive, delay_ms=0, target=e)
         if gun.knock and e.alive:   # дробь отбрасывает
             self._move(e, math.cos(a) * gun.knock, math.sin(a) * gun.knock)
         if e.alive:
-            e.anim.play_once("hit")
+            e.anim.play_once("hit_heavy" if battle.actor_id(e) and dmg*4>=e.max_hp else "hit")
             if random.random() < 0.35:
                 g.audio.play(f"{voice_of(e)}_hurt", fx, volume=0.6)
         else:
             g.audio.play(death_voice_of(e), fx, volume=0.8)
             fly = 22 + gun.knock * 2.5              # тело отлетает по направлению выстрела
             e.death_push = (math.cos(a) * fly, math.sin(a) * fly)
+            battle.death(e, "riddled" if gun.pellets>1 else "")
             g.on_enemy_killed(e)
             self._on_kill(e)
 

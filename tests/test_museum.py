@@ -1,5 +1,5 @@
 """
-Музей Сфинкса в Боунъярде (docs/city_plan.md, этап 2): находки из пустоши — в экспонаты, у каждой своя табличка;
+Музей Сфинкса в Костнице (docs/city_plan.md, этап 2): находки из пустоши — в экспонаты, у каждой своя табличка;
 три — премия, пять — звание попечителя и ключ от запасника; витрины появляются у музея.
 
     .venv/bin/python tests/test_museum.py
@@ -98,7 +98,7 @@ talk(g, "sphinx")
 opts = [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
 ok(not any("экспонат" in o for o in opts), "без находок — нечего дарить")
 g.dialogue.active_node = None
-for it in ("амбра", "записка петунии", "инопланетная батарея", "свисток спасателя", "рисунок углём"):
+for it in ("амбра", "записка из гондолы", "звёздная батарея", "свисток спасателя", "рисунок углём"):
     g.inventory.add(it, 1)
 c0 = g.inventory.count("крышки")
 talk(g, "sphinx"); say(g, "экспонат"); say(g, "Амбра"); say(g, "..."); say(g, "Бывай")
@@ -107,7 +107,7 @@ ok(g.flags.get("museum_count") == 1 and not g.inventory.has("амбра") and g.
 fr(g)
 statues = [o for o in g.level.objects if o.get("changed")]
 ok(len(statues) == 1, "у музея появилась первая витрина")
-for name in ("Записка петунии", "Инопланетная батарея"):
+for name in ("Записка гондола", "звёздная батарея"):
     talk(g, "sphinx"); say(g, "экспонат"); say(g, name); say(g, "..."); say(g, "Бывай")
 talk(g, "sphinx"); say(g, "коллекция"); say(g, "Три экспоната"); say(g, "Спасибо")
 ok(g.flags.get("museum_prize3") and g.inventory.count("стимулятор") >= 2, "три экспоната — набор юного натуралиста")

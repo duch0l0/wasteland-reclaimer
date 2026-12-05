@@ -180,8 +180,8 @@ def finale(g, path):
     ok(g.loc.id == "baker7", "спуск в «Бейкер-7»")
     for e in g.enemies:
         e.alive = False
-    sealed = next(c for c in g.level.containers if c["name"] == "контейнер ВРЭ")
-    ok(sealed.get("requires") is not None, "контейнеры ВРЭ опломбированы")
+    sealed = next(c for c in g.level.containers if c["name"] == "контейнер ВНЭ")
+    ok(sealed.get("requires") is not None, "контейнеры ВНЭ опломбированы")
     t = next(t for t in g.level.terminals if t["id"] == "baker7_log")
     stand_near(g, t["tiles"])
     g.handle_key(pygame.K_e)
@@ -343,7 +343,7 @@ talk(g, "amos")
 say(g, "Иди")
 fr(g, 2)
 text = finale(g, "steel")
-ok("паладина" in text, "финал Стали: Братство запомнило")
+ok("паладина" in text, "финал Стали: Рыцарство запомнило")
 
 # ============================================================ Тобиас и самогон
 print("— Тобиас")

@@ -1,6 +1,6 @@
 """
 Остров Санта-Каталина (tools/build_catalina.py) — без окна: Авалон, который не знает о войне: «чума», дань «флоту»
-(Анклаву), правда старейшины Моры, сигнал с маяка, лодка Джуда.
+(Эксклаву), правда старейшины Моры, сигнал с маяка, лодка Джуда.
 
     .venv/bin/python tests/test_catalina.py
 """
@@ -96,7 +96,7 @@ def talk(nid):
 
 g.flags["know_catalina"] = True
 g.sync_story()
-ok("catalina" in g.worldmap.known, "Анклав проговорился про остров — он на карте")
+ok("catalina" in g.worldmap.known, "Эксклав проговорился про остров — он на карте")
 g.enter_location("catalina")
 fr(g)
 ok(g.loc.id == "catalina" and len(g.npcs) >= 8, "Авалон: пляж, причал, рыбный рынок, дома")
@@ -110,12 +110,12 @@ g.open_terminal("catalina_radio")
 g.term_open_entry(0)
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("know_ct_lie") and g.flags.get("know_ct_tribute"), "радио 2077 года и эфир Анклава: «флот» — это Анклав")
+ok(g.flags.get("know_ct_lie") and g.flags.get("know_ct_tribute"), "радио 2077 года и эфир Эксклава: «флот» — это Эксклав")
 goto(g, sorted(portal(g, "catalina")["tiles"])[0])
 goto(g, sorted(portal(g, "catalina_casino")["tiles"])[0])
 talk("elder_mora")
 say("«Флот»")
-say("Анклав")
+say("Эксклав")
 say("маяка")
 ok(g.flags.get("ct_tribute_stop_ask"), "Мора: ни одного ребёнка больше")
 g.dialogue.active_node = None
@@ -128,7 +128,7 @@ g.open_terminal("catalina_radio")
 idx = next(k for k, (_, e) in enumerate(g.term_entries()) if "чумы" in e.get("label", ""))
 g.term_open_entry(idx)
 g.close_terminal()
-ok(g.flags.get("ct_tribute_stopped"), "сигнал «чума» — корабль Анклава больше не придёт за данью")
+ok(g.flags.get("ct_tribute_stopped"), "сигнал «чума» — корабль Эксклава больше не придёт за данью")
 goto(g, sorted(portal(g, "catalina")["tiles"])[0])
 goto(g, sorted(portal(g, "catalina_cove")["tiles"])[0])
 ok(g.loc.id == "catalina_cove", "грот с обломками корабля")

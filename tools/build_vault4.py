@@ -1,12 +1,12 @@
 """
-Убежище 4 (сериал Fallout): учёные Vault-Tec и их потомки до сих пор живут внутри и «исследуют мутации».
-Сюда ушли 8 контейнеров ВРЭ. Второй акт. Сценарий — docs/story.md, раздел 16.
+Убежище 44 (сериал Fallout): учёные Safe-Tec и их потомки до сих пор живут внутри и «исследуют мутации».
+Сюда ушли 8 контейнеров ВНЭ. Второй акт. Сценарий — docs/story.md, раздел 16.
 
-  vault4         «Убежище 4» (48×34): прибрежные холмы, дверь-шестерня в склоне, интерком у двери;
+  vault4         «Убежище 44» (48×34): прибрежные холмы, дверь-шестерня в склоне, интерком у двери;
                  у подножия — пустой фургон культа и следы: кто-то уже стучался.
-  vault4_upper   «Убежище 4: жилой ярус»: чистый, светлый — атриум с оранжереей, класс, столовая,
+  vault4_upper   «Убежище 44: жилой ярус»: чистый, светлый — атриум с оранжереей, класс, столовая,
                  кабинет смотрительницы; жители, в том числе мирные мутанты.
-  vault4_lower   «Убежище 4: нижний ярус»: лаборатория — колбы, клетки, хранилище ВРЭ;
+  vault4_lower   «Убежище 44: нижний ярус»: лаборатория — колбы, клетки, хранилище ВНЭ;
                  то, что вышло из «исследований», бродит по коридорам.
 
 Наборы: wasteland-laboratory (wlab), nuclear-bunker (nbunk), post-apocalyptic-wasteland-survival-farm (wfarm),
@@ -18,7 +18,7 @@ import json
 from citykit import City, CityMap
 from vaultkit import Lamps
 
-city = City("vault4", "Убежище 4")
+city = City("vault4", "Убежище 44")
 LM = Lamps(city)
 
 
@@ -78,7 +78,7 @@ LWALL = "pk:pmall/pmall_w3_10"
 
 # ================================================================ поверхность
 W, H = 48, 34
-sf = CityMap(city, "vault4", "Убежище 4", W, H, start=(1, 26), seed=161, music="desert", world_pos=(720, 1380), night=[150, 140, 140])
+sf = CityMap(city, "vault4", "Убежище 44", W, H, start=(1, 26), seed=161, music="desert", world_pos=(720, 1380), night=[150, 140, 140])
 sf.floor_code("s", *SAND)
 sf.floor_code("g", *GRAVEL)
 sf.paint("s", 0, 0, W - 1, H - 1)
@@ -92,7 +92,7 @@ sf.reserve(0, 24, 6, 28)
 sf.put("x_vault_door4", 22, 6, check=False, allow_reserved=True)
 sf.put("x_vault_sign4", 26, 9)
 sf.terminal(18, 10, "v4_intercom")                       # интерком у двери: «Всё хорошо. Как погода?»
-sf.portal([(23, 8), (24, 8)], "vault4_upper", (20, 6), "Убежище 4",
+sf.portal([(23, 8), (24, 8)], "vault4_upper", (20, 6), "Убежище 44",
           requires={"flag": "v4_open", "msg": "Дверь-шестерня закрыта. На интеркоме мигает зелёная лампочка: внутри кто-то слушает."})
 sf.reserve(21, 9, 24, 13)
 # пустой фургон культа у подножия: культ уже стучался в эту дверь
@@ -117,7 +117,7 @@ print("обжито sf:", sf.dress_empty([
 
 # ================================================================ жилой ярус
 W, H = 46, 36
-up = CityMap(city, "vault4_upper", "Убежище 4: жилой ярус", W, H, start=(20, 6), seed=162, interior=True, music="lab", night=[125, 128, 112])
+up = CityMap(city, "vault4_upper", "Убежище 44: жилой ярус", W, H, start=(20, 6), seed=162, interior=True, music="lab", night=[125, 128, 112])
 up.floor_code("F", *PLATES)
 up.floor_code("T", *TILE_W)
 up.floor_code("g", *GRASS)
@@ -181,7 +181,7 @@ up.reserve(28, 32, 30, 34)
 
 # ================================================================ нижний ярус — лаборатория
 W, H = 48, 36
-lw = CityMap(city, "vault4_lower", "Убежище 4: нижний ярус", W, H, start=(6, 5), seed=163, interior=True, music="vats", night=[70, 84, 80])
+lw = CityMap(city, "vault4_lower", "Убежище 44: нижний ярус", W, H, start=(6, 5), seed=163, interior=True, music="vats", night=[70, 84, 80])
 lw.floor_code("F", *GRATE)
 lw.floor_code("T", *TILE_W)
 lw.wall_code("W", LWALL)
@@ -189,7 +189,7 @@ lw.wall_code("B", "pk:nbunk/nbunk_w3_08")
 lw.wall_code("S", "pk:nbunk/nbunk_w3_18")
 lw.room(1, 1, 16, 35, "W", "F")                       # коридор с клетками
 lw.room(16, 1, 47, 18, "B", "T")                      # лаборатория
-lw.room(16, 18, 47, 35, "S", "F")                     # хранилище ВРЭ
+lw.room(16, 18, 47, 35, "S", "F")                     # хранилище ВНЭ
 lw.props.append(["x_ladder", 6, 4])
 lw.portal([(6, 4)], "vault4_upper", (29, 34), "Наверх, в атриум")
 lw.reserve(4, 4, 9, 7)
@@ -212,7 +212,7 @@ for x in (19, 25, 31):
     lw.put(LAB_DESK, x, 13)
 lw.put(ARM, 38, 10)
 lw.terminal(43, 13, "v4_lab")
-# хранилище: большие колбы, одна разбита; армейские ящики — контейнеры ВРЭ; знак биологической опасности
+# хранилище: большие колбы, одна разбита; армейские ящики — контейнеры ВНЭ; знак биологической опасности
 for i, x in enumerate((19, 23, 27)):
     lw.put(BIG_TUBES[i], x, 22)
 for x, y in ((34, 22), (38, 22), (34, 27), (38, 27)):
@@ -265,5 +265,5 @@ LM.doors(up)
 LM.doors(lw)
 city.save(gap_exempt=("v4_mutant", "v4_gardener"))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["vault4"].update({"world_name": "Убежище 4", "discover": True})
+L["vault4"].update({"world_name": "Убежище 44", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

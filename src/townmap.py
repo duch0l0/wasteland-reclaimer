@@ -137,7 +137,7 @@ def _wall_faces(style):
             pygame.draw.rect(t, (86, 96, 110), (0, 0, T, 14))
             for x in range(0, T, 12):                           # панели с рёбрами
                 t.fill((56, 62, 72), (x, 14, 2, T - 14))
-            for x in range(0, T, 8):                            # жёлто-синяя полоса Vault-Tec
+            for x in range(0, T, 8):                            # жёлто-синяя полоса Safe-Tec
                 t.fill((226, 186, 52) if (x // 8) % 2 == 0 else (44, 80, 150), (x, 30, 8, 5))
             t.fill((30, 32, 38), (0, T - 4, T, 4))
         elif style == "drain":

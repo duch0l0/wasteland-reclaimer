@@ -282,7 +282,7 @@ def align_weapon(img, drawing, phase, angle, painted, grip):
     return registered
 
 
-def render():
+def render(base_only=False):
     OUT.mkdir(parents=True,exist_ok=True)
     sheets={}
     fw, fh = motion.FRAME_SIZE
@@ -304,11 +304,11 @@ def render():
 
     for col in range(motion.WALK + 1):
         phase = None if col == 0 else tau * (col - 1) / motion.WALK
-        mesh = model(phase)
+        mesh = None if base_only else model(phase)
         for row, d in enumerate(DIRS):
-            faces = project(mesh, row * pi / 4)
+            faces = [] if base_only else project(mesh, row * pi / 4)
             painted = drawings[row].frame(phase)
-            for layer in sorted({f[1] for f in faces}):
+            for layer in (["base"] if base_only else sorted({f[1] for f in faces})):
                 if layer == "base":
                     img = painted
                 else:
@@ -347,4 +347,4 @@ def render():
 
 
 if __name__ == "__main__":
-    render()
+    render(base_only="--base-only" in sys.argv)

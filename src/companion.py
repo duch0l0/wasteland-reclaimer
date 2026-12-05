@@ -17,7 +17,7 @@ T = S.TILE
 ALLIES = {
     "lira": {"id": "lira", "name": "Лира", "npc": "lira_baker", "sprite_npc": "blondie", "art_home": "ruins", "hp": 60, "damage": 9, "skill": 75,
              "ai": "ranged", "range": 8, "ap": 9, "ac": 18, "sequence": 9, "hitbox": (28, 32),
-             "hit_verb": "стреляет из лазерного пистолета Братства"},
+             "hit_verb": "стреляет из лазерного пистолета Рыцарства"},
     "punk": {"id": "punk", "name": "Панк", "npc": "loner_baker", "sprite_npc": "loner", "art_home": "ruins", "hp": 55, "damage": 11, "skill": 70,
              "ai": "melee", "range": 1, "ap": 10, "ac": 14, "sequence": 10, "hitbox": (28, 32),
              "hit_verb": "бьёт трубой с размаху"},
@@ -27,7 +27,7 @@ ALLIES = {
     "cobbs": {"id": "cobbs", "name": "Капрал Коббс", "npc": "cobbs", "sprite_npc": "cobbs", "hp": 70, "damage": 10, "skill": 85,
               "ai": "ranged", "range": 9, "ap": 8, "ac": 16, "sequence": 8, "hitbox": (28, 32),
               "hit_verb": "бьёт из винтовки без промаха — как учили в семьдесят седьмом"},
-    "cooper": {"id": "cooper", "name": "Купер Говард", "npc": "cooper", "sprite_npc": "cooper", "hp": 80, "damage": 14, "skill": 90,
+    "cooper": {"id": "cooper", "name": "Бондарь", "npc": "cooper", "sprite_npc": "cooper", "hp": 80, "damage": 14, "skill": 90,
                "ai": "ranged", "range": 9, "ap": 10, "ac": 18, "sequence": 11, "hitbox": (28, 32),
                "hit_verb": "стреляет из револьвера, не вынимая сигарету изо рта"},
 }
@@ -127,7 +127,7 @@ def _update_one(game, c, dt_ms):
     target = pygame.Vector2(rect_pos_for_tile(c, path[0]))
     pos = pygame.Vector2(c.rect.topleft)
     delta = target - pos
-    step = SPEED * dt_ms / 1000
+    step = SPEED * dt_ms / 1000 * (S.ISO_SPEED_K if getattr(game.level, "iso", False) else 1)
     c.anim.face(delta.x, delta.y)
     c.anim.set_action("walk")
     if delta.length() <= step:

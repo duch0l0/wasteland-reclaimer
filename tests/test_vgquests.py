@@ -1,6 +1,6 @@
 """
-Вегас: «Лёгкие Шпоры» (вода Зайзикса как лекарство, наследник Сапогов), «Монета судьи» (свинец под орлом,
-карман крупье Змей), «Человек, который сидит и играет» (напёрстки Матери-Змеи) — улики, навыки, связь с Джанктауном и Зайзиксом.
+Вегас: «Лёгкие Шпоры» (вода Зайзикса как лекарство, наследник Кнутов), «Монета судьи» (свинец под орлом,
+карман крупье Лис), «Человек, который сидит и играет» (напёрстки Матери-Лисы) — улики, навыки, связь с Хламтауном и Зайзиксом.
 
     .venv/bin/python tests/test_vgquests.py
 """
@@ -149,7 +149,7 @@ g = fresh()
 talk(g, "boots_rider_c"); say(g, "Что с Хэнком"); say(g, "вылечить"); say(g, "Схожу")
 g.inventory.add("подкова Шпоры", 1)
 talk(g, "hank_spur"); say(g, "Вот твоя подкова"); say(g, "Слушаю"); say(g, "Принесу")
-ok(g.flags.get("boots_job1") and not g.flags.get("boots_member"), "Хэнк принял подкову — герой не Сапог")
+ok(g.flags.get("boots_job1") and not g.flags.get("boots_member"), "Хэнк принял подкову — герой не Кнут")
 talk(g, "hank_spur"); say(g, "Кто поведёт"); say(g, "Ред"); say(g, "...")
 ok(g.flags.get("hank_heir_red") and g.stage("sq_hank") == 100, "наследник назван по подкове — квест закрыт без фракции")
 
@@ -159,7 +159,7 @@ talk(g, "strip_kid"); say(g, "главный"); say(g, "всегда прав");
 ok(g.stage("sq_coin") == 10, "Тим: семь решек подряд")
 talk(g, "judge_sol"); say(g, "монету"); say(g, "десять раз"); say(g, "..."); say(g, "Верну")
 ok(g.stage("sq_coin") == 50 and g.inventory.has("фальшивая монета"), "десять решек — монета фальшивая")
-ok("монета судьи Сола" in g.pocket("den_dealer"), "настоящая — в кармане крупье Змей")
+ok("монета судьи Сола" in g.pocket("den_dealer"), "настоящая — в кармане крупье Лис")
 go(g, "vegas_den")
 g.player.skills["speech"] = 70
 talk(g, "den_dealer"); say(g, "Монета судьи"); say(g, "Красноречие"); say(g, "...")
@@ -171,12 +171,12 @@ ok(g.flags.get("coin_returned") and g.stage("sq_coin") == 100, "семь при�
 g = fresh("vegas_strip")
 g.flags["dice_exposed"] = True
 talk(g, "strip_kid"); say(g, "главный"); say(g, "всегда прав"); say(g, "Проверю")
-talk(g, "judge_sol"); say(g, "монету"); say(g, "кости Гизмо"); say(g, "Верну")
+talk(g, "judge_sol"); say(g, "монету"); say(g, "кости Брико"); say(g, "Верну")
 go(g, "vegas_den")
 talk(g, "mother_snake"); say(g, "Судья знает"); say(g, "По рукам")
-ok(g.flags.get("coin_sold") and g.karma < 0, "опыт с костями Гизмо помог — но тайну продал Змеям")
+ok(g.flags.get("coin_sold") and g.karma < 0, "опыт с костями Брико помог — но тайну продал Лисам")
 
-# ---- «Монета судьи»: второй путь без денег и без Красноречия — услуга Матери-Змее
+# ---- «Монета судьи»: второй путь без денег и без Красноречия — услуга Матери-Лисе
 g = fresh("vegas_strip")
 g.player.skills["speech"] = 20
 talk(g, "strip_kid"); say(g, "главный"); say(g, "всегда прав"); say(g, "Проверю")
@@ -184,7 +184,7 @@ talk(g, "judge_sol"); say(g, "монету"); say(g, "десять раз"); say
 go(g, "vegas_den")
 talk(g, "mother_snake"); say(g, "Монета у твоего крупье"); say(g, "Проведу")
 ok(g.inventory.has("монета судьи Сола") and g.flags.get("coin_from_mother") and g.flags.get("snakes_job1_taken")
-   and not g.inventory.has("фальшивая монета"), "монета вернулась за услугу — долг Змеям, не двести крышек")
+   and not g.inventory.has("фальшивая монета"), "монета вернулась за услугу — долг Лисам, не двести крышек")
 g.dialogue.active_node = None
 talk(g, "mother_snake")
 ok(not any("Судья знает" in g.dialogue.option_label(o) for o in g.dialogue.visible_options()),
@@ -211,9 +211,9 @@ ok(g.dialogue.active_node == "ml_free", "Мило больше не играет
 g = fresh("vegas_snakes")
 talk(g, "snake_gambler"); say(g, "выиграть"); say(g, "Сколько"); say(g, "придумаю")
 go(g, "vegas_boots")
-talk(g, "boots_rider_b"); say(g, "Сапоги возьмут"); say(g, "...")
+talk(g, "boots_rider_b"); say(g, "Кнуты возьмут"); say(g, "...")
 go(g, "vegas_snakes")
-ok(g.flags.get("milo_boots") and not any(n.npc_id == "snake_gambler" for n in g.npcs), "Мило ушёл к Сапогам")
+ok(g.flags.get("milo_boots") and not any(n.npc_id == "snake_gambler" for n in g.npcs), "Мило ушёл к Кнутам")
 
 g = fresh("vegas_snakes")
 g.flags["gambler_eaten"] = True

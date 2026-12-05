@@ -73,7 +73,7 @@ class CtxMenuMixin:
                             ("Осмотреть", lambda: self.look_at_box(what))]
                 else:
                     doc = what["id"].startswith("doc:")
-                    title = "доска объявлений" if doc else "терминал RobCo"
+                    title = "доска объявлений" if doc else "терминал AutoCo"
                     acts = [("Читать" if doc else "Включить", lambda: self._go_to(near, lambda: self.open_terminal(what["id"])))]
             else:
                 title = "дверь"

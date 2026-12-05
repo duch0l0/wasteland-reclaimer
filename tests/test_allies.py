@@ -92,14 +92,14 @@ def fresh(ally, lid="hub"):
 g = fresh("lira")
 g.enter_location("hub"); g.slides = None
 wait_voice(g)
-ok(g.flags.get("ally_said_lira_hub") and any("Разведчица у колодца" in l for l in g.log_lines), "Лира в Хабе: разведчица у колодца — наша")
+ok(g.flags.get("ally_said_lira_hub") and any("Разведчица у колодца" in l for l in g.log_lines), "Лира в Узле: разведчица у колодца — наша")
 n = sum("Разведчица у колодца" in l for l in g.log_lines)
 g.enter_location("hub"); g.slides = None
 wait_voice(g)
-ok(sum("Разведчица у колодца" in l for l in g.log_lines) == n, "второй раз о Хабе не говорит")
+ok(sum("Разведчица у колодца" in l for l in g.log_lines) == n, "второй раз о Узле не говорит")
 g.enter_location("vault22_living"); g.slides = None
 wait_voice(g)
-ok(g.flags.get("ally_said_lira_vault"), "Убежище — по префиксу: «Vault-Tec строил клетки»")
+ok(g.flags.get("ally_said_lira_vault"), "Убежище — по префиксу: «Safe-Tec строил клетки»")
 
 # ---- отклик на поступок
 g.flags["karl_home"] = True

@@ -1,17 +1,17 @@
 """
-Некрополь — город гулей в руинах Бейкерсфилда (Fallout 1, за сорок лет до Выходца из Убежища).
+Мертвоград — город гулей в руинах Бейкерсфилда (Fallout 1, за сорок лет до Выходца из Убежища).
 Второй акт. Сценарий — docs/story.md, раздел 12.
 
-  necropolis        «Некрополь» (80×60): бульвар через руины, высотки без стёкол, остовы машин;
-                    на севере — Зал Мёртвых (бывшая мэрия, дворец Сета), на северо-востоке — развалины
+  necropolis        «Мертвоград» (80×60): бульвар через руины, высотки без стёкол, остовы машин;
+                    на севере — Зал Покоя (бывшая мэрия, дворец Тифона), на северо-востоке — развалины
                     с дикими гулями и спуск в метро, на юго-западе — кладбище, на юге — Водораздел
                     (насос, на котором живёт город), на юго-востоке — рынок под эстакадой.
-  necropolis_hall   Зал Мёртвых: тронный зал Сета, его покои с архивом, казарма стражи.
+  necropolis_hall   Зал Покоя: тронный зал Тифона, его покои с архивом, казарма стражи.
   necropolis_cobbs  квартира капрала Коббса: календари, на которых везде один и тот же год.
   necropolis_under  подземка: рынок гулей на платформе метро, канализация с дикими гулями,
-                    в конце — полуоткрытая дверь Убежища 12.
-  vault12           Убежище 12: дверь, которая нарочно не закрылась; атриум, жилой ярус,
-                    кабинет смотрителя, водоочистка — откуда сорок лет назад вынесли водяной чип.
+                    в конце — полуоткрытая дверь Убежища 24.
+  vault12           Убежище 24: дверь, которая нарочно не закрылась; атриум, жилой ярус,
+                    кабинет смотрителя, водоочистка — откуда сорок лет назад вынесли фильтр-контроллер.
 
 Наборы: zombie-city DLC (zcity), undead-graveyard (grave), medieval-sewer (sewer),
 underground-survivor-camp (ucamp), cult-temple (cult), nuclear-bunker (nbunk).
@@ -22,7 +22,7 @@ import json
 from citykit import City, CityMap
 from vaultkit import Lamps
 
-city = City("necropolis", "Некрополь")
+city = City("necropolis", "Мертвоград")
 LM = Lamps(city)
 
 
@@ -105,7 +105,7 @@ PIPES_B = P("nc_pipes_b", "pk:zcity/zcity_4_120", foot=[2, 1])
 CRATES = P("nc_crates", "pk:ucamp/ucamp_2_087", search="crate", title="ящик")
 WORKTABLE = P("nc_worktable", "pk:ucamp/ucamp_2_016", foot=[2, 1])
 
-# зал Сета
+# зал Тифона
 ALTAR = P("nc_set_dais", "pk:cult/cult_2_045", foot=[2, 1], sight=True)
 ALTAR_B = P("nc_set_table", "pk:cult/cult_2_046", foot=[2, 1])
 STATUES = [P("nc_statue", "pk:cult/cult_2_094"), P("nc_statue_b", "pk:cult/cult_2_121")]
@@ -140,9 +140,9 @@ VAULT_FL = ["pk:nbunk/p2/4,8,1,1"]
 WATER = ["pk:sewer/p1/10,1,1,1"]
 
 
-# ================================================================ Некрополь
+# ================================================================ Мертвоград
 W, H = 80, 60
-nc = CityMap(city, "necropolis", "Некрополь", W, H, start=(1, 29), seed=121, music="vats", world_pos=(1200, 1090))
+nc = CityMap(city, "necropolis", "Мертвоград", W, H, start=(1, 29), seed=121, music="vats", world_pos=(1200, 1090))
 nc.floor_code("r", *RUBBLE_FL)
 nc.floor_code("p", *WALK)
 nc.floor_code("d", *DIRT)
@@ -155,19 +155,19 @@ nc.paint("a", 0, 28, W - 1, 31)                       # бульвар чере�
 for _x in range(0, W, 4):
     nc.ground[29][_x] = nc.ground[29][_x + 1] = "h"          # осевая — штрихи
 nc.paint("p", 36, 19, 43, 57)                         # тротуары проспекта
-nc.paint("a", 38, 19, 41, 57)                         # проспект: от Зала Мёртвых к Водоразделу
+nc.paint("a", 38, 19, 41, 57)                         # проспект: от Зала Покоя к Водоразделу
 for _y in range(21, 57, 4):
     nc.ground[_y][39] = nc.ground[_y + 1][39] = "v"         # осевая проспекта
 nc.paint("d", 3, 37, 32, 56)                          # кладбище — за оградой со всех сторон
 nc.paint("s", 46, 40, 64, 56)                         # площадь Водораздела
-nc.paint("s", 30, 19, 49, 22)                         # паперть Зала Мёртвых: каменная площадка перед фасадом
+nc.paint("s", 30, 19, 49, 22)                         # паперть Зала Покоя: каменная площадка перед фасадом
 nc.paint("p", 2, 23, 34, 25)                          # тротуар под высотками
 nc.crisp = True                                       # мощёный город: край мостовой чёткий, без «дыма» размытия
 nc.exits = [(0, y) for y in range(28, 32)]
 nc.reserve(0, 27, W - 1, 32)
 nc.reserve(37, 19, 42, 57)
 
-# север: Зал Мёртвых — бывшая мэрия; по бокам статуи, у дверей — стража Сета
+# север: Зал Покоя — бывшая мэрия; по бокам статуи, у дверей — стража Тифона
 nc.building(28, 3, 24, 16, "metal", south=(10,))
 nc.reserve(38, 19, 39, 21)
 nc.put(STATUES[0], 33, 20)
@@ -234,9 +234,9 @@ nc.put(GRAVE_LAMP, 19, 40)
 nc.put(GRAVE_LAMP, 13, 50)
 nc.put(DEAD_TREES[0], 8, 38)
 nc.put(DEAD_TREES[1], 22, 38)
-nc.box(OPEN_GRAVE, 23, 55, "разрытая могила", {"жетон Vault-Tec": 1})
+nc.box(OPEN_GRAVE, 23, 55, "разрытая могила", {"жетон Safe-Tec": 1})
 
-# юг: Водораздел — насос на водяном чипе Убежища 12, баки, очередь гулей; люк в подземку
+# юг: Водораздел — насос на фильтр-контроллере Убежища 24, баки, очередь гулей; люк в подземку
 nc.hwall(["chain_a", "chain_b", "chain_c"], 46, 64, 39, gaps=(46, 47))
 nc.put(PUMP_BIG, 53, 42)
 nc.put(TANKS, 57, 43)
@@ -288,7 +288,7 @@ for x, y in ((14, 33), (22, 25), (58, 25), (66, 33)):
     nc.maybe(ROAD_SIGNS[(x + y) % 2], x, y, allow_reserved=True)
 for x, y in ((44, 24), (62, 24), (18, 32)):
     nc.maybe(BARRIER[(x + y) % 2], x, y, allow_reserved=True)
-# паперть Зала Мёртвых: ряд урн-светильников, коленопреклонённые статуи, кованая ограда по краям, знамёна — место для церемоний
+# паперть Зала Покоя: ряд урн-светильников, коленопреклонённые статуи, кованая ограда по краям, знамёна — место для церемоний
 for x in (30, 34, 44, 48):
     nc.maybe(GRAVE_LAMP, x, 19, allow_reserved=True)
 nc.hwall(FENCE, 29, 33, 22, gaps=(33,))
@@ -305,20 +305,20 @@ nc.scatter(RUBBLE_S + ["r_trash", "r_bones"], 44, 34, 64, 38, 4)
 nc.scatter(BONES, 4, 40, 31, 55, 6)
 
 
-# ================================================================ Зал Мёртвых
-hl = CityMap(city, "necropolis_hall", "Зал Мёртвых", 36, 26, start=(17, 24), seed=122, interior=True, music="vats")
+# ================================================================ Зал Покоя
+hl = CityMap(city, "necropolis_hall", "Зал Покоя", 36, 26, start=(17, 24), seed=122, interior=True, music="vats")
 hl.floor_code("F", "pk:hotel/hotel_f1_23")                          # мрамор тронного зала
 hl.floor_code("C", *WOOD)
 hl.wall_code("W", "pk:zcity/zcity_w1_15")
 hl.room(1, 1, 26, 25, "W", "F")                      # тронный зал
-hl.room(26, 1, 35, 13, "W", "C")                     # покои Сета
+hl.room(26, 1, 35, 13, "W", "C")                     # покои Тифона
 hl.room(26, 13, 35, 25, "W", "F")                    # казарма стражи
 hl.opening(17, 25, 18, 25, "F")
-nc.portal([(38, 18), (39, 18)], "necropolis_hall", (17, 23), "Зал Мёртвых")
+nc.portal([(38, 18), (39, 18)], "necropolis_hall", (17, 23), "Зал Покоя")
 hl.portal([(17, 25), (18, 25)], "necropolis", (38, 20), "На проспект")
 hl.opening(26, 7, 26, 8, "C")
 hl.opening(26, 19, 26, 20, "F")
-# помост Сета у северной стены, по бокам знамёна и свечи; колонны вдоль зала
+# помост Тифона у северной стены, по бокам знамёна и свечи; колонны вдоль зала
 hl.put(ALTAR, 12, 5)
 hl.put(BANNERS[0], 9, 3)
 hl.put(BANNERS[1], 16, 3)
@@ -327,7 +327,7 @@ hl.put(CANDELABRA, 15, 6)
 for y in (9, 13, 17, 21):
     hl.put(PILLAR, 4, y)
     hl.put(PILLAR, 23, y)
-    hl.put(CANDELABRA, 5, y)                             # у каждой колонны — свечи: Сет не любит темноты
+    hl.put(CANDELABRA, 5, y)                             # у каждой колонны — свечи: Тифон не любит темноты
     hl.put(CANDELABRA, 22, y)
 hl.put(BANNERS[0], 3, 3)
 hl.put(BANNERS[1], 24, 3)
@@ -347,8 +347,8 @@ hl.put(SHELVES[0], 28, 4)
 hl.put(SHELVES[1], 30, 4)
 hl.terminal(33, 6, "set_ledger")
 hl.put(ALTAR_B, 29, 9)
-hl.box(CHEST, 33, 10, "сундук Сета", {"крышки": 180, "стимулятор": 2},
-       requires={"item": "отмычка", "msg": "Сундук Сета. Замок довоенный, крепкий."}, owner="set")
+hl.box(CHEST, 33, 10, "сундук Тифона", {"крышки": 180, "стимулятор": 2},
+       requires={"item": "отмычка", "msg": "Сундук Тифона. Замок довоенный, крепкий."}, owner="set")
 # казарма: койки вдоль стен, оружейный стол
 hl.put(COT, 28, 16)
 hl.put(COT, 28, 23)
@@ -379,7 +379,7 @@ cb.npcs += [["cobbs", 15, 8]]
 
 # ================================================================ подземка
 W, H = 64, 40
-un = CityMap(city, "necropolis_under", "Подземка Некрополя", W, H, start=(4, 5), seed=124, interior=True, music="caves")
+un = CityMap(city, "necropolis_under", "Подземка Мертвограда", W, H, start=(4, 5), seed=124, interior=True, music="caves")
 un.floor_code("F", *WALK)
 un.floor_code("T", "pk:zcity/zcity_f1_21")                          # плитка платформы — отличается от рынка
 un.floor_code("Y", "pk:nbunk/p2/4,8,1,1")                           # служебные проходы
@@ -390,7 +390,7 @@ un.wall_code("W", "pk:zcity/zcity_w1_15")
 un.wall_code("K", "pk:zcity/zcity_w2_03")
 un.water_codes = ("~",)
 un.room(1, 1, 42, 24, "W", "F")                      # платформа метро — рынок гулей
-un.room(42, 1, 63, 39, "K", "S")                     # канализация к Убежищу 12
+un.room(42, 1, 63, 39, "K", "S")                     # канализация к Убежищу 24
 un.room(1, 24, 42, 39, "K", "S")                     # старый тоннель — ночлежка
 un.opening(42, 18, 42, 20, "S")
 un.opening(20, 24, 21, 26, "S")
@@ -450,7 +450,7 @@ un.put(CAMPFIRE, 20, 33)
 un.put(BARREL, 36, 28)
 un.put(TIRE_PILE, 38, 35)
 un.npcs += [["under_ghoul_c", 16, 35]]
-# канализация: трубы, решётки, дикие гули у шлюза; в конце — дверь Убежища 12
+# канализация: трубы, решётки, дикие гули у шлюза; в конце — дверь Убежища 24
 un.put(SEWER_OUTLET, 50, 3, force=True, check=False)        # выпуск прямо над каналом: вода течёт из трубы в русло
 un.put(SEWER_GATE, 58, 4)
 un.put(SEWER_RUBBLE[0], 45, 28)
@@ -458,8 +458,8 @@ un.put(SEWER_RUBBLE[1], 56, 14)
 un.enemies += [["feral", 47, 26], ["feral", 56, 18], ["feral", 59, 27], ["radroach", 46, 12], ["radroach", 55, 6]]
 un.put("x_vault_gear12", 56, 36)
 un.reserve(55, 34, 60, 38)
-un.portal([(58, 36)], "vault12", (20, 5), "Убежище 12",
-          requires={"flag": "v12_way", "msg": "Дверь-шестерня Убежища 12 приоткрыта на ладонь. Протиснуться можно — если знать, что внутри и зачем."})
+un.portal([(58, 36)], "vault12", (20, 5), "Убежище 24",
+          requires={"flag": "v12_way", "msg": "Дверь-шестерня Убежища 24 приоткрыта на ладонь. Протиснуться можно — если знать, что внутри и зачем."})
 for x, y in ((46, 6), (60, 6), (46, 20), (60, 20), (46, 34), (60, 30)):
     un.maybe("barrel_wood", x, y)
 for x, y in ((48, 14), (54, 26), (58, 10)):
@@ -467,9 +467,9 @@ for x, y in ((48, 14), (54, 26), (58, 10)):
 un.scatter(["r_trash", "r_bones"] + SEWER_RUBBLE, 43, 4, 62, 38, 10)
 
 
-# ================================================================ Убежище 12
+# ================================================================ Убежище 24
 W, H = 44, 34
-v = CityMap(city, "vault12", "Убежище 12", W, H, start=(20, 5), seed=125, interior=True, music="lab", night=[84, 90, 78])
+v = CityMap(city, "vault12", "Убежище 24", W, H, start=(20, 5), seed=125, interior=True, music="lab", night=[84, 90, 78])
 v.floor_code("F", *VAULT_FL)
 v.floor_code("M", *METAL)
 v.wall_code("W", "pk:nbunk/nbunk_w3_17")
@@ -511,8 +511,8 @@ for x, y in ((18, 26), (24, 29), (27, 24)):
 v.put(V_DESK, 34, 16)
 v.terminal(39, 16, "v12_overseer")
 v.box(CHEST, 41, 19, "сейф смотрителя", {"голодиск смотрителя": 1, "крышки": 60},
-      requires={"item": "отмычка", "msg": "Сейф смотрителя Убежища 12. Замок Vault-Tec."})
-# водоочистка: генератор, баки — гнездо водяного чипа пустое
+      requires={"item": "отмычка", "msg": "Сейф смотрителя Убежища 24. Замок Safe-Tec."})
+# водоочистка: генератор, баки — гнездо фильтр-контроллера пустое
 v.put(V_GEN, 33, 25)
 v.put(TANKS, 37, 25)
 v.box(CRATES, 41, 30, "ящик запчастей водоочистки", {"плата водоочистки": 1, "гаечный ключ": 1})
@@ -531,7 +531,7 @@ print("обжито:", nc.dress_empty([
     [("pile_junk", 0, 0), ("x_fire_barrel", 2, 1), ("pile_cans", 0, 2)],
 ]))
 
-# атмосфера Убежища 12: дверь не закрылась — аварийный жёлто-зелёный свет, тьма в углах, подтёки
+# атмосфера Убежища 24: дверь не закрылась — аварийный жёлто-зелёный свет, тьма в углах, подтёки
 LM.lamps(v, "amber", [(8, 3), (14, 3), (26, 3), (34, 3), (6, 18), (12, 18), (6, 28), (12, 28)])
 LM.lamps(v, "green", [(20, 20), (26, 20), (22, 28), (38, 18), (34, 28), (40, 28)])
 LM.lamps(v, "red", [(18, 8), (19, 8)])
@@ -553,5 +553,5 @@ LM.doors(v)
 cb.scatter(["pile_junk", "crate", "crate_b", "barrel_wood", "pile_tires", "pile_electronics", "pile_scrap", "pile_cans"], 3, 5, 20, 14, 12)
 city.save(gap_exempt=("nc_guard", "nc_guard_b", "cult_envoy", "harry_mech", "water_queue", "water_queue_b"))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["necropolis"].update({"world_name": "Некрополь", "discover": True})
+L["necropolis"].update({"world_name": "Мертвоград", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

@@ -163,7 +163,20 @@ class MouseMixin:
         elif button == 3:
             self.open_ctx_menu(pos)
 
+    DOUBLE_CLICK_MS = 400
+
     def _explore_click(self, pos):
+        # двойной клик (второй рядом с первым и быстро) — туда же, но бегом
+        now = pygame.time.get_ticks()
+        last = getattr(self, "_last_click", None)
+        double = bool(last and now - last[0] <= self.DOUBLE_CLICK_MS
+                      and abs(pos[0] - last[1][0]) + abs(pos[1] - last[1][1]) <= 24)
+        self._last_click = None if double else (now, pos)
+        self._explore_click_go(pos)
+        if double and self.autowalk:
+            self.autowalk["run"] = True
+
+    def _explore_click_go(self, pos):
         target = self.entity_at_screen(pos)
         if target in self.npcs and pygame.key.get_mods() & pygame.KMOD_SHIFT:   # Shift + клик — напасть
             self._go_next_to(tile_of(target), lambda: self.attack_npc(target) if target in self.npcs else None)
@@ -261,7 +274,12 @@ class MouseMixin:
         p = self.player
         target = pygame.Vector2(rect_pos_for_tile(p, aw["path"][0]))
         delta = target - pygame.Vector2(p.rect.topleft)
-        step = S.PLAYER_SPEED * dt_ms / 1000
+        # бегом: двойной клик (aw["run"]) или Shift зажат прямо сейчас
+        p.running = bool(aw.get("run") or pygame.key.get_mods() & pygame.KMOD_SHIFT)
+        step = S.PLAYER_SPEED * dt_ms / 1000 * (S.RUN_MULT if p.running else 1) * (S.ISO_SPEED_K if p.iso else 1)
+
+        if abs(delta.x) > step and abs(delta.y) > step:   # наискосок не быстрее, чем прямо (06.12, автор)
+            step *= 0.7071
 
         def axis(d):  # целые пиксели, но не застревать на остатке меньше пикселя
             if abs(d) <= step:
@@ -438,7 +456,7 @@ class MouseMixin:
             elif kind == "pickup":
                 label = f"Подобрать: {what['kind']}" + (f" ×{what['count']}" if what["count"] > 1 else "")
             elif kind == "terminal":
-                label = "Читать: доска объявлений" if what["id"].startswith("doc:") else "Терминал RobCo"
+                label = "Читать: доска объявлений" if what["id"].startswith("doc:") else "Терминал AutoCo"
             else:
                 label = "Дверь: заперта"
             return (label + " · ПКМ — действия", (230, 220, 190), None, None)

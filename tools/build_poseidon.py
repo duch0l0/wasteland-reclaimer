@@ -1,9 +1,9 @@
 """
-«Посейдон-7» — станция Анклава, замаскированная под ретранслятор Poseidon Energy. Тайная локация третьего акта.
-Сценарий — docs/story.md, раздел «„Посейдон-7“ — станция Анклава».
+«Тритон-7» — станция Эксклава, замаскированная под ретранслятор Triton Energy. Тайная локация третьего акта.
+Сценарий — docs/story.md, раздел «„Тритон-7“ — станция Эксклава».
 
-  poseidon7        «Посейдон-7» (64×46): внешний периметр — забор, вышка ретранслятора, купола, радары,
-                   посадочная площадка винтокрыла; у ворот — шагоход Анклава.
+  poseidon7        «Тритон-7» (64×46): внешний периметр — забор, вышка ретранслятора, купола, радары,
+                   посадочная площадка винтокрыла; у ворот — шагоход Эксклава.
   poseidon7_base   станция: узел связи (канал «П-7» на Форт Сёрчлайт), казарма, кабинет Холлиса,
                    лаборатория — в клетке паладин Дарнелл, брат Лиры.
   poseidon7_hangar подземный ангар: винтокрыл, стойки силовой брони, склад — сюда свозят контейнеры культа.
@@ -18,7 +18,7 @@ from citykit import City, CityMap
 from citykit import tech_scenes
 from vaultkit import Lamps
 
-city = City("poseidon", "«Посейдон-7»")
+city = City("poseidon", "«Тритон-7»")
 LM = Lamps(city)
 
 
@@ -66,7 +66,7 @@ CAGE = P("p7_cage", "pk:cult/cult_3_020", block=False)
 LAB = [P("p7_chem", "pk:wlab/wlab_1_012", foot=[2, 1]), P("p7_chem_b", "pk:wlab/wlab_1_035", foot=[2, 1])]
 TUBE = P("p7_tube", "pk:wlab/wlab_3_101", foot=[2, 1], sight=True, light=GLOW([160, 255, 120]))
 VRE_CRATE = P("p7_vre_crate", "pk:wlab/wlab_2_024", foot=[2, 1], sight=True)
-AMMO = P("p7_ammo", "pk:mbase/mbase_2_001", foot=[2, 1], search="military", title="ящик Анклава")
+AMMO = P("p7_ammo", "pk:mbase/mbase_2_001", foot=[2, 1], search="military", title="ящик Эксклава")
 SAFE = P("p7_safe", "pk:west/west_2_105", search="military", title="сейф коменданта")
 
 SAND = ["pk:desnat/p1/0,0,1,1", "pk:desnat/p1/1,0,1,1", "pk:desnat/p1/0,1,1,1"]   # песок под цвет окружающей пустыни
@@ -81,7 +81,7 @@ TILE = ["pk:fstation/fstation_f1_08"]
 
 # ================================================================ периметр
 W, H = 64, 46
-pe = CityMap(city, "poseidon7", "«Посейдон-7»", W, H, start=(1, 23), seed=231, music="lab", world_pos=(2820, 900))
+pe = CityMap(city, "poseidon7", "«Тритон-7»", W, H, start=(1, 23), seed=231, music="lab", world_pos=(2820, 900))
 pe.floor_code("s", *SAND)
 pe.floor_code("m", *PLATE)                              # основа — светлая плитка комплекса
 pe.floor_code("n", *STEEL_P)
@@ -145,7 +145,7 @@ pe.scatter(["r_rocks", "r_dry_bush", "r_bones"], 0, 0, 13, H - 1, 24)
 pe.scatter(["r_rocks", "r_dry_bush", "r_bones"], 57, 0, W - 1, H - 1, 12)
 for x, y in ((3, 10), (6, 36), (12, 14)):
     LM.lamp(pe, "warm", x, y)
-# вышка ретранслятора Poseidon Energy — то, что видно с дороги
+# вышка ретранслятора Triton Energy — то, что видно с дороги
 pe.put(RELAY, 30, 8)
 pe.put(SATELLITE, 26, 10)
 pe.put(SATELLITE, 36, 10)
@@ -161,14 +161,14 @@ for _qx, _qy in ((0, 0), (0, 1), (1, 1), (1, 0)):             # самолёты
         for _dy in range(1, 5):
             pe.blocked.add((16 + _qx * 6 + _dx, 26 + _qy * 6 + _dy))
             pe.solid_cells = getattr(pe, "solid_cells", set()) | {(16 + _qx * 6 + _dx, 26 + _qy * 6 + _dy)}   # и в карту
-pe.box(AMMO, 29, 33, "ящик у площадки", {"форма Анклава": 1, "патроны": 15})   # сменная форма пилотов
+pe.box(AMMO, 29, 33, "ящик у площадки", {"форма Эксклава": 1, "патроны": 15})   # сменная форма пилотов
 pe.reserve(15, 25, 28, 38)                                   # на площадке самолётов ничего лишнего
 # командный пункт — вход в станцию
 pe.put(COMMAND, 32, 17)                     # в рост (data/prop_scale.json): пятно 4×2, дверь над порталом
 pe.put(CONTROL, 37, 17)
 pe.portal([(33, 19), (34, 19)], "poseidon7_base", (20, 28), "Станция",
           requires={"flags_any": ["p7_invited", "p7_disguise", "p7_storm_won"],
-                    "msg": "Солдат Анклава: «Гражданским вход воспрещён. Комендант примет вас, если пожелает»."})
+                    "msg": "Солдат Эксклава: «Гражданским вход воспрещён. Комендант примет вас, если пожелает»."})
 pe.reserve(32, 19, 35, 22)
 # склады и техника по периметру: ящики, генераторы, баки — станция живёт
 pe.put(GENERATOR, 20, 12)
@@ -201,7 +201,7 @@ pe.cliff_walls(CLIFFS, FLOOR, decor=["r_rocks", "r_dry_bush", "r_bones"], platea
 
 # ================================================================ станция
 W, H = 44, 32
-bs = CityMap(city, "poseidon7_base", "«Посейдон-7»: станция", W, H, start=(20, 28), seed=232, interior=True, music="lab")
+bs = CityMap(city, "poseidon7_base", "«Тритон-7»: станция", W, H, start=(20, 28), seed=232, interior=True, music="lab")
 bs.floor_code("M", *PLATE)
 bs.floor_code("N", *PLATE_B)
 bs.floor_code("T", *TILE)
@@ -253,7 +253,7 @@ bs.npcs += [["darnell", 38, 14], ["enclave_scientist", 33, 13]]
 
 # ================================================================ ангар
 W, H = 46, 32
-hg = CityMap(city, "poseidon7_hangar", "«Посейдон-7»: ангар", W, H, start=(6, 5), seed=233, interior=True, music="vats",
+hg = CityMap(city, "poseidon7_hangar", "«Тритон-7»: ангар", W, H, start=(6, 5), seed=233, interior=True, music="vats",
              night=[108, 112, 134])
 hg.floor_code("M", *PLATE_C)
 hg.wall_code("W", "pk:fmbase/fmbase_w2_08")
@@ -269,13 +269,13 @@ hg.terminal(36, 20, "p7_vertibird")
 # стойки силовой брони вдоль северной стены
 hg.put(SUIT_RACK[0], 14, 4)
 hg.put(SUIT_RACK[1], 26, 4)
-hg.box(SUIT_STAND, 36, 4, "стойка силовой брони", {"улучшенная силовая броня": 1, "шлем Анклава": 1,
+hg.box(SUIT_STAND, 36, 4, "стойка силовой брони", {"улучшенная силовая броня": 1, "шлем Эксклава": 1,
                                                     "голозапись «Курс оператора СБ»": 1},
        requires={"item": "код винтокрыла", "msg": "Стойка заблокирована. Нужен код доступа офицера."})
-# склад: контейнеры культа, перехваченные Анклавом
+# склад: контейнеры культа, перехваченные Эксклавом
 for x, y in ((4, 22), (8, 22), (12, 22), (4, 26), (8, 26)):
     hg.put(VRE_CRATE, x, y)
-hg.box(AMMO, 16, 27, "ящик Анклава", {"патроны": 30, "граната": 2, "стимулятор": 1})
+hg.box(AMMO, 16, 27, "ящик Эксклава", {"патроны": 30, "граната": 2, "стимулятор": 1})
 hg.enemies += [["enclave_soldier", 24, 24], ["enclave_soldier", 32, 10], ["enclave_soldier", 38, 26],
                ["enclave_soldier", 20, 14], ["enclave_mech", 36, 16]]
 hg.maybe("x_barrel_boom", 26, 22, check=False)     # бочка между рядами ящиков
@@ -299,6 +299,6 @@ LM.doors(hg)
 
 city.save(gap_exempt=("enclave_gate", "enclave_officer"))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["poseidon7"].update({"world_name": "Ретранслятор Poseidon", "discover": True})
+L["poseidon7"].update({"world_name": "Ретранслятор Triton", "discover": True})
 L["poseidon7"]["clear_flag"] = "p7_storm_won"
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

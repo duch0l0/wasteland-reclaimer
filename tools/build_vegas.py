@@ -3,17 +3,17 @@
 Сценарий — docs/story.md, раздел «Руины Вегаса — „Три Короны“».
 
   vegas_strip    «Стрип» (80×56): ничья земля между тремя племенами — разбитые казино с неоном, запечатанная
-                 башня «Лаки 38», руины башни Vault-Tec (над хранилищем «Ноль»), рынок и судья Стрипа.
-                 Север — к Сапогам, юг — к Змеям, восток — к Ладоням.
-  vegas_boots    «Сапоги Мохаве»: электростанция (градирни, реактор, щиты), гараж с мотоциклами, виселица.
-  vegas_snakes   «Змеиная родня»: рынок, вход в игорный подвал, люк в змеиные ходы.
-  vegas_den      игорный подвал Змей: столы, бар, угол Матери-Змеи.
+                 башня «Фортуна-83», руины башни Safe-Tec (над хранилищем «Ноль»), рынок и судья Стрипа.
+                 Север — к Кнутам, юг — к Лисам, восток — к Ладоням.
+  vegas_boots    «Кнуты Мохаве»: электростанция (градирни, реактор, щиты), гараж с мотоциклами, виселица.
+  vegas_snakes   «Лисья родня»: рынок, вход в игорный подвал, люк в лисьи ходы.
+  vegas_den      игорный подвал Лис: столы, бар, угол Матери-Лисы.
   vegas_palms    «Белые Ладони»: библиотека, лазарет, сад.
   vegas_library  библиотека Ладоней: читальный зал, салон Матушки Агаты, кухня.
-  vegas_tunnels  змеиные ходы: канализация под Стрипом — до подвала башни Vault-Tec.
-  vegas_tower    башня Vault-Tec: холл, архив, лифтовая шахта.
+  vegas_tunnels  лисьи ходы: канализация под Стрипом — до подвала башни Safe-Tec.
+  vegas_tower    башня Safe-Tec: холл, архив, лифтовая шахта.
   vegas_zero     хранилище «Ноль»: шлюз с армейским замком (двое из трёх: сетчатка, голос, код).
-  vegas_vault    за дверью: десять контейнеров ВРЭ и криокапсула члена совета Vault-Tec.
+  vegas_vault    за дверью: десять контейнеров ВНЭ и криокапсула члена совета Safe-Tec.
 
 Наборы: zombie-city (zcity), modern-casino (casino), nuclear-power-plant (npower), modern-library (lib),
 luxury-restaurant (lrest), abandoned-coal-mine (cmine), junkyard (jtown), bazaar, nbunk, wlab, apark, west, gcave.
@@ -69,7 +69,7 @@ STALLS = [P("vg_stall", "pk:jtown/jtown_1_009", foot=[2, 1]), P("vg_stall_b", "p
 FIRE_BARREL = "x_fire_barrel"
 CRATE = P("vg_crate", "pk:bazaar/bazaar_3_000", search="crate", title="ящик")
 SAFE = P("vg_safe", "pk:west/west_2_105", search="military", title="сейф")
-# Сапоги
+# Кнуты
 COOLING = P("vg_cooling", "pk:npower/npower_1_022", foot=[2, 2], sight=True)
 REACTOR = P("vg_reactor", "pk:npower/npower_1_007", foot=[4, 3], sight=True,
             light={"r": 150, "color": [140, 255, 160], "at": [0.5, 0.4], "flicker": 0.2})
@@ -87,7 +87,7 @@ GALLOWS = P("vg_gallows", "pk:cmine/cmine_1_101", scale=1.6, foot=[3, 1], sight=
 TIRES = P("vg_tires", "pk:ucamp/ucamp_2_043", foot=[2, 1])
 CAMPFIRE = P("vg_campfire", "pk:ucamp/ucamp_2_040", foot=[2, 1],
              light={"r": 120, "color": [255, 150, 70], "at": [0.5, 0.5], "flicker": 0.35})
-# Змеи
+# Лисы
 TENTS = [P(f"vg_tent{i}", f"pk:ucamp/ucamp_2_{n:03d}", foot=[2, 1], sight=True) for i, n in enumerate((0, 3, 19, 21))]
 BAZ_STALLS = [P("vg_bz_spice", "pk:bazaar/bazaar_2_006", foot=[2, 1]), P("vg_bz_cloth", "pk:bazaar/bazaar_2_035", foot=[2, 1], sight=True),
               P("vg_bz_blades", "pk:bazaar/bazaar_2_015", foot=[2, 1], sight=True), P("vg_bz_jars", "pk:bazaar/bazaar_2_048", foot=[1, 1])]
@@ -210,10 +210,10 @@ st.exits = [(0, y) for y in range(26, 30)]
 st.reserve(0, 26, W - 1, 29)
 st.reserve(36, 0, 43, H - 1)
 
-# северо-запад: «Лаки 38» — запертая башня, в окнах иногда мигает свет
+# северо-запад: «Фортуна-83» — запертая башня, в окнах иногда мигает свет
 st.put(LUCKY38, 22, 8)
 st.terminal(27, 12, "lucky38_door")
-# площадь «Лаки 38»: гранитная площадка с круглой клумбой, прожекторы по краям, бархатные канаты, афиши, страж у входа
+# площадь «Фортуна-83»: гранитная площадка с круглой клумбой, прожекторы по краям, бархатные канаты, афиши, страж у входа
 st.floor_code("g", "pk:zcity/zcity_f1_23")
 st.paint("g", 16, 13, 34, 21)
 for x in (16, 20, 24, 28, 32, 34):
@@ -224,10 +224,10 @@ for x, y in ((17, 15), (33, 15), (17, 19), (33, 19)):
     st.maybe(PALM_POTS[(x + y) % len(PALM_POTS)], x, y, allow_reserved=True)
 for x in (19, 29):
     st.maybe([NEON_CASH, NEON_JP, CASINO_SIGN][(x // 10) % 3], x, 17, allow_reserved=True)
-# северо-восток: руины башни Vault-Tec — над хранилищем «Ноль»; вход завален
+# северо-восток: руины башни Safe-Tec — над хранилищем «Ноль»; вход завален
 st.put(VT_TOWER, 52, 8)
 st.terminal(51, 12, "vt_tower_door")
-st.portal([(54, 11), (55, 11)], "vegas_tower", (18, 26), "Башня Vault-Tec",
+st.portal([(54, 11), (55, 11)], "vegas_tower", (18, 26), "Башня Safe-Tec",
           requires={"flag": "tower_front_open", "msg": "Вход в башню завален бетоном. Нужен динамит — или другой путь, снизу."})
 st.reserve(53, 11, 56, 13)
 # казино — целые здания: бетонные стены и крыша, на южном фасаде — неоновый вход и вывеска над ним
@@ -318,18 +318,18 @@ st.scatter(RUBBLE + ["r_trash", "r_bones"], 1, 33, 33, H - 2, 10)
 st.scatter(RUBBLE + ["r_trash", "r_bones"], 46, 33, W - 2, H - 2, 10)
 
 
-# ================================================================ Сапоги Мохаве
+# ================================================================ Кнуты Мохаве
 W, H = 64, 44
-bt = vegas_map("vegas_boots", "Вегас: Сапоги Мохаве", W, H, (39, 42), 222, music="junktown", night=[124, 122, 156])
+bt = vegas_map("vegas_boots", "Вегас: Кнуты Мохаве", W, H, (39, 42), 222, music="junktown", night=[124, 122, 156])
 bt.floor_code("s", *SAND)
 bt.floor_code("g", *GRAVEL)
 bt.floor_code("a", *ROAD)
 bt.paint("s", 0, 0, W - 1, H - 1)
 bt.paint("g", 4, 3, 60, 18)                            # территория электростанции
 bt.paint("a", 36, 18, 43, H - 1)
-city.road(st, [(x, 0) for x in range(36, 44)], bt, [(x, H - 1) for x in range(36, 44)], "Сапоги Мохаве", "Стрип", step=(0, -1))
+city.road(st, [(x, 0) for x in range(36, 44)], bt, [(x, H - 1) for x in range(36, 44)], "Кнуты Мохаве", "Стрип", step=(0, -1))
 bt.reserve(35, 30, 44, H - 1)
-# электростанция: градирни, реактор, баки, насосы, щит управления — Сапоги держат свет Вегаса
+# электростанция: градирни, реактор, баки, насосы, щит управления — Кнуты держат свет Вегаса
 bt.put(COOLING, 6, 4)
 bt.put(COOLING, 10, 4)
 bt.put(REACTOR, 18, 5)
@@ -365,7 +365,7 @@ bt.put(TROUGH, 14, 27)
 bt.put(HAY, 12, 30)
 bt.put(TIRES, 16, 23)
 bt.box(CRATE, 4, 33, "ящик с книгами", {"книги Ладоней": 1}, owner="hank_spur")
-# виселица посреди двора — закон Сапогов
+# виселица посреди двора — закон Кнутов
 bt.put(GALLOWS, 26, 26)
 bt.put(CAMPFIRE, 30, 32)
 # штаб Хэнка «Шпоры» — дом с крышей на востоке
@@ -397,9 +397,9 @@ for _, x, y in bt.npcs:
 bt.scatter(["r_rocks", "r_dry_bush", "r_trash"], 1, 19, W - 2, H - 2, 12)
 
 
-# ================================================================ Змеиная родня
+# ================================================================ Лисья родня
 W, H = 64, 44
-sn = vegas_map("vegas_snakes", "Вегас: Змеиная родня", W, H, (39, 1), 223, music="raiders", night=[118, 108, 146])
+sn = vegas_map("vegas_snakes", "Вегас: Лисья родня", W, H, (39, 1), 223, music="raiders", night=[118, 108, 146])
 sn.floor_code("r", *RUBBLE_FL)
 sn.floor_code("a", *ROAD)
 sn.floor_code("d", *DIRT)
@@ -409,7 +409,7 @@ sn.floor_code("q", "noise:pk:zcity/zcity_f1_22")
 sn.paint_ragged("d", 6, 12, 60, 40, depth=3)                           # рынок
 sn.paint_ragged("q", 7, 13, 59, 39, depth=2)                           # весь рынок — утоптанный светлый настил, а не тёмная пыль
 city.road(st, [(x, 55) for x in range(36, 44)], sn,
-          [(x, 0) for x in range(36, 44)], "Змеиная родня", "Стрип", step=(0, 1))
+          [(x, 0) for x in range(36, 44)], "Лисья родня", "Стрип", step=(0, 1))
 sn.reserve(35, 0, 44, 12)
 # рынок: ряды прилавков, палатки, фонари — продаётся всё
 for i, (x, y) in enumerate(((12, 18), (16, 18), (20, 18), (12, 23), (20, 23), (46, 18), (50, 18), (54, 18))):
@@ -418,12 +418,12 @@ for x, y in ((10, 30), (16, 32), (48, 30), (54, 32)):
     sn.put(TENTS[(x + y) % 4], x, y)
 for x, y in ((14, 16), (22, 16), (48, 16), (56, 16), (30, 34)):
     sn.put(LANTERN, x, y)
-sn.box(CRATE, 24, 26, "склад Змей", {"патроны": 20, "самогон": 2}, owner="snake_guard")
-# игорный подвал — дом с неоном; люк в змеиные ходы во дворе
+sn.box(CRATE, 24, 26, "склад Лис", {"патроны": 20, "самогон": 2}, owner="snake_guard")
+# игорный подвал — дом с неоном; люк в лисьи ходы во дворе
 sn.building(26, 30, 12, 9, "metal", north=(4,))
 sn.put(NEON_CASH, 27, 29)
 sn.props.append(["x_manhole", 52, 38])
-sn.portal([(52, 38)], "vegas_tunnels", (4, 5), "Змеиный ход",
+sn.portal([(52, 38)], "vegas_tunnels", (4, 5), "Лисий ход",
           requires={"flag": "snakes_passage", "msg": "Люк сторожат. «Ходы — только для родни и тех, за кого родня поручилась»."})
 sn.reserve(50, 36, 54, 40)
 sn.npcs += [["snake_kid", 18, 26], ["snake_guard", 51, 35], ["snake_trader", 50, 21], ["snake_gambler", 33, 27]]
@@ -442,7 +442,7 @@ sn.maybe(NEON_JP, 45, 28)
 for x, y in ((9, 14), (57, 14), (9, 38), (57, 38)):
     sn.maybe(FIRE_BARREL, x, y)
 
-# окружение Змей: разбитые кварталы Вегаса вокруг рынка — фасады, остовы, обломки, сломанные фонари; пятна земли
+# окружение Лис: разбитые кварталы Вегаса вокруг рынка — фасады, остовы, обломки, сломанные фонари; пятна земли
 sn.floor_code("t", "pk:desnat/p1/4,4,1,1", "pk:desnat/p1/5,4,1,1")
 sn.patchwork("r", ["t"], 30, 2, 5, seed=41)
 for x, y in ((2, 2), (12, 3), (24, 4), (49, 3), (58, 4), (2, 14), (2, 30), (60, 12), (60, 28), (3, 40), (14, 41), (28, 41), (46, 41), (58, 41)):
@@ -463,12 +463,12 @@ sn.scatter(["r_trash", "pile_cans"], 8, 14, 58, 38, 10)
 
 
 # ================================================================ игорный подвал
-dn = CityMap(city, "vegas_den", "Подвал Змей", 32, 22, start=(15, 4), seed=224, interior=True, music="reno")
+dn = CityMap(city, "vegas_den", "Подвал Лис", 32, 22, start=(15, 4), seed=224, interior=True, music="reno")
 dn.floor_code("F", *CASINO_FL)
 dn.floor_code("O", *WOOD)
 dn.wall_code("W", "pk:jtown/jtown_w2_04")
 dn.room(1, 1, 22, 21, "W", "F")                       # игорный зал
-dn.room(22, 1, 31, 21, "W", "O")                      # угол Матери-Змеи
+dn.room(22, 1, 31, 21, "W", "O")                      # угол Матери-Лисы
 dn.opening(15, 1, 16, 3, "F")
 sn.portal([(30, 30), (31, 30)], "vegas_den", (15, 4), "Игорный подвал")
 dn.portal([(15, 1), (16, 1)], "vegas_snakes", (30, 28), "Наверх")
@@ -483,8 +483,8 @@ dn.put(BAR, 13, 19)
 dn.put(SOFA, 26, 5)
 dn.put(SOFA, 28, 5)
 dn.terminal(29, 9, "snakes_ledger")
-dn.box(SAFE, 29, 18, "сундук Матери-Змеи", {"чертёж змеиных ходов": 1, "крышки": 150},
-       requires={"item": "отмычка", "msg": "Сундук Матери-Змеи. Замок хитрый, как она сама."}, owner="mother_snake")
+dn.box(SAFE, 29, 18, "сундук Матери-Лисы", {"чертёж лисьих ходов": 1, "крышки": 150},
+       requires={"item": "отмычка", "msg": "Сундук Матери-Лисы. Замок хитрый, как она сама."}, owner="mother_snake")
 # игорный зал: ковры, люстры, бархатные канаты, острова столов, второй ряд автоматов у северной стены, картины и бра
 dn.stamp("vg_den_rug_a", "pk:casino/p3/0,0,2,2", 5, 6, water=False)
 dn.stamp("vg_den_rug_b", "pk:casino/p3/0,0,2,2", 12, 6, water=False)
@@ -499,7 +499,7 @@ for x, y in ((4, 18), (8, 18), (18, 18), (3, 10), (19, 10)):
 for x, y in ((19, 6), (19, 15), (3, 20), (20, 20)):
     dn.maybe(PALM_POTS[(x + y) % len(PALM_POTS)], x, y)
 dn.maybe(JUKE_V, 20, 8)
-# покои Матери-Змеи: ковры, широкая кровать за ширмой, шкафы, полки с трофеями, лампы — хозяйка живёт не в подвале, а во дворце
+# покои Матери-Лисы: ковры, широкая кровать за ширмой, шкафы, полки с трофеями, лампы — хозяйка живёт не в подвале, а во дворце
 dn.stamp("vg_den_rug_e", "pk:casino/p3/0,0,2,2", 25, 9, water=False)
 dn.stamp("vg_den_rug_f", "pk:casino/p3/0,0,2,2", 24, 16, water=False)
 dn.maybe("bed", 28, 3)
@@ -629,9 +629,9 @@ for x, y in ((37, 19), (31, 25)):
 lb.npcs += [["palms_cook", 32, 20]]
 
 
-# ================================================================ змеиные ходы
+# ================================================================ лисьи ходы
 W, H = 50, 30
-tn = CityMap(city, "vegas_tunnels", "Змеиные ходы", W, H, start=(4, 5), seed=227, interior=True, music="caves")
+tn = CityMap(city, "vegas_tunnels", "Лисьи ходы", W, H, start=(4, 5), seed=227, interior=True, music="caves")
 tn.floor_code("M", *SW_FLOOR)
 tn.floor_code("m", *SW_MOSS)
 tn.floor_code("~", *SW_WATER)
@@ -656,10 +656,10 @@ tn.blob("m", 41, 8, 5, 3)
 tn.blob("m", 21, 14, 2, 3)
 tn.blob("m", 31, 25, 2, 3)
 tn.props.append(["x_ladder", 4, 4])
-tn.portal([(4, 4)], "vegas_snakes", (52, 37), "Наверх, к Змеям")
+tn.portal([(4, 4)], "vegas_snakes", (52, 37), "Наверх, к Лисам")
 tn.reserve(2, 4, 8, 8)
 tn.props.append(["x_ladder", 45, 25])
-tn.portal([(45, 25)], "vegas_tower", (4, 26), "Подвал башни Vault-Tec")
+tn.portal([(45, 25)], "vegas_tower", (4, 26), "Подвал башни Safe-Tec")
 tn.reserve(42, 23, 47, 27)
 # центральный зал: коллектор с выпуском на севере, решётки, трубы, фонари на мостках
 tn.maybe(SW_OUTLET, 25, 3, check=False, allow_reserved=True)
@@ -670,7 +670,7 @@ for y in (5, 11, 16, 24):
 tn.maybe(SW_HEAP[0], 19, 13)
 tn.maybe(SW_HEAP[1], 31, 12)
 tn.maybe(SW_HEAP[2], 20, 23)
-# западная камера: стоянка Змей — койки из бочек, ящики, костёр, мох, грибы
+# западная камера: стоянка Лис — койки из бочек, ящики, костёр, мох, грибы
 for x, y in ((4, 10), (6, 10), (10, 12), (12, 25), (15, 6)):
     tn.maybe(SW_BARREL, x, y)
 for x, y in ((3, 14), (5, 14), (13, 14), (14, 22), (3, 26)):
@@ -695,20 +695,20 @@ tn.enemies += [["ratman", 21, 8], ["ratman", 31, 20], ["mommy_mutant", 42, 8], [
 tn.scatter(["r_bones", "pile_cans"], 2, 3, 48, 28, 8)
 
 
-# ================================================================ башня Vault-Tec
+# ================================================================ башня Safe-Tec
 W, H = 40, 30
-tw = CityMap(city, "vegas_tower", "Башня Vault-Tec", W, H, start=(18, 26), seed=228, interior=True, music="lab")
+tw = CityMap(city, "vegas_tower", "Башня Safe-Tec", W, H, start=(18, 26), seed=228, interior=True, music="lab")
 tw.floor_code("T", *MARBLE)
 tw.floor_code("C", *CARPET)
 tw.floor_code("P", *STEEL)
 tw.wall_code("W", "pk:pmall/pmall_w3_10")
-tw.room(1, 12, 39, 29, "W", "T")                      # холл — бежевый мрамор: так «Волт-Тек» принимал гостей
+tw.room(1, 12, 39, 29, "W", "T")                      # холл — бежевый мрамор: так «Сейф-Тек» принимал гостей
 tw.room(1, 1, 22, 12, "W", "C")                       # архив — ковёр, стеллажи, рабочие места
 tw.room(22, 1, 39, 12, "W", "P")                      # лифтовая шахта — сталь
 tw.opening(18, 29, 19, 29, "T")
 tw.portal([(18, 29), (19, 29)], "vegas_strip", (54, 13), "На Стрип")
 tw.props.append(["x_ladder", 4, 27])
-tw.portal([(4, 27)], "vegas_tunnels", (45, 26), "Вниз, в змеиные ходы")
+tw.portal([(4, 27)], "vegas_tunnels", (45, 26), "Вниз, в лисьи ходы")
 tw.reserve(2, 26, 6, 28)
 tw.opening(10, 12, 11, 14, "C")
 tw.opening(30, 12, 31, 14, "P")
@@ -751,7 +751,7 @@ tw.maybe(VRE_CRATE, 24, 10)
 tw.maybe(VRE_CRATE, 36, 11)
 tw.props.append(["x_ladder", 31, 7])
 tw.portal([(31, 7)], "vegas_zero", (19, 26), "Лифтовая шахта — вниз, к «Нолю»",
-          requires={"flag": "zero_power", "msg": "Лифт мёртв уже сорок четыре года. Нужно питание: электростанция Сапогов — или кто-то ещё."})
+          requires={"flag": "zero_power", "msg": "Лифт мёртв уже сорок четыре года. Нужно питание: электростанция Кнутов — или кто-то ещё."})
 tw.reserve(29, 6, 33, 9)
 tw.enemies += [["robot_guard", 30, 20], ["feral", 8, 22], ["feral", 34, 26],
                ["robot_guard", 26, 18], ["robot_guard", 12, 24]]
@@ -852,7 +852,7 @@ print("обжито:", st.dress_empty([
     [("r_dumpster", 0, 0), ("pile_junk", 2, 0), ("x_fire_barrel", 4, 1), ("r_trash", 0, 2)],
     [("r_streetlamp", 0, 0), ("by_car_pile", 1, 1), ("pile_tires", 4, 1)],
 ], block=7, margin=1, chance=1.0))
-print("обжито у Сапогов:", bt.dress_empty([
+print("обжито у Кнутов:", bt.dress_empty([
     [("r_army_truck", 0, 0), ("x_fire_barrel", 4, 2), ("pile_tires", 0, 2)],
     [("r_sandbag_row", 0, 0), ("r_sandbag_row", 2, 0), ("x_fire_barrel", 1, 2), ("r_barrels", 4, 1)],
     [("pile_scrap", 0, 0), ("pile_junk", 2, 0), ("r_streetlamp", 4, 0), ("crate", 0, 2)],

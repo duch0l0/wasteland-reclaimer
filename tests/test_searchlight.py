@@ -1,6 +1,6 @@
 """
 Сёрчлайт (tools/build_searchlight.py) — без окна: «Генерал»: посёлок, шахта со штреком под базу, Форт с плацем,
-бункер — узел связи «Посейдона-7» и ядро ИИ.
+бункер — узел связи «Тритона-7» и ядро ИИ.
 
     .venv/bin/python tests/test_searchlight.py
 """
@@ -117,11 +117,11 @@ ok(g.loc.id == "fort_bunker", "по штреку — в казарму бунк�
 g.open_terminal("fort_comm")
 g.term_open_entry(0)
 g.close_terminal()
-ok(g.flags.get("know_poseidon") and g.flags.get("know_general_puppet"), "узел связи: Генералом управляет «Посейдон-7»")
+ok(g.flags.get("know_poseidon") and g.flags.get("know_general_puppet"), "узел связи: Генералом управляет «Тритон-7»")
 g.open_terminal("fort_comm")
 g.term_open_entry(2)
 g.close_terminal()
-ok(g.flags.get("fort_enclave_deal") and g.flags.get("recruits_free"), "сделка с Холлисом: новобранцев отпускают, питание для «Ноля» — от Анклава")
+ok(g.flags.get("fort_enclave_deal") and g.flags.get("recruits_free"), "сделка с Холлисом: новобранцев отпускают, питание для «Ноля» — от Эксклава")
 
 # на плацу: Дэнни идёт домой
 goto(g, sorted(portal(g, "fort_searchlight")["tiles"])[0])

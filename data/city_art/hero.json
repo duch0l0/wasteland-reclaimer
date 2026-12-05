@@ -1,0 +1,18 @@
+{
+  "locations": [],
+  "cast": {
+    "reed": {
+      "name": "Рид",
+      "kind": "hero",
+      "height": 140,
+      "look": "Главный герой: щетина, шрам через бровь, тяжёлая челюсть, потёртая куртка; образ «основной» (v2).",
+      "rig": "biped",
+      "fidgets": [
+        "scratch",
+        "stretch",
+        "neck"
+      ],
+      "format": "painted_clips"
+    }
+  }
+}

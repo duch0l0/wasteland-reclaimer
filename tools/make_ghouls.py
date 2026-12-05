@@ -1,5 +1,5 @@
 """
-Жители-гули для Некрополя: готовые листы жителей (assets/sprites/<id>/, кадры в игровом размере)
+Жители-гули для Мертвограда: готовые листы жителей (assets/sprites/<id>/, кадры в игровом размере)
 перекрашиваются так же, как мисс Лейн (tools/make_variants.py → make_ghoul_lady): кожа — серо-зелёная
 в язвах, тёмные волосы — седые клочья, ткань — выцветшая.
 
@@ -8,12 +8,12 @@
   ghoul_c      из folk_g   — старый гуль
   ghoul_d      из folk_h   — гуль-женщина
   ghoul_e      из folk_i   — гуль-работяга
-  ghoul_set    из seer     — Сет, правитель Некрополя: балахон
+  ghoul_set    из seer     — Тифон, правитель Мертвограда: балахон
   ghoul_cobbs  из soldier  — капрал Коббс: армейская форма
   ghoul_child  из kid      — гулёнок
-  ghoul_cooper из sheriff  — Купер Говард, гуль в ковбойской шляпе и пыльнике
-  spore_carrier из ghoul_c — споровик Убежища 22: тело проросло грибом
-  super_mutant из soldier  — супермутант Создателя: на треть крупнее, серо-зелёная кожа
+  ghoul_cooper из sheriff  — Бондарь, гуль в ковбойской шляпе и пыльнике
+  spore_carrier из ghoul_c — споровик Убежища 36: тело проросло грибом
+  super_mutant из soldier  — сверхмутант Зодчего: на треть крупнее, серо-зелёная кожа
 
 Запуск из папки game_project:
     .venv/bin/python tools/make_ghouls.py            — сделать кадры
@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPRITES = os.path.join(ROOT, "assets", "sprites")
 DIRS = ("down", "right", "up", "left")
 
-# id: (исходник, зерно, красить ли тёмные волосы — у каски Коббса и капюшона Сета не надо)
+# id: (исходник, зерно, красить ли тёмные волосы — у каски Коббса и капюшона Тифона не надо)
 GHOULS = {"ghoul_a": ("folk_c", 11, True), "ghoul_b": ("folk_e", 12, True), "ghoul_c": ("folk_g", 13, True),
           "ghoul_d": ("folk_h", 14, True), "ghoul_e": ("folk_i", 15, True), "ghoul_set": ("seer", 16, False),
           "ghoul_cobbs": ("soldier", 17, False), "ghoul_child": ("kid", 18, True),
@@ -77,7 +77,7 @@ def ghoulify(src, seed, hair=True):
 
 
 def sporify(frames, seed=23):
-    """Споровик (Убежище 22): тело проросло грибом — зелёные пятна и светящиеся бугорки."""
+    """Споровик (Убежище 36): тело проросло грибом — зелёные пятна и светящиеся бугорки."""
     r = random.Random(seed)
     out = {}
     for d, lst in frames.items():
@@ -100,7 +100,7 @@ def sporify(frames, seed=23):
 
 
 def supermutant(frames, k=1.35):
-    """Супермутант Создателя (Марипоза): тот же боец, но на треть крупнее, кожа серо-зелёная, ткань — грязная."""
+    """Сверхмутант Зодчего (Марипоза): тот же боец, но на треть крупнее, кожа серо-зелёная, ткань — грязная."""
     out = {}
     for d, lst in frames.items():
         out[d] = []

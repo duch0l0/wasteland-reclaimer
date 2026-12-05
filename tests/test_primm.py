@@ -89,7 +89,7 @@ def talk(nid):
 g.enter_location("vault4")
 fr(g)
 g.sync_story()
-ok("primm" in g.worldmap.known, "после Убежища 4 на карте — Примм (акт III)")
+ok("primm" in g.worldmap.known, "после Убежища 44 на карте — Примм (акт III)")
 g.enter_location("primm")
 fr(g)
 ok(g.loc.id == "primm" and len(g.npcs) >= 8, "Примм: трасса, отель, казино, горки")

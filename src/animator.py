@@ -11,6 +11,9 @@ import pygame
 DIRECTIONS = ("down", "left", "right", "up")
 
 
+
+FALLBACK = {"hit_heavy": "hit"}   # уровни детальности (build_city.tier_of): нет клипа — чем заменить
+
 class Animator:
     def __init__(self, frames_by_action, frame_ms=110):
         self.frames_by_action = frames_by_action
@@ -33,6 +36,8 @@ class Animator:
         """Проиграть действие один раз (удар, выстрел, вздрагивание) и вернуться к then.
         delay_ms — подождать перед началом (реакция цели чуть позже удара)."""
         fb = self.frames_by_action
+        if not (fb.get(f"{action}_{self.direction}") or fb.get(action)) and action in FALLBACK:
+            action = FALLBACK[action]           # у простых жителей нет сильного попадания — обычное
         if not (fb.get(f"{action}_{self.direction}") or fb.get(action)):
             return False
         self.set_action(then if delay_ms else action)

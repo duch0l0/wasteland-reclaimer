@@ -1,6 +1,6 @@
 # Аудит звуковых событий (шаг 1, 2026-10-17)
 
-Собрано по `src/` (`audio.play(...)`, `play_music(...)`) и `src/fallout2.py` (`SFX`, `MUSIC`).
+Собрано по `src/` (`audio.play(...)`, `play_music(...)`) (модуль `src/fallout2.py` удалён 2026-12-03).
 Колонка «свой» — есть ли файл в `assets/sounds` / `assets/music` без Fallout 2.
 Сейчас свои: `shot`, `melee`, `hit` (ogg) и один музыкальный трек (играет под любым ключом).
 

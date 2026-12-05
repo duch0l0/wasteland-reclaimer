@@ -283,7 +283,7 @@ class QuestMixin:
                 f[f"{crown}_hand_t"] = True                 # правая рука — голос на совете Корон
         if f.get("grooms_turned"):                       # «женихи» открыли клетки в шахте — Луис бежит домой сам
             f["luis_free"] = True
-        if self.inventory.has("кости Гизмо"):            # «Последняя стена»: улика в руках, как бы ни досталась
+        if self.inventory.has("кости Брико"):            # «Последняя стена»: улика в руках, как бы ни досталась
             f["know_dice"] = True
         # «Карта клада»: три обрывка склеиваются сами, как только все у героя
         pieces = ("обрывок карты (север)", "обрывок карты (центр)", "обрывок карты (юг)")
@@ -298,7 +298,7 @@ class QuestMixin:
             f["treasure_map"] = True
         if self.inventory.has("броня «Пустынный рейнджер»"):
             f["treasure_dug"] = True
-        # «Письма почтальона»: семь доставляемых писем (восьмое — Убежищу 13 — не доставить)
+        # «Письма почтальона»: семь доставляемых писем (восьмое — Убежищу 26 — не доставить)
         mail = sum(bool(f.get(f"mail_done_{k}")) for k in ("reeves", "darkwater", "shaw", "vault15", "springer", "grey", "house"))
         if mail >= 4:
             f["mail_half"] = True
@@ -322,25 +322,25 @@ class QuestMixin:
             self.reveal_location("zzyzx")
         if "zzyzx" in self.locations and "needles" not in self.worldmap.known:   # из Зайзикса — дорога на Нидлс
             self.reveal_location("needles")
-        if f.get("know_cult_convoys") and "hub" not in self.worldmap.known:   # фургоны культа идут к Хабу — акт II
+        if f.get("know_cult_convoys") and "hub" not in self.worldmap.known:   # фургоны культа идут к Узлу — акт II
             self.reveal_location("hub")
-        if "hub" in self.locations and "junktown" not in self.worldmap.known:   # из Хаба — караванная дорога в Джанктаун
+        if "hub" in self.locations and "junktown" not in self.worldmap.known:   # из Узла — караванная дорога в Хламтаун
             self.reveal_location("junktown")
         if ("junktown" in self.locations or f.get("know_cobbs_necropolis")) and "necropolis" not in self.worldmap.known:
-            self.reveal_location("necropolis")   # архив Анны Шоу или караванщики Джанктауна — к гулям Бейкерсфилда
+            self.reveal_location("necropolis")   # архив Анны Шоу или караванщики Хламтауна — к гулям Бейкерсфилда
         if "necropolis" in self.locations and "aradesh" not in self.worldmap.known:   # гули видели переселенцев на севере
             self.reveal_location("aradesh")
-        if "aradesh" in self.locations and "boneyard" not in self.worldmap.known:   # Ханы и журнал фургона — на юг, к руинам ЛА
+        if "aradesh" in self.locations and "boneyard" not in self.worldmap.known:   # Ордынцы и журнал фургона — на юг, к руинам ЛА
             self.reveal_location("boneyard")
         if ("boneyard" in self.locations or f.get("know_vault15")) and "vault15" not in self.worldmap.known:
-            self.reveal_location("vault15")   # журнал переселенцев или Иона из лагеря Арадеша: «на север, за холмами»
-        if f.get("know_vault4") and "vault4" not in self.worldmap.known:   # Купер или сеть убежищ — побережье южнее ЛА
+            self.reveal_location("vault15")   # журнал переселенцев или Иона из лагеря Назара: «на север, за холмами»
+        if f.get("know_vault4") and "vault4" not in self.worldmap.known:   # Бондарь или сеть убежищ — побережье южнее ЛА
             self.reveal_location("vault4")
         if "vault4" in self.locations and "primm" not in self.worldmap.known:   # акт III: дорога на Мохаве — через Примм
             self.reveal_location("primm")
         if "primm" in self.locations and "goodsprings" not in self.worldmap.known:   # от Примма — старая дорога на север
             self.reveal_location("goodsprings")
-        if "goodsprings" in self.locations and "vault22" not in self.worldmap.known:   # из Гудспрингса — тропа к Убежищу 22
+        if "goodsprings" in self.locations and "vault22" not in self.worldmap.known:   # из Гудспрингса — тропа к Убежищу 36
             self.reveal_location("vault22")
         if (f.get("know_nipton_lottery") or f.get("know_brother_t_nipton") or "vault22" in self.locations) \
                 and "nipton" not in self.worldmap.known:   # голоса Иезекииля или слухи — Ниптон
@@ -351,11 +351,11 @@ class QuestMixin:
             for k in ("fort_bos", "recruits_free", "fort_decided", "fort_access"):
                 f[k] = True
         if ("searchlight" in self.locations or f.get("know_zero")) and "vegas_strip" not in self.worldmap.known:
-            self.reveal_location("vegas_strip")   # хранилище «Ноль» — под башней Vault-Tec в руинах Вегаса
-        if f.get("know_vault11") and "vault11" not in self.worldmap.known:   # устав Ярмарки — «выжившая из Убежища 11»
+            self.reveal_location("vegas_strip")   # хранилище «Ноль» — под башней Safe-Tec в руинах Вегаса
+        if f.get("know_vault11") and "vault11" not in self.worldmap.known:   # устав Ярмарки — «выжившая из Убежища 17»
             self.reveal_location("vault11")
         if (f.get("know_poseidon") or f.get("enclave_contact") or f.get("fort_enclave_deal")) \
-                and "poseidon7" not in self.worldmap.known:   # канал «П-7» ведёт к станции Анклава
+                and "poseidon7" not in self.worldmap.known:   # канал «П-7» ведёт к станции Эксклава
             self.reveal_location("poseidon7")
         from .crime import ENCLAVE_ZONES
         if f.get("enclave_hostile") and getattr(self, "loc", None) is not None and self.loc.id in ENCLAVE_ZONES and \
@@ -473,7 +473,7 @@ class QuestMixin:
         elif t == "rads":     # сюжетное облучение (нырнул к бочкам)
             self.player.add_rads(eff["amount"])
             self.log(f"Счётчик Гейгера захлёбывается: +{eff['amount']} рад.")
-        elif t == "ring_fight":   # ринг «Скам-Питта» (src/game/ring.py)
+        elif t == "ring_fight":   # ринг «Пенной Ямы» (src/game/ring.py)
             self.dialogue.close()
             self.ring_fight(eff.get("bet", 0), eff.get("dive", False))
         elif t == "take_any_book":   # отдать одну любую книгу (Ладоням в библиотеку)

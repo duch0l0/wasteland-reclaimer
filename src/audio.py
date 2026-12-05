@@ -9,11 +9,8 @@
   вариантов: при входе в ключ берётся следующий по кругу (world: 1, 2, 3, 1…), а когда трек кончился —
   следующий вариант того же ключа (см. _music_tick). Бой: play_combat_music/end_combat_music.
 
-Если у игрока установлен Fallout 2 — берутся его музыка и звуки (src/fallout2.py:
-ищется установка, в фоне один раз перекодируется в кэш f2cache/). Тогда у каждого
-эффекта несколько вариантов, у существ свои голоса (атака, ранение, смерть), у
-интерфейса — щелчки, у каждой локации — своя музыка (music в data/locations.json).
-Чего нет — подменяется своим звуком (FALLBACK) или молчит.
+Только свои звуки и музыка (assets/sounds, assets/music). У локации — своя музыка (music в
+data/locations.json). Чего нет — подменяется своим звуком (FALLBACK) или молчит.
 
 Фоновые петли (assets/sounds/amb_<ключ>.ogg): ветер, ночь, пещеры, убежище, ливнёвка (варианты
 amb_sewer_1/_2 — при входе берётся случайный), город, неон, костёр, машинный зал. Ключ локации —
@@ -37,7 +34,6 @@ import time
 import pygame
 
 from . import settings as S
-from . import fallout2
 
 SFX_DIR = os.path.join("assets", "sounds")
 MUSIC_DIR = os.path.join("assets", "music")
@@ -100,8 +96,6 @@ class Audio:
         self._amb_snd = None       # держим Sound живым, пока петля звучит
         self._amb_gain = 1.0       # 0 — под музыкой фона не слышно, 1 — музыки нет, слышен мир
         self._music_gap_until = None   # до какого момента между треками звучит только мир
-        self.f2 = None
-        self._f2_loaded = False
         self._load_settings()
         try:
             if not pygame.mixer.get_init():
@@ -113,10 +107,6 @@ class Audio:
         except pygame.error:
             return
         self._load_own()
-        if game_dir and cache_dir:
-            self.f2 = fallout2.Importer(game_dir, cache_dir)
-            self.f2.start()
-            self.poll()
 
     def _load_own(self):
         """assets/sounds/<ключ>.ogg и варианты <ключ>_1.ogg, <ключ>_2.ogg…
@@ -136,41 +126,10 @@ class Audio:
             except pygame.error:
                 pass
 
-    # ------------------------------------------------------------ Fallout 2
-    @property
-    def f2_status(self):
-        """Для меню «Звук»: что с музыкой и звуками Fallout 2."""
-        if self.f2 is None or self.f2.status == "none":
-            return "Fallout 2 не найден — играют свои звуки."
-        if self.f2.status == "no_ffmpeg":
-            return "Fallout 2 найден, но нет ffmpeg — звуки не перекодировать."
-        if self.f2.status == "running":
-            return f"Fallout 2 найден: подключаю музыку и звуки… ({self.f2.done_files})"
-        if not self.f2.install:
-            return f"Музыка и звуки — из папки {self.f2.cache}."
-        return f"Музыка и звуки — из Fallout 2 ({self.f2.install})."
-
     def poll(self):
-        """Кэш Fallout 2 готов — подгрузить эффекты и переключить музыку (раз)."""
-        if not self.ok or self.f2 is None or self._f2_loaded or self.f2.status != "done":
-            return
-        self._f2_loaded = True
-        for key, names in fallout2.SFX.items():
-            snds = []
-            for n in names:
-                path = self.f2.sfx_path(n)
-                if os.path.isfile(path):
-                    try:
-                        snds.append(pygame.mixer.Sound(path))
-                    except pygame.error:
-                        pass
-            if snds:
-                self.sounds[key] = snds
-        if self.music_key:
-            key, self.music_key = self.music_key, None
-            self.play_music(key)
+        """Раньше подгружал внешние звуки; теперь всё своё — делать нечего."""
+        return
 
-    # ------------------------------------------------------------ настройки
     @staticmethod
     def _settings_path():
         from .game import saveload
@@ -258,12 +217,8 @@ class Audio:
         return [p for _, p in sorted(found)]
 
     def _music_fallback(self, key):
-        """Своего файла нет: музыка Fallout 2 у игрока, иначе старый трек из assets/music
-        (файл без номера варианта — сейчас «Утомлённое солнце»), пока для ключа не выбрана музыка."""
-        if self.f2 is not None and self._f2_loaded and key in fallout2.MUSIC:
-            path = self.f2.music_path(key)
-            if os.path.isfile(path):
-                return path
+        """Своего файла нет: старый трек из assets/music (файл без номера варианта),
+        пока для ключа не выбрана музыка."""
         legacy = sorted(p for p in glob.glob(os.path.join(MUSIC_DIR, "*.ogg"))
                         if not re.search(r"_\d+\.ogg$", os.path.basename(p)))
         return legacy[0] if legacy else None

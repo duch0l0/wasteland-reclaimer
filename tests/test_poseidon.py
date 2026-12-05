@@ -1,5 +1,5 @@
 """
-«Посейдон-7» (tools/build_poseidon.py) — без окна: станция Анклава: Холлис и его сделка, паладин Дарнелл в клетке,
+«Тритон-7» (tools/build_poseidon.py) — без окна: станция Эксклава: Холлис и его сделка, паладин Дарнелл в клетке,
 директива об «очищении», угон винтокрыла.
 
     .venv/bin/python tests/test_poseidon.py
@@ -94,7 +94,7 @@ def talk(nid):
 
 g.flags["know_poseidon"] = True
 g.sync_story()
-ok("poseidon7" in g.worldmap.known, "канал «П-7» — станция Анклава на карте")
+ok("poseidon7" in g.worldmap.known, "канал «П-7» — станция Эксклава на карте")
 g.enter_location("poseidon7")
 fr(g)
 ok(not any(e.hostile for e in g.enemies), "шагоход у ворот молчит, пока нет тревоги")
@@ -111,7 +111,7 @@ ok(g.loc.id == "poseidon7_base", "солдат пропускает к коме�
 g.open_terminal("p7_comm")
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("know_enclave_purge"), "директива: модифицированный ВРЭ уничтожит всех «носителей мутаций»")
+ok(g.flags.get("know_enclave_purge"), "директива: модифицированный ВНЭ уничтожит всех «носителей мутаций»")
 
 # Холлис отпускает Дарнелла — и сделка остаётся на столе
 g.player.skills["speech"] = 80
@@ -123,7 +123,7 @@ ok(g.flags.get("darnell_free"), "Холлис отпускает паладин�
 g.dialogue.active_node = None
 talk("darnell")
 say("Иди")
-ok(g.flags.get("darnell_home"), "Дарнелл идёт домой — к Лире и Братству")
+ok(g.flags.get("darnell_home"), "Дарнелл идёт домой — к Лире и Рыцарству")
 
 # ангар: код винтокрыла — угнать с контейнерами
 g.dialogue.active_node = None
@@ -133,7 +133,7 @@ g.inventory.add("код винтокрыла", 1)
 g.open_terminal("p7_vertibird")
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("p7_vertibird_stolen") and g.flags.get("enclave_hostile"), "винтокрыл угнан — Анклав теперь враг")
+ok(g.flags.get("p7_vertibird_stolen") and g.flags.get("enclave_hostile"), "винтокрыл угнан — Эксклав теперь враг")
 ok(all(e.hostile for e in g.enemies if e.alive), "тревога: солдаты в ангаре открывают огонь")
 
 print()

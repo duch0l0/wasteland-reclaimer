@@ -109,7 +109,7 @@ class MercMixin:
         loc = self.get_location(loc_id)
         if any(n.npc_id == npc_id for n in loc.npcs):
             return
-        loc.npcs.append(NPC((tile[0] * 48, tile[1] * 48), npc_animations(npc_id), npc_id=npc_id,
+        loc.npcs.append(NPC((tile[0] * 48, tile[1] * 48), npc_animations(npc_id, loc_id), npc_id=npc_id,
                             name=NPC_NAMES.get(npc_id, npc_id)))
 
     def merc_leave_attempt(self):

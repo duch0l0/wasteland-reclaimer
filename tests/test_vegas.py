@@ -1,6 +1,6 @@
 """
-Руины Вегаса (tools/build_vegas.py) — без окна: «Три Короны» — Сапоги, Змеи, Ладони; секреты Корон и совет на
-Стрипе; башня Vault-Tec, замок «Ноля» (питание, коды, двое из Списка), капсула и судьба десяти контейнеров.
+Руины Вегаса (tools/build_vegas.py) — без окна: «Три Короны» — Кнуты, Лисы, Ладони; секреты Корон и совет на
+Стрипе; башня Safe-Tec, замок «Ноля» (питание, коды, двое из Списка), капсула и судьба десяти контейнеров.
 
     .venv/bin/python tests/test_vegas.py
 """
@@ -103,7 +103,7 @@ for to in ("vegas_boots", "vegas_snakes", "vegas_palms"):
     goto(g, sorted(next(p for p in g.level.portals if p["to"] == "vegas_strip")["tiles"])[0])
     ok(g.loc.id == "vegas_strip", "обратно на Стрип")
 
-# Сапоги: подкова и вор-ребёнок — отпустить; Змеи: подвал; Ладони: книги
+# Кнуты: подкова и вор-ребёнок — отпустить; Лисы: подвал; Ладони: книги
 goto(g, sorted(portal(g, "vegas_boots")["tiles"])[0])
 talk("hank_spur")
 say("Найду вора")
@@ -133,19 +133,19 @@ say("культ идёт")
 say("Пусть так")
 ok(g.flags.get("crowns_united") and g.flags.get("boots_power") and g.flags.get("snakes_passage"), "три Короны за одним столом")
 
-# питание на башню, змеиные ходы — в башню, лифт — к «Нолю»
+# питание на башню, лисьи ходы — в башню, лифт — к «Нолю»
 g.dialogue.active_node = None
 g.open_terminal("boots_power")
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("zero_power"), "Сапоги дают ток в башню")
+ok(g.flags.get("zero_power"), "Кнуты дают ток в башню")
 goto(g, sorted(portal(g, "vegas_snakes")["tiles"])[0])
 goto(g, sorted(portal(g, "vegas_tunnels")["tiles"])[0])
-ok(g.loc.id == "vegas_tunnels", "змеиные ходы")
+ok(g.loc.id == "vegas_tunnels", "лисьи ходы")
 for e in g.enemies:
     e.alive = False
 goto(g, sorted(portal(g, "vegas_tower")["tiles"])[0])
-ok(g.loc.id == "vegas_tower", "подвал башни Vault-Tec")
+ok(g.loc.id == "vegas_tower", "подвал башни Safe-Tec")
 for e in g.enemies:
     e.alive = False
 goto(g, sorted(portal(g, "vegas_zero")["tiles"])[0])
@@ -165,12 +165,12 @@ goto(g, sorted(portal(g, "vegas_vault")["tiles"])[0])
 ok(g.loc.id == "vegas_vault", "внутри «Ноля»: десять контейнеров и капсула")
 talk("cooper_zero")
 say("Делай")
-ok(g.flags.get("sleeper_dead") and g.flags.get("cooper_friend"), "Купер у капсулы — член совета Vault-Tec больше не проснётся")
+ok(g.flags.get("sleeper_dead") and g.flags.get("cooper_friend"), "Бондарь у капсулы — член совета Safe-Tec больше не проснётся")
 g.dialogue.active_node = None
 g.open_terminal("zero_vault")
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("zero_fate"), "судьба последней партии ВРЭ решена")
+ok(g.flags.get("zero_fate"), "судьба последней партии ВНЭ решена")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

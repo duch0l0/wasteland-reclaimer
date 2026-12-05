@@ -114,3 +114,6 @@ def update(game, dt_ms, frozen):
         else:
             pos += delta.normalize() * step
             e.rect.topleft = (round(pos.x), round(pos.y))
+        if hasattr(e.anim, "advance_walk"):   # шаг по пройденному пути — ноги не скользят
+            e.anim.advance_walk(delta.x and step * (1 if delta.x > 0 else -1),
+                                delta.y and step * (1 if delta.y > 0 else -1))

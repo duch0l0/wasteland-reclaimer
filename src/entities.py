@@ -1,6 +1,7 @@
 """Игровые сущности: игрок, враг-мутант, NPC."""
 from weakref import WeakKeyDictionary
 
+import random
 import pygame
 
 from . import settings as S
@@ -90,6 +91,7 @@ class Player(CombatStats):
         self.level_sys = LevelSystem(S.XP_TO_LEVEL)
         self.attack_cd = 0
         self.attacking = False
+        self.running = False    # бежит (Shift / двойной клик): быстрее, ноги чаще
         self.alive = True
         self.init_combat_stats(S.PLAYER_AP, S.PLAYER_AC, S.PLAYER_SEQUENCE)
         self.weapon = "melee"   # ключ из src/weapons.py
@@ -179,7 +181,8 @@ class Player(CombatStats):
         if not self.alive:
             return
         dx = dy = 0
-        speed = S.PLAYER_SPEED * dt_ms / 1000
+        self.running = bool(pygame.key.get_mods() & pygame.KMOD_SHIFT)
+        speed = S.PLAYER_SPEED * dt_ms / 1000 * (S.RUN_MULT if self.running else 1) * (S.ISO_SPEED_K if self.iso else 1)
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
             dx -= speed
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
@@ -192,6 +195,8 @@ class Player(CombatStats):
             from .iso import input_to_world
             ux, uy = input_to_world(dx, dy)
             dx, dy = ux * speed, uy * speed
+        elif dx and dy:          # наискосок не быстрее, чем прямо (06.12, автор)
+            dx, dy = dx * 0.7071, dy * 0.7071
         self.walk(dx, dy, solid_rects)
 
     def walk(self, dx, dy, solid_rects):
@@ -209,7 +214,9 @@ class Player(CombatStats):
         if self.attacking:
             self.anim.set_action("attack")
         elif moving:
-            self.anim.set_action("walk")
+            # свой клип бега (3D-набор Рида) — если есть; иначе бег = те же кадры ходьбы, но чаще (update)
+            has_run = "run_down" in getattr(self.anim, "frames_by_action", {})
+            self.anim.set_action("run" if self.running and has_run else "walk")
             if hasattr(self.anim, "advance_walk"):
                 self.anim.advance_walk(self.rect.x - before[0], self.rect.y - before[1])
         else:
@@ -252,7 +259,10 @@ class Player(CombatStats):
         return pygame.Rect(self.rect.right, top, w, h)
 
     def update(self, dt_ms):
-        self.anim.update(dt_ms)
+        run = self.running and self.anim.action == "walk"
+        self.anim.update(dt_ms * S.RUN_ANIM if run else dt_ms)    # бег: те же кадры ходьбы, но чаще
+        if self.anim.action not in ("walk", "run"):
+            self.running = False
         if self.attack_cd > 0:
             self.attack_cd -= dt_ms
         if self.attacking and not self.anim.busy and (self.anim.action != "attack" or self.anim.is_finished_once()):
@@ -281,7 +291,7 @@ class Enemy(CombatStats):
     def __init__(self, pos, animations, type_id, d):
         self.type_id = type_id
         self.rect = _hitbox_in_tile(pos, tuple(d.get("hitbox", (30, 32))))
-        self.anim = Animator(animations, frame_ms=S.ANIM_FRAME_MS)
+        self.anim = npc_animator(animations)     # житель с 8-напр. набором дерётся теми же клипами
         self.name = d["name"]
         self.hp = self.max_hp = d["hp"]
         self.damage = d["damage"]
@@ -318,6 +328,7 @@ class Enemy(CombatStats):
     def update(self, dt_ms):
         """Только анимация: ходит и бьёт враг лишь в пошаговом бою (src/combat.py)."""
         if self.alive:
+            self.anim.armed = self.hostile      # враждебный держит оружие наготове (если есть такие клипы)
             self.anim.update(dt_ms)
 
     def draw(self, surf, cam):
@@ -325,14 +336,37 @@ class Enemy(CombatStats):
         surf.blit(frame, r)
 
 
+def npc_animator(animations, iso=None):
+    """Восьминаправленный набор (3D-конвейер tools/sprite3d, painted_clips) — проигрыватель врагов;
+    старые четырёхсторонние листы — обычный Animator."""
+    if "idle_se" in animations:
+        from .creature_motion import CreatureAnimator, PaintedStrideAnimator
+        from .creature_battle import Strip
+        cls = PaintedStrideAnimator if isinstance(animations["idle_down"], Strip) else CreatureAnimator
+        return cls(animations, iso)
+    return Animator(animations, frame_ms=S.ANIM_FRAME_MS)
+
+
 class NPC:
+    FIDGET_MS = (6000, 15000)   # пауза между «непроизвольными» движениями на месте
+
     def __init__(self, pos, animations, npc_id, name):
         self.rect = _hitbox_in_tile(pos, HUMANOID_HITBOX)
-        self.anim = Animator(animations, frame_ms=S.ANIM_FRAME_MS)
+        self.anim = npc_animator(animations)
         self.npc_id = npc_id
         self.name = name
+        # клипы fidget_* (почесаться, оглядеться, протереть стакан) — из набора жителя, если есть
+        self.fidgets = sorted({k.rsplit("_", 1)[0] for k in animations
+                               if k.startswith("fidget") and k.endswith("_down")})
+        # общий генератор случайностей трогаем только у новых наборов — иначе сдвинутся карты и тесты
+        self.fidget_ms = random.randint(*self.FIDGET_MS) if self.fidgets else 0
 
     def update(self, dt_ms):
+        if self.fidgets and self.anim.action == "idle" and not self.anim.busy:
+            self.fidget_ms -= dt_ms
+            if self.fidget_ms <= 0:
+                self.anim.play_once(random.choice(self.fidgets), then="idle")
+                self.fidget_ms = random.randint(*self.FIDGET_MS)
         self.anim.update(dt_ms)
 
     def draw(self, surf, cam):

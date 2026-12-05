@@ -1,6 +1,6 @@
 """
-Ринг «Скам-Питта» (docs/city_plan.md, этап 2): бой на кулаках до нокаута — никто не умирает, ставки,
-договор с Гизмо «лечь в третьем раунде», лестница из пяти бойцов до чемпиона.
+Ринг «Пенной Ямы» (docs/city_plan.md, этап 2): бой на кулаках до нокаута — никто не умирает, ставки,
+договор с Брико «лечь в третьем раунде», лестница из пяти бойцов до чемпиона.
 
     .venv/bin/python tests/test_ring.py
 """
@@ -153,7 +153,7 @@ box(g)
 ok(g.player.alive and g.player.hp >= 1 and not g.game_over and g.flags.get("ring_losses") == 1, "Бык Маккой отправил в нокаут — живой, 1 HP")
 ok(g.flags.get("ring_wins") == 4, "лестница не сдвинулась — можно прийти ещё")
 
-# ---- Гизмо просит лечь в третьем раунде
+# ---- Брико просит лечь в третьем раунде
 g = fresh()
 g.player.max_hp = g.player.hp = 400
 g.player.skills["melee"] = 30
@@ -161,7 +161,7 @@ g.flags["ring_wins"] = 2
 talk(g, "neal"); say(g, "ринге"); say(g, "следующий"); say(g, "готов"); say(g, "Лягу")
 c0 = g.inventory.count("крышки")
 box(g)
-ok(g.flags.get("ring_dived") and g.inventory.count("крышки") - c0 == 300 and g.flags.get("ring_wins") == 2, "лёг в третьем раунде — триста от Гизмо")
+ok(g.flags.get("ring_dived") and g.inventory.count("крышки") - c0 == 300 and g.flags.get("ring_wins") == 2, "лёг в третьем раунде — триста от Брико")
 
 g = fresh()
 g.player.max_hp = g.player.hp = 400
@@ -170,7 +170,7 @@ g.player.base_damage = 60
 g.flags["ring_wins"] = 2
 talk(g, "neal"); say(g, "ринге"); say(g, "следующий"); say(g, "готов"); say(g, "Лягу")
 box(g)
-ok(g.flags.get("ring_crossed_gizmo") and g.flags.get("ring_wins") == 3, "согласился лечь — и вырубил Изо раньше: Гизмо обманут")
+ok(g.flags.get("ring_crossed_gizmo") and g.flags.get("ring_wins") == 3, "согласился лечь — и вырубил Изо раньше: Брико обманут")
 
 # ---- путь до чемпиона
 g = fresh()
@@ -185,8 +185,8 @@ for i in range(5):
     say(g, "Без ставки")
     box(g)
     g.player.hp = g.player.max_hp
-ok(g.flags.get("ring_champion") and g.inventory.has("пояс чемпиона Джанктауна") and g.player.skill("melee") == m0 + 10,
-   "пять нокаутов — чемпион Джанктауна, пояс и +10 к Рукопашной")
+ok(g.flags.get("ring_champion") and g.inventory.has("пояс чемпиона Хламтауна") and g.player.skill("melee") == m0 + 10,
+   "пять нокаутов — чемпион Хламтауна, пояс и +10 к Рукопашной")
 talk(g, "neal")
 opts = [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
 ok(not any("ринге" in o for o in opts), "чемпиону больше не с кем драться")

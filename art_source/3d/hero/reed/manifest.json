@@ -1,0 +1,11 @@
+{
+ "retarget": {
+  "idle": "cfc80115-cac5-49fa-bc3d-ddc3a184b7b4",
+  "walk": "cfc80115-cac5-49fa-bc3d-ddc3a184b7b4",
+  "run": "cfc80115-cac5-49fa-bc3d-ddc3a184b7b4",
+  "box": "cfc80115-cac5-49fa-bc3d-ddc3a184b7b4"
+ },
+ "model": "49bcd22c-0863-42bf-9a9a-eef919b8f335",
+ "lowpoly": "e549e3ab-775f-467e-992b-bd6175d0e519",
+ "rig": "2e7bad81-67bd-4152-a5eb-1bb4fa508bc1"
+}

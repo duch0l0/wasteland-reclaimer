@@ -18,6 +18,7 @@ from collections import deque
 import pygame
 
 from . import settings as S
+from . import creature_battle as battle
 from .weapons import WEAPONS, RANGE_PENALTY_PER_TILE, shortfall, skill_of
 from . import ai_roles as ROLES
 
@@ -67,7 +68,7 @@ ENEMY_MISS_RANGED = ["{name} стреляет — пуля уходит в мо�
                      "{name} стреляет, но попадает только в чью-то старую кастрюлю."]
 
 
-# какими голосами кричат (звуки — src/fallout2.SFX: <набор>_attack / _hurt / _death)
+# какими голосами кричат (звуки — assets/sounds: <набор>_attack / _hurt / _death)
 VOICE = {"feral": "ghoul", "ghoul_runner": "ghoul", "rad_mutant": "ghoul", "mutant": "ghoul",
          "rat": "rat", "ratman": "rat", "ratman_boss": "rat", "radroach": "roach", "beetle": "beetle",
          "turret": "robot", "mech": "robot"}
@@ -149,6 +150,7 @@ class Combat:
         self.turn_idx = 0
         self.round = 0
         self.busy_ms = 0
+        self.pending_contact = None
         self.tweens = []
         self.floaters = []  # всплывающий текст над головами: урон, «мимо», «броня»
         self.tracers = []   # вспышки выстрелов
@@ -220,6 +222,7 @@ class Combat:
         self.active = True
         self.round = 1
         self.tweens.clear()
+        self.pending_contact = None
         self.busy_ms = 0
         self.aim_menu = False
         g.craft_open = False
@@ -255,6 +258,7 @@ class Combat:
                 and chebyshev(tile_of(e), tile_of(enemy)) <= 5]
 
     def end(self, reason):
+        self.pending_contact = None
         self.active = False
         self.order = []
         self.target = None
@@ -345,11 +349,13 @@ class Combat:
     def _check_new_enemies(self):
         for e in self.game.enemies:
             if e.alive and e not in self.order and (self.enemy_notices_player(e) or self.hears_fight(e)):
+                rush = not self.enemy_notices_player(e)          # не видит, а услышал — сбегается бегом
                 for m in [e] + self._pack_of(e):
                     if m not in self.order:
                         self._snap_to_grid(m)
                         self.order.append(m)
                         m.ap = m.max_ap
+                        m.rushing = rush
                 self.game.log(f"{_cap(e.name)} присоединяется к драке.")
 
     def _still_threatened(self):
@@ -383,7 +389,8 @@ class Combat:
     def _can_pay_step(self, ent):
         return ent.ap >= S.AP_MOVE or (ent is self.game.player and ent.free_steps > 0)
 
-    def try_step(self, ent, dx, dy):
+    def try_step(self, ent, dx, dy, run=False):
+        """Шаг на клетку. run — бегом: клетка проходится быстрее, клип бега (если есть); ОД те же."""
         if not self._can_pay_step(ent):
             return False
         if dx:
@@ -398,8 +405,10 @@ class Combat:
         else:
             ent.ap -= S.AP_MOVE
         self.tweens.append({"ent": ent, "from": pygame.Vector2(ent.rect.topleft),
-                            "to": pygame.Vector2(rect_pos_for_tile(ent, nxt)), "t": 0})
-        ent.anim.set_action("walk")
+                            "to": pygame.Vector2(rect_pos_for_tile(ent, nxt)), "t": 0,
+                            "ms": S.COMBAT_RUN_STEP_MS if run else S.COMBAT_STEP_MS})
+        fb = ent.anim.frames_by_action
+        ent.anim.set_action("run" if run and ("run_down" in fb or "run" in fb) else "walk")
         if ent is self.game.player or self.is_ally(ent):
             ROLES.overwatch_react(self, ent, nxt)          # шагнул в сектор пулемётчика
         return True
@@ -569,7 +578,7 @@ class Combat:
             growl = f"{voice_of(attacker)}_attack"
             if attacker is not self.game.player and audio.has(growl):
                 audio.play(growl, sx, volume=0.8)
-            audio.play("melee", sx, delay_ms=100, volume=1.0 if attacker is self.game.player else 0.7)
+            audio.play("melee", sx, delay_ms=battle.contact_ms(attacker) if battle.actor_id(attacker) else 100, volume=1.0 if attacker is self.game.player else 0.7)
         if prof["ammo"]:
             self.game.inventory.remove(prof["ammo"], 1)
         if prof.get("blast"):   # ракета: летит к цели и рвётся (промах — рядом с ней)
@@ -582,6 +591,12 @@ class Combat:
                                 "dur": 200 + int(a.distance_to(b) * 0.25)})
             return True
         impact_ms = 140  # когда удар «доходит» до цели: вздрагивание, кровь, звук попадания
+        if battle.actor_id(attacker) and not prof["ranged"]:
+            impact_ms = battle.contact_ms(attacker)
+            self.pending_contact = (impact_ms, attacker, defender, part_idx, prof)
+            fr = attacker.anim.frames()
+            self.busy_ms = len(fr) * getattr(fr, "frame_ms", attacker.anim.frame_ms)
+            return True
         if prof["ranged"]:
             impact_ms = self._fire_bullet(attacker, defender)
         self._resolve_hit(attacker, defender, part_idx, prof, impact_ms)
@@ -609,6 +624,10 @@ class Combat:
         ally_attacks = self.is_ally(attacker)
         name = _cap(attacker.name)
         if random.randint(1, 100) > self.hit_chance(attacker, defender, part_idx) - penalty:
+            if battle.actor_id(attacker):
+                attacker.anim.play_once("miss")
+                attacker.anim.index = battle.contact_ms(attacker) // getattr(attacker.anim.frames(), "frame_ms",
+                                                                    attacker.anim.frame_ms)
             self.game.audio.play("miss", self.game.cam.p(*defender.rect.center)[0], delay_ms=impact_ms, volume=0.6)
             if ally_attacks:
                 self.game.log(f"{name} щёлкает зубами — мимо.")
@@ -672,8 +691,15 @@ class Combat:
         if not defender.alive and getattr(self.game, "ring", None) and self.game.ring_ko(defender):
             self._float(defender, "НОКАУТ!", (255, 220, 90))
             return
-        if dmg > 0 and defender.alive:
-            self._react(defender, attacker, "hit", impact_ms)
+        if not defender.alive:
+            variant = battle.fatal_variant(defender, getattr(attacker,"weapon","") or "", part["id"], prof, crit,
+                                           attacker)
+            battle.death(defender, variant, impact_ms, attacker.rect.center)
+        elif dmg > 0:
+            heavy = battle.actor_id(defender) and (crit or dmg*4 >= defender.max_hp)
+            self._react(defender, attacker, "hit_heavy" if heavy else "hit", impact_ms)
+        elif battle.actor_id(defender)=="beetle":
+            self._react(defender, attacker, "ricochet", impact_ms)
         if dmg > 0:  # звук попадания — вместе с вздрагиванием цели
             dx_ = self.game.cam.p(*defender.rect.center)[0]
             self.game.audio.play("hit_bullet" if prof["ranged"] else "hit", dx_, delay_ms=impact_ms)
@@ -681,7 +707,7 @@ class Combat:
         if dmg > 0 and not getattr(defender, "robot", False):  # кровь; от выстрела — ещё и ошмётки
             self.game.gore.hit(self.game.level, defender.rect, attacker.rect.center,
                                "ranged" if prof["ranged"] else "melee", crit=crit, kill=not defender.alive,
-                               delay_ms=impact_ms)
+                               delay_ms=impact_ms, target=defender)
         if dmg > 0 and defender.alive and prof.get("fire"):   # огнемёт: цель горит
             self._add_dot(defender, "fire", prof["fire"], 3)
         if dmg > 0 and defender.alive and not getattr(defender, "robot", False):
@@ -843,12 +869,12 @@ class Combat:
             return
 
         for tw in self.tweens:
-            tw["t"] = min(1.0, tw["t"] + dt_ms / S.COMBAT_STEP_MS)
+            tw["t"] = min(1.0, tw["t"] + dt_ms / tw.get("ms", S.COMBAT_STEP_MS))
             pos = tw["from"].lerp(tw["to"], tw["t"])
             ent = tw["ent"]
             x, y = ent.rect.topleft
             ent.rect.topleft = (round(pos.x), round(pos.y))
-            if hasattr(ent.anim, "advance_walk") and ent.anim.action == "walk":
+            if hasattr(ent.anim, "advance_walk") and ent.anim.action in ("walk","run"):
                 ent.anim.advance_walk(ent.rect.x - x, ent.rect.y - y)
         for tw in self.tweens:
             if tw["t"] >= 1.0:
@@ -856,6 +882,15 @@ class Combat:
                 tw["ent"].anim.set_action("idle")
         self.tweens = [tw for tw in self.tweens if tw["t"] < 1.0]
 
+        if self.pending_contact:
+            remaining, attacker, defender, part, profile = self.pending_contact
+            remaining -= dt_ms
+            if remaining <= 0:
+                self.pending_contact = None
+                if attacker.alive and defender.alive:
+                    self._resolve_hit(attacker, defender, part, profile, 0)
+            else:
+                self.pending_contact = (remaining, attacker, defender, part, profile)
         self._update_throws(dt_ms)
         if self.busy_ms > 0:
             self.busy_ms -= dt_ms
@@ -935,9 +970,16 @@ class Combat:
                 return
         elif enemy.ap >= S.AP_MOVE:
             step = self._path_next_step(enemy, p)
-            if step and self.try_step(enemy, *step):
+            if step and self.try_step(enemy, *step, run=self.runs_to(enemy, p, 3)):   # бросается в атаку
                 return
         self.end_turn()
+
+    def runs_to(self, enemy, target, far):
+        """Бежать к цели: она дальше far клеток (бросается в атаку) или он сбегается на шум (дальше 3)."""
+        d = chebyshev(tile_of(enemy), tile_of(target))
+        if getattr(enemy, "rushing", False) and d <= 3:
+            enemy.rushing = False                   # добежал до драки — дальше как все
+        return d > far or getattr(enemy, "rushing", False)
 
     def _seek_cover(self, enemy, target):
         """Шаг в укрытие от цели, если рядом есть клетка, откуда по врагу хуже попадают.
@@ -1000,7 +1042,7 @@ class Combat:
             good = lambda c: (chebyshev(c, goal) <= enemy.range
                               and has_los(self.game.level, tile_center(c), tile_center(goal)))
             step = self._path_next_step(enemy, p, done=good)
-            if step and self.try_step(enemy, *step):
+            if step and self.try_step(enemy, *step, run=self.runs_to(enemy, p, enemy.range + 3)):
                 return
         self.end_turn()
 
@@ -1040,7 +1082,7 @@ class Combat:
         what = " и ".join(k for k in (("яд" if "poison" in kinds else ""), ("огонь" if "fire" in kinds else "")) if k)
         who = "Вас" if ent is self.game.player else _cap(ent.name)
         self.game.log(f"{what.capitalize()} жжёт: {who.lower() if ent is self.game.player else who} −{total} HP.")
-        self.hurt(ent, total, (150, 220, 90) if "poison" in kinds else (255, 150, 60))
+        self.hurt(ent, total, (150, 220, 90) if "poison" in kinds else (255, 150, 60), death_variant="fire" if "fire" in kinds else "")
         return not ent.alive
 
     def _cry(self, ent, sx, delay_ms=0):
@@ -1051,7 +1093,7 @@ class Combat:
         key = death_voice_of(ent) if kind == "death" else f"{voice_of(ent)}_hurt"
         self.game.audio.play(key, sx, delay_ms=delay_ms, volume=0.85)
 
-    def hurt(self, ent, dmg, color=(230, 120, 60), source=None):
+    def hurt(self, ent, dmg, color=(230, 120, 60), source=None, death_variant=""):
         """Урон не от удара (взрыв, яд, огонь): число над головой, вздрагивание, смерть."""
         if dmg <= 0 or not ent.alive:
             return
@@ -1070,6 +1112,7 @@ class Combat:
             g.log(f"{ent.name} скулит и отползает — выбыл из боя.")
             return
         if ent in g.enemies:
+            battle.death(ent, death_variant)
             g.on_enemy_killed(ent)
             if self.target is ent:
                 self.target = self._nearest_enemy()
@@ -1078,7 +1121,7 @@ class Combat:
     THROW_AP = 4
     THROW_RANGE = 6
     GRENADES = {"grenade": "граната", "molotov": "коктейль Молотова", "plasma": "плазменная граната",
-                "pulse": "импульсная граната", "holy": "святая ручная граната"}
+                "pulse": "импульсная граната", "holy": "граната «Аллилуйя»"}
     THROW_MS = 520
 
     def throw(self, thrower, tile, kind):
@@ -1118,21 +1161,21 @@ class Combat:
         elif kind == "molotov":
             g.log("Бутылка разбивается — пламя разливается по земле!")
             for e in hit:
-                self.hurt(e, random.randint(3, 5), (255, 150, 60))
+                self.hurt(e, random.randint(3, 5), (255, 150, 60), death_variant="fire")
                 if e.alive:
                     self._add_dot(e, "fire", 3, 3)
         else:
             g.log("БУМ! " + {"barrel": "Бочка взрывается!", "rocket": "Ракета рвётся!",
                              "plasma": "Плазменная граната вспыхивает зелёным!",
-                             "holy": "...три! Аллилуйя! Святая ручная граната обращает врагов в щебень!"}.get(kind, "Граната рвётся!"))
+                             "holy": "...три! Аллилуйя! граната «Аллилуйя» обращает врагов в щебень!"}.get(kind, "Граната рвётся!"))
             lo, hi = {"barrel": (12, 18), "rocket": (18, 28), "plasma": (16, 24), "holy": (45, 60)}.get(kind, (7, 12))
             self.shake(320, 7)
             self.hitstop(60)
             for e in hit:
                 dmg = random.randint(lo, hi) if tile_of(e) == tile else random.randint(lo // 2, hi // 2)
                 if e is not g.player and e.alive:
-                    g.gore.hit(g.level, e.rect, (cx, cy), "ranged", crit=True, kill=dmg >= e.hp, delay_ms=0)
-                self.hurt(e, dmg, (255, 200, 80))
+                    g.gore.hit(g.level, e.rect, (cx, cy), "ranged", crit=True, kill=dmg >= e.hp, delay_ms=0, target=e)
+                self.hurt(e, dmg, (255, 200, 80), death_variant="plasma" if kind=="plasma" else "explosion")
                 if e.alive and tile_of(e) != tile and self.active:
                     self.knockback(e, tile)                    # взрывной волной отбрасывает
         # рядом с бочкой — цепная реакция
@@ -1351,7 +1394,7 @@ class Combat:
         options = [o for o in options if o[0] > chebyshev(here, goal) or o[0] >= 7]
         if not options:
             return False
-        return self.try_step(enemy, *max(options)[1])
+        return self.try_step(enemy, *max(options)[1], run=True)    # удирает — бегом
 
     def _enemy_turret(self, enemy):
         """Турель: не двигается, стреляет, пока хватает ОД (очередь)."""

@@ -1,8 +1,8 @@
 """
-Убежище 11 (Fallout: New Vegas) — убежище жребия. Двадцать лет жители каждый год выбирали смотрителя, которого
+Убежище 17 (Fallout: New Vegas) — убежище жребия. Двадцать лет жители каждый год выбирали смотрителя, которого
 потом отдавали машине: иначе, говорил компьютер, умрут все. Последние пятеро отказались выбирать — и дверь
 открылась: угроза была ложью, опыт проверял, решатся ли люди сказать «нет». Выжившие ушли — и основали Ниптон.
-В 2121 году убежище пустое; квест «Кровь Убежища 11» (docs/story.md, раздел 17б).
+В 2121 году убежище пустое; квест «Кровь Убежища 17» (docs/story.md, раздел 17б).
 
   vault11         склон над пересохшим руслом, дверь-шестерня в скале с цифрой 11.
   vault11_hall    «Зал выборов»: кресло смотрителя на помосте, плакаты шести блоков, скелеты у стен;
@@ -17,7 +17,7 @@ import json
 from citykit import City, CityMap, tech_scenes
 from vaultkit import Lamps
 
-city = City("vault11", "Убежище 11")
+city = City("vault11", "Убежище 17")
 LM = Lamps(city)
 
 
@@ -51,7 +51,7 @@ VWALL = "pk:nbunk/nbunk_w3_17"
 
 # ================================================================ склон
 W, H = 40, 30
-sf = CityMap(city, "vault11", "Убежище 11", W, H, start=(1, 22), seed=111, music="desert", world_pos=(2330, 820), night=[150, 142, 145])
+sf = CityMap(city, "vault11", "Убежище 17", W, H, start=(1, 22), seed=111, music="desert", world_pos=(2330, 820), night=[150, 142, 145])
 sf.floor_code("s", *SAND)
 sf.paint("s", 0, 0, W - 1, H - 1)
 FLOOR = set()
@@ -61,7 +61,7 @@ sf.exits = [(0, y) for y in range(20, 25)]
 sf.reserve(0, 20, 6, 24)
 sf.put("x_vault_door11", 20, 6, check=False, allow_reserved=True)   # дверь врезана в фасад обрыва
 sf.put("x_vault_sign11", 24, 10)
-sf.portal([(21, 8), (22, 8)], "vault11_hall", (20, 6), "Убежище 11")
+sf.portal([(21, 8), (22, 8)], "vault11_hall", (20, 6), "Убежище 17")
 sf.reserve(19, 9, 22, 13)
 for x, y in ((16, 18), (27, 14), (25, 22)):
     sf.maybe("r_rocks", x, y)
@@ -93,7 +93,7 @@ sf.enemies += [["radroach", 24, 18], ["radroach", 17, 22]]
 
 # ================================================================ зал выборов и жилой блок
 W, H = 44, 32
-hl = CityMap(city, "vault11_hall", "Убежище 11: зал выборов", W, H, start=(20, 6), seed=112, interior=True,
+hl = CityMap(city, "vault11_hall", "Убежище 17: зал выборов", W, H, start=(20, 6), seed=112, interior=True,
              music="lab", night=[112, 118, 128])
 hl.floor_code("F", *PLATES)
 hl.floor_code("C", *CARPET)
@@ -143,7 +143,7 @@ hl.enemies += [["feral", 34, 18], ["feral", 22, 28], ["radroach", 8, 9]]
 
 # ================================================================ вычислительный центр
 W, H = 36, 24
-cr = CityMap(city, "vault11_core", "Убежище 11: вычислительный центр", W, H, start=(6, 5), seed=113, interior=True,
+cr = CityMap(city, "vault11_core", "Убежище 17: вычислительный центр", W, H, start=(6, 5), seed=113, interior=True,
              music="vats", night=[64, 76, 96])
 cr.floor_code("G", *GRATE)
 cr.wall_code("W", VWALL)
@@ -156,7 +156,7 @@ for x in (14, 18, 22, 26, 30):
 cr.put(SERVERS[1], 30, 12)
 cr.put(DESK_PC[0], 18, 10)
 cr.terminal(22, 10, "v11_core")
-cr.box(SAFE, 32, 20, "сейф смотрителя", {"крышки": 220, "жетон смотрителя Убежища 11": 1, "стимулятор": 2},
+cr.box(SAFE, 32, 20, "сейф смотрителя", {"крышки": 220, "жетон смотрителя Убежища 17": 1, "стимулятор": 2},
        requires={"item": "отмычка", "msg": "Сейф смотрителя. Пятеро выживших так его и не вскрыли."})
 cr.put(BONES[0], 20, 15)
 cr.enemies += [["robot_skel", 26, 16]]
@@ -202,5 +202,5 @@ LM.doors(hl)
 LM.doors(cr)
 city.save()
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["vault11"].update({"world_name": "Убежище 11", "discover": True})
+L["vault11"].update({"world_name": "Убежище 17", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

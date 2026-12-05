@@ -1,5 +1,5 @@
 """
-Охранник Красного каравана (docs/city_plan.md, этап 2): Маргарет Крэйн в Хабе нанимает на рейс до Джанктауна,
+Охранник Красного каравана (docs/city_plan.md, этап 2): Маргарет Крэйн в Узле нанимает на рейс до Хламтауна,
 Нидлса или Вегаса. Дорога — три события (data/caravan_events.json): засада, поломка, путник, контрабанда, буря…
 У каждого — выбор и проверки навыков; исход меняет груз (из трёх вьюков), здоровье, карму. Плата — за довезённый
 груз; рейс заодно доставляет героя в город назначения. Пять удачных рейсов — партнёр Красного каравана.
@@ -11,7 +11,7 @@ import random
 
 with open("data/caravan_events.json", encoding="utf-8") as _f:
     EVENTS = {k: v for k, v in json.load(_f).items() if not k.startswith("_")}
-ROUTES = {"junktown": ("Джанктаун", 90), "needles": ("Нидлс", 140), "vegas_strip": ("Вегас", 220)}
+ROUTES = {"junktown": ("Хламтаун", 90), "needles": ("Нидлс", 140), "vegas_strip": ("Вегас", 220)}
 CARGO = 3
 PARTNER_RUNS = 5
 
@@ -41,7 +41,7 @@ class CaravanMixin:
         self.dialogue.start("caravan_run")
         from types import SimpleNamespace
         self.dialogue_speaker = SimpleNamespace(name="Красный караван", anim=None)
-        self.log(f"Красный караван уходит из Хаба в {ROUTES[dest][0]}. Вы — охрана.")
+        self.log(f"Красный караван уходит из Узла в {ROUTES[dest][0]}. Вы — охрана.")
 
     def caravan_skip_safe(self):
         """Путник предупредил о засаде — её не будет: узел засады подменяется спокойной дорогой."""

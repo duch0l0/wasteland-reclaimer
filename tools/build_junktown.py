@@ -1,18 +1,18 @@
 """
-Джанктаун — городок за стеной из хлама (Fallout 1, за сорок лет до Выходца из Убежища).
+Хламтаун — городок за стеной из хлама (Fallout 1, за сорок лет до Выходца из Убежища).
 Второй акт. Сценарий — docs/story.md, раздел 11.
 
-  junktown         «Джанктаун» (72×52): стена из машин, покрышек и куч хлама, ворота на западе
-                   (из пустоши) и на востоке (на свалку); главная улица; ратуша мэра Дарквотера,
-                   казино «Гизмо», лавка Дарквотеров, клиника Анны Шоу, бар «Скам-Питт», лачуги.
-  junktown_dump    «Свалка Джанктауна» (60×44): горы хлама, ряды остовов машин, лагерь старьёвщиков
+  junktown         «Хламтаун» (72×52): стена из машин, покрышек и куч хлама, ворота на западе
+                   (из пустоши) и на востоке (на свалку); главная улица; ратуша мэра Блэквелла,
+                   казино «Брико», лавка Блэквеллов, клиника Анны Шоу, бар «Пенная Яма», лачуги.
+  junktown_dump    «Свалка Хламтауна» (60×44): горы хлама, ряды остовов машин, лагерь старьёвщиков
                    Спайка; на юго-востоке — стоянка наёмников охотника Рурка.
   junktown_hall    ратуша: кабинет мэра, архив, сейф.
-  junktown_casino  казино «Гизмо»: автоматы, рулетка, блэкджек, касса, кабинет Гизмо.
-  junktown_store   лавка Дарквотеров: довоенные припасы на стеллажах.
+  junktown_casino  казино «Брико»: автоматы, рулетка, блэкджек, касса, кабинет Брико.
+  junktown_store   лавка Блэквеллов: довоенные припасы на стеллажах.
   junktown_clinic  клиника Анны Шоу: приёмная, палата, операционная; люк в подвал.
   junktown_cellar  подвал клиники: архив Анны, холодильник, сорок четыре года опытов с противоядием.
-  junktown_skum    бар «Скам-Питт» и ночлежка при нём.
+  junktown_skum    бар «Пенная Яма» и ночлежка при нём.
 
 Наборы: wasteland-junkyard-town (jtown), modern-casino (casino), modern-convenience-store (store),
 hospital (hosp), desert-town (destown), wild-west (west), bazaar (bazaar), nuclear-bunker (nbunk).
@@ -23,7 +23,7 @@ import json
 from citykit import City, CityMap
 from vaultkit import Lamps
 
-city = City("junktown", "Джанктаун")
+city = City("junktown", "Хламтаун")
 LM = Lamps(city)
 
 
@@ -188,7 +188,7 @@ def wall_art(m, xs, y=3):
 
 # ================================================================ город
 W, H = 72, 52
-jt = CityMap(city, "junktown", "Джанктаун", W, H, start=(1, 26), seed=111, music="junktown", world_pos=(880, 1080))
+jt = CityMap(city, "junktown", "Хламтаун", W, H, start=(1, 26), seed=111, music="junktown", world_pos=(880, 1080))
 jt.floor_code("s", *SAND)
 jt.floor_code("g", *GRAVEL)
 jt.floor_code("k", *CRACK)
@@ -208,9 +208,9 @@ jt.put("x_fire_barrel", 8, 30)
 jt.put("x_fire_barrel", 64, 22)
 jt.put("x_fire_barrel", 64, 30)
 
-# север улицы: ратуша, казино «Гизмо», лавка Дарквотеров — двери на улицу, перед ними дощатый настил
+# север улицы: ратуша, казино «Брико», лавка Блэквеллов — двери на улицу, перед ними дощатый настил
 jt.building(8, 9, 14, 11, "planks", south=(6,))          # ратуша
-jt.building(26, 7, 20, 13, "metal", south=(8,))          # казино «Гизмо»
+jt.building(26, 7, 20, 13, "metal", south=(8,))          # казино «Брико»
 jt.building(50, 9, 14, 11, "brick", south=(6,))          # лавка
 for x0, door in ((8, 14), (26, 34), (50, 56)):
     jt.reserve(door, 20, door + 1, 23)
@@ -234,9 +234,9 @@ jt.put(BARREL, 59, 21)                                    # у лавки: бо�
 jt.put(CRATE, 61, 21)
 jt.put(BIKES[0], 24, 21)
 
-# юг улицы: клиника, бар «Скам-Питт», лачуги
+# юг улицы: клиника, бар «Пенная Яма», лачуги
 jt.building(8, 31, 14, 11, "metal", north=(6,))          # клиника Анны Шоу
-jt.building(28, 31, 16, 12, "planks", north=(6,))        # «Скам-Питт»
+jt.building(28, 31, 16, 12, "planks", north=(6,))        # «Пенная Яма»
 for door in (14, 34):
     jt.reserve(door, 29, door + 1, 33)
 jt.put(OXYGEN, 10, 29, allow_reserved=True)                # у клиники — баллоны и урна для отходов
@@ -333,7 +333,7 @@ for _, x, y in jt.npcs:
 
 # ================================================================ свалка
 W, H = 60, 44
-dm = CityMap(city, "junktown_dump", "Свалка Джанктауна", W, H, start=(1, 22), seed=112, music="raiders")
+dm = CityMap(city, "junktown_dump", "Свалка Хламтауна", W, H, start=(1, 22), seed=112, music="raiders")
 dm.floor_code("s", *SAND)
 dm.floor_code("k", *CRACK)
 dm.floor_code("g", *GRAVEL)
@@ -344,7 +344,7 @@ dm.exits = [(W - 1, y) for y in range(20, 25)]
 dm.reserve(0, 19, W - 1, 25)
 dm.reserve(25, 3, 31, 41)
 city.road(jt, [(71, y) for y in range(24, 29)], dm, [(0, y) for y in range(20, 25)],
-          "Свалка", "Джанктаун", step=(1, 0))
+          "Свалка", "Хламтаун", step=(1, 0))
 
 # лагерь старьёвщиков Спайка (северо-запад): палатки, печь, сортировка, верстак
 dm.put(TENTS[2], 4, 5)
@@ -390,7 +390,7 @@ dm.scatter(JUNK + [TIRES, TOXIC, "r_trash", "pile_scrap", "r_bones"], 1, 1, W - 
 
 
 # ================================================================ ратуша
-hl = CityMap(city, "junktown_hall", "Ратуша Джанктауна", 24, 18, start=(11, 16), seed=113, interior=True,
+hl = CityMap(city, "junktown_hall", "Ратуша Хламтауна", 24, 18, start=(11, 16), seed=113, interior=True,
              music="junktown")
 hl.floor_code("F", *PLANK)
 hl.wall_code("W", "pk:jtown/jtown_w2_14")
@@ -421,16 +421,16 @@ hl.maybe("candles", 3, 9)
 hl.maybe("lantern_lit", 19, 9)
 
 
-# ================================================================ казино «Гизмо»
-cs = CityMap(city, "junktown_casino", "Казино «Гизмо»", 34, 24, start=(12, 22), seed=114, interior=True,
+# ================================================================ казино «Брико»
+cs = CityMap(city, "junktown_casino", "Казино «Брико»", 34, 24, start=(12, 22), seed=114, interior=True,
              music="reno")
 cs.floor_code("F", *CASINO_FL)
 cs.floor_code("O", *PLANK)
 cs.wall_code("W", "pk:jtown/jtown_w2_04")
 cs.room(1, 6, 24, 23, "W", "F")                     # игровой зал
-cs.room(24, 6, 33, 16, "W", "O")                    # кабинет Гизмо
+cs.room(24, 6, 33, 16, "W", "O")                    # кабинет Брико
 cs.opening(12, 23, 13, 23, "F")
-jt.portal([(34, 19), (35, 19)], "junktown_casino", (12, 21), "Казино «Гизмо»")
+jt.portal([(34, 19), (35, 19)], "junktown_casino", (12, 21), "Казино «Брико»")
 cs.portal([(12, 23), (13, 23)], "junktown", (34, 21), "На улицу")
 cs.opening(24, 11, 24, 12, "O")
 # неон над северной стеной, автоматы рядом вдоль неё
@@ -450,12 +450,12 @@ cs.put(STOOL, 8, 19)
 cs.put(STOOL, 17, 15)
 cs.put(TRASH, 22, 21)
 cs.put(TRASH, 2, 21)
-# кабинет Гизмо: стол, сейф с долговой книгой, шкаф
+# кабинет Брико: стол, сейф с долговой книгой, шкаф
 cs.put(DESK, 28, 10)
 cs.put(CHAIR, 30, 10)
 cs.put(BOOKS, 26, 9)
-cs.box(SAFE, 31, 9, "сейф Гизмо", {"долговая книга Гизмо": 1, "крышки": 220},
-       requires={"item": "отмычка", "msg": "Сейф Гизмо. Нужна отмычка — и чтобы громила отвернулся."}, owner="gizmo")
+cs.box(SAFE, 31, 9, "сейф Брико", {"долговая книга Брико": 1, "крышки": 220},
+       requires={"item": "отмычка", "msg": "Сейф Брико. Нужна отмычка — и чтобы громила отвернулся."}, owner="gizmo")
 cs.put(CHIPS, 27, 14)
 wall_art(cs, (15, 17, 20), 7)                                          # над кассой — вывески и зеркало
 for x, y in ((2, 7), (22, 7)):
@@ -465,20 +465,20 @@ for i, (x, y) in enumerate(((3, 12), (8, 12), (16, 17), (21, 17))):
 cs.props.append([W_RUG, 5, 13, 0, 0])                                  # ковёр у блэкджека
 for x, y in ((9, 17), (14, 20), (20, 19)):
     cs.maybe(STOOL, x, y)
-wall_art(cs, (26, 29), 7)                                              # в кабинете Гизмо
+wall_art(cs, (26, 29), 7)                                              # в кабинете Брико
 cs.props.append([W_RUG_Q, 27, 11, 0, 0])
 cs.npcs += [["gizmo", 29, 12], ["gizmo_thug", 21, 14], ["croupier", 13, 13], ["cashier_jt", 19, 9],
             ["gambler_jt", 7, 16], ["gambler_jt_b", 10, 20]]
 
 
-# ================================================================ лавка Дарквотеров
-st = CityMap(city, "junktown_store", "Лавка Дарквотеров", 26, 18, start=(12, 16), seed=115, interior=True,
+# ================================================================ лавка Блэквеллов
+st = CityMap(city, "junktown_store", "Лавка Блэквеллов", 26, 18, start=(12, 16), seed=115, interior=True,
              music="junktown")
 st.floor_code("F", *PLANK)
 st.wall_code("W", "pk:jtown/jtown_w1_14")
 st.room(1, 1, 25, 17, "W", "F")
 st.opening(12, 17, 13, 17, "F")
-jt.portal([(56, 19), (57, 19)], "junktown_store", (12, 15), "Лавка Дарквотеров")
+jt.portal([(56, 19), (57, 19)], "junktown_store", (12, 15), "Лавка Блэквеллов")
 st.portal([(12, 17), (13, 17)], "junktown", (56, 21), "На улицу")
 # стеллажи вдоль северной стены, холодильники на востоке, касса у входа, ряд стеллажей посреди
 for i, x in enumerate((2, 4, 6, 8, 14, 16)):
@@ -557,7 +557,7 @@ cr.terminal(19, 5, "anna_archive")
 cr.put(TABLE, 18, 10)
 cr.put(CHAIR, 20, 10)
 cr.put(BED, 3, 13)
-cr.box(FRIDGE, 22, 4, "холодильный шкаф", {"образец ВРЭ": 1, "сыворотка Шоу-44": 1, "стимулятор": 2})
+cr.box(FRIDGE, 22, 4, "холодильный шкаф", {"образец ВНЭ": 1, "сыворотка Шоу-44": 1, "стимулятор": 2})
 cr.put(MED_SHELF, 9, 14)
 cr.put(BIOHAZ, 23, 14)
 cr.put(OXYGEN, 16, 15)
@@ -570,15 +570,15 @@ for x in (5, 9, 13, 17):
     cr.maybe("lantern_lit", x, 3)
 
 
-# ================================================================ бар «Скам-Питт» и ночлежка
-sk = CityMap(city, "junktown_skum", "Бар «Скам-Питт»", 30, 20, start=(10, 18), seed=118, interior=True,
+# ================================================================ бар «Пенная Яма» и ночлежка
+sk = CityMap(city, "junktown_skum", "Бар «Пенная Яма»", 30, 20, start=(10, 18), seed=118, interior=True,
              music="saloon")
 sk.floor_code("F", *PLANK)
 sk.wall_code("W", "pk:jtown/jtown_w1_20")
 sk.room(1, 1, 20, 19, "W", "F")                     # зал
 sk.room(20, 1, 29, 19, "W", "F")                    # ночлежка
 sk.opening(10, 19, 11, 19, "F")
-jt.portal([(34, 31), (35, 31)], "junktown_skum", (10, 17), "Бар «Скам-Питт»")
+jt.portal([(34, 31), (35, 31)], "junktown_skum", (10, 17), "Бар «Пенная Яма»")
 sk.portal([(10, 19), (11, 19)], "junktown", (34, 29), "На улицу")
 sk.opening(20, 12, 20, 13, "F")
 # стойка вдоль северной стены, полки с бутылками за ней, бармен между
@@ -618,5 +618,5 @@ LM.lamps(sk, "red", [(6, 8), (22, 8)])
 LM.lamps(sk, "amber", [(14, 8), (17, 11), (20, 14), (8, 17)])
 city.save(gap_exempt=("spike", "scrapper", "scrapper_girl"))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["junktown"].update({"world_name": "Джанктаун", "discover": True})
+L["junktown"].update({"world_name": "Хламтаун", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

@@ -3,7 +3,7 @@
 Движок новый, изометрический: 8 направлений, эталон — новый Рид (клетка 104×104, ноги в (52, 82)).
 """
 
-# Крит-смерти (как в Fallout): срабатывают при критическом попадании, которое убивает.
+# Крит-смерти (в духе классических изометрических RPG): срабатывают при критическом попадании, которое убивает.
 CRITS = {
     "head":   "**голова** — отлетает/разлетается, тело делает шаг и оседает",
     "arm":    "**рука** — отрывается, враг смотрит на обрубок и падает",
@@ -71,20 +71,20 @@ for k, ids in {
              "rourke_merc rourke vault12_dweller overseer_12 khan khan_spear tagar jackal jackal_roper griz "
              "blade grey_blade nika convict coaster_cultist brother_job night_procession brother_catcher groom "
              "groom_roper kal recruit boot_rider boot_hangman hank_spur slither_knife slither_dicer mother_snake "
-             "white_palm palm_cook palm_chef enclave_soldier enclave_officer hollis brother_t fleet_marine "
+             "white_palm palm_cook palm_chef enclave_soldier enclave_officer enclave_tech hollis brother_t fleet_marine "
              "neon_punk gunrunner punisher crypt_keeper alien",
     "ghoul": "feral ghoul_runner feral_marine feral_conductor sewer_ghoul set_guard miner_ghoul cooper_boss",
     "glow": "rad_mutant holt_glowing",
-    "brute": "firstborn subject_40 beast mommy_mutant super_mutant mutant_flamer vat_warden adapted mutant "
+    "brute": "dev_subject firstborn subject_40 beast mommy_mutant super_mutant mutant_flamer vat_warden adapted mutant "
              "failed_subject",
     "ratman": "ratman ratman_spitter ratman_boss ratman_king tunnel_ratman",
-    "beast": "rat raider_dog wild_dog coyote_mutant rabid_brahmin glow_catfish",
+    "beast": "rat raider_dog wild_dog enclave_hound coyote_mutant rabid_brahmin glow_catfish",
     "reptile": "river_lizard lizard_mother cave_lizard grotto_lizard",
     "insect": "radroach beetle radscorpion radscorpion_queen roach_queen junk_crawler mine_crawler shell_crab",
     "robot": "school_bot robot_guard robot_skel spa_bot salesbot surgeon_bot jail_bot drill_bot tower_guardian "
              "v11_overseer_bot nova_purifier repconn_bot sentinel_b7 sentry_bot phobos",
     "mech": "enclave_mech mech_green",
-    "static": "turret v11_turret general zero_keeper nova_avatar",
+    "static": "turret v11_turret general zero_keeper nova_avatar enclave_turret",
     "flyer": "vulture eyebot",
     "swarm": "salt_fly",
     "flesh": "joined vat_spawn vat_flesh spore_heart spore_crawler",
@@ -147,9 +147,9 @@ EXTRA = {
     "rourke": "Ход — неторопливый, сигара. Атака — пистолет. Крит — сигара падает и тлеет на полу. Нужен кадр «сдаётся».",
     "junk_crawler": "Ход — тащит «дом»-покрышку. Атака — клешнями. Крит — вылетает из дома голым и уползает 1 с.",
     "sewer_ghoul": "Ход — мокрый, капает. Атака — удар. Крит — расползается по швам.",
-    "vault12_dweller": "Ход — в комбинезоне 12, шаркает. Атака — удар. Крит — номер «12» на спине разрывается пополам.",
+    "vault12_dweller": "Ход — в комбинезоне 12, шаркает. Атака — удар. Крит — номер «24» на спине разрывается пополам.",
     "overseer_12": "Ход — с планшетом. Атака — выстрел. Крит — планшет разлетается листами. Нужен кадр «сдаётся».",
-    "set_guard": "Ход — хромой страж Сета. Атака — дубина. Крит — шлем-ведро слетает.",
+    "set_guard": "Ход — хромой страж Тифона. Атака — дубина. Крит — шлем-ведро слетает.",
     "radscorpion": "Ход — хвост поднят. Атака — клешня + удар жалом. Крит — **жало отрывается** и втыкается в землю.",
     "radscorpion_queen": "Ход — медленный, на спине детёныши. Атака — жало. Крит — детёныши разбегаются с её спины.",
     "khan": "Ход — бравый. Атака — топор. Крит — куртка с косами рвётся.",
@@ -159,7 +159,7 @@ EXTRA = {
     "jackal_roper": "Атака — бросок аркана (отдельный спрайт). Крит — запутывается в своей петле.",
     "griz": "Ход — пританцовывая, жетоны звенят. Атака — нож. Крит — ожерелье жетонов рвётся, жетоны рассыпаются.",
     "roach_queen": "Ход — тяжело ползёт, брюхо волочится. Атака — укус. Крит — брюхо лопается, тараканчики разбегаются.",
-    "blade": "Ход — уверенный, куртка «Лезвий». Атака — мачете. Крит — мачете отлетает и втыкается.",
+    "blade": "Ход — уверенный, куртка «Бритв». Атака — мачете. Крит — мачете отлетает и втыкается.",
     "grey_blade": "Как «Лезвие», но в серой краске. Крит — краска осыпается, виден человек.",
     "nika": "Ход — лёгкий, разведчица. Атака — два ножа. Крит — повязка с головы слетает. Нужен кадр «опускает оружие».",
     "salesbot": "Ход — катится, табло. Атака — разряд. Крит — табло «СКИДКА» лопается, выбрасывает купоны.",
@@ -210,6 +210,10 @@ EXTRA = {
     "enclave_soldier": "Ход — тяжёлый, лязг. Атака — плазма. Крит в голову — шлем с красными линзами отлетает.",
     "enclave_officer": "Атака — поднятие руки, купол поля. Крит — купол лопается, фуражка слетает.",
     "eyebot": "Зависание, мигание антенны. Смерть — искрит и падает, катится.",
+    "enclave_tech": "Ход — пригнувшись к щиту. Кадр «пайка» с искрами. Сдача — руки вверх, очки-лупы падают на нос.",
+    "enclave_hound": "Атака — прыжок-укус. Кадр «лай-метка», огонёк мигает. Смерть — камера отлетает и мигает дальше.",
+    "enclave_turret": "Раскрытие лепестками из стены, поворот, залп, пар перегрева. Смерть — лепестки заклинило, искры.",
+    "dev_subject": "Ход — рывок, штатив капельницы волочится. Кадр «имя» — замирает. Смерть — садится у стены, бирка видна.",
     "enclave_mech": "Ход — пыль от шагов. Атака — пушка, граната. Крит в кабину — **пилот выпадает** отдельным спрайтом.",
     "hollis": "Ход — спокойный, шлем под мышкой. Атака — плазма. Крит — шлем катится. Кадр «сделка».",
     "super_mutant": "Ход — тяжёлый. Атака — пулемёт/кувалда. Крит — татуировка-память на руке: рука отлетает.",

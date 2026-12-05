@@ -204,7 +204,7 @@ def make_item_icon(item_id, size=(32, 32), halo=True):
         d.polygon(s, (120, 90, 55), [(11, 12), (21, 12), (19, 6), (13, 6)])
         d.line(s, (70, 50, 30), (11, 9), (21, 9), 2)
         d.circle(s, (230, 210, 110), (13, 20), 2)
-    elif item_id == "terminal":       # терминал RobCo (для карты)
+    elif item_id == "terminal":       # терминал AutoCo (для карты)
         d.rect(s, (70, 72, 70), (3, 22, 26, 8))
         d.rect(s, (200, 190, 160), (5, 3, 22, 20), border_radius=3)
         d.rect(s, (25, 45, 30), (8, 6, 16, 12))
@@ -224,7 +224,7 @@ def make_item_icon(item_id, size=(32, 32), halo=True):
         d.rect(s, (110, 140, 90), (10, 10, 12, 19), border_radius=4)
         d.rect(s, (230, 220, 190), (11, 16, 10, 6))
         d.line(s, (170, 200, 150), (12, 12), (12, 27), 1)
-    elif item_id == "keycard":        # ключ-карта Vault-Tec
+    elif item_id == "keycard":        # ключ-карта Safe-Tec
         d.rect(s, (44, 80, 150), (5, 8, 22, 15), border_radius=2)
         d.rect(s, (230, 190, 60), (5, 12, 22, 3))
         d.rect(s, (220, 220, 220), (8, 17, 6, 3))

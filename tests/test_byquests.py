@@ -1,6 +1,6 @@
 """
-Боунъярд: «Брат Карл» (вернуть мужа из культа гармошкой сына), «Почерк не его» (письма «родным» со склада Собора),
-«Колокольня» (маяк Марипозы: динамит, Наука или Братство из Хаба) — улики, навыки, выборы, связь с Хабом.
+Костница: «Брат Карл» (вернуть мужа из культа гармошкой сына), «Почерк не его» (письма «родным» со склада Собора),
+«Колокольня» (маяк Марипозы: динамит, Наука или Рыцарство из Узла) — улики, навыки, выборы, связь с Узлом.
 
     .venv/bin/python tests/test_byquests.py
 """
@@ -159,7 +159,7 @@ ok(g.flags.get("bell_jammed") and g.inventory.has("дубликат переда
 go(g, "hub")
 c0 = g.inventory.count("крышки")
 talk(g, "bos_scout"); say(g, "маяк 3"); say(g, "...")
-ok(g.flags.get("bos_beacon_card") and g.inventory.count("крышки") - c0 == 200, "плата — разведчице Братства в Хабе")
+ok(g.flags.get("bos_beacon_card") and g.inventory.count("крышки") - c0 == 200, "плата — разведчице Рыцарства в Узле")
 
 g = fresh("boneyard")
 talk(g, "cult_foreman"); 
@@ -168,8 +168,8 @@ ok(not any("маяк" in o for o in opts), "Ахаву нечего предъя
 g.dialogue.active_node = None
 talk(g, "adytum_worker"); say(g, "Что строит"); say(g, "медный кабель"); say(g, "Спасибо")
 go(g, "hub")
-talk(g, "bos_scout"); say(g, "Боунъярде"); say(g, "Пусть идут"); say(g, "...")
-ok(g.flags.get("bell_bos") and g.karma < 0, "Братство разнесло стройку вместе с рабочими — карма вниз")
+talk(g, "bos_scout"); say(g, "Костнице"); say(g, "Пусть идут"); say(g, "...")
+ok(g.flags.get("bell_bos") and g.karma < 0, "Рыцарство разнесло стройку вместе с рабочими — карма вниз")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

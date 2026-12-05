@@ -164,11 +164,24 @@ class WorldMixin:
         """Прямая или изометрическая карта: камера, кадры героя (в изометрии — 8 направлений)."""
         iso = getattr(self.level, "iso", False)
         self.cam.iso = iso
+        from .. import creature_motion
+        creature_motion.VIEW["iso"] = iso          # жители с 8-напр. набором поворачиваются по виду карты
         p = self.player
         p.iso = iso
         if not hasattr(self, "_hero_flat"):
             self._hero_flat = p.anim
-        if iso:
+        if getattr(self, "hero3d", False) and not self.merc_mode:
+            # проба: герой — набор Рида из 3D-конвейера (tools/sprite3d, painted_clips), main.py --hero3d
+            from ..entities import npc_animator
+            if getattr(self, "_hero3d_frames", None) is None:
+                from ..creature_battle import load
+                from ..creature_motion import DIRECTIONS
+                frames = {}
+                load(frames, "reed", DIRECTIONS)
+                frames["idle"] = frames["idle_down"]
+                self._hero3d_frames = frames
+            p.anim = npc_animator(self._hero3d_frames, iso)
+        elif iso:
             from ..iso import char_animator
             slot = "_dex_iso" if self.merc_mode else "_hero_iso"
             if getattr(self, slot, None) is None:

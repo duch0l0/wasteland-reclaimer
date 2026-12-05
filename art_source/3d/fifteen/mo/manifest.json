@@ -1,0 +1,16 @@
+{
+ "retarget": {
+  "walk": "e80b9496-fae6-44c0-b07c-798373106132",
+  "idle": "e80b9496-fae6-44c0-b07c-798373106132",
+  "run": "e80b9496-fae6-44c0-b07c-798373106132",
+  "slash": "e80b9496-fae6-44c0-b07c-798373106132",
+  "shoot": "e80b9496-fae6-44c0-b07c-798373106132",
+  "hit_body": "09935c5f-cb81-4476-96c7-9e1cc6baa4fd",
+  "hit_head": "09935c5f-cb81-4476-96c7-9e1cc6baa4fd",
+  "fall": "57c682fa-cd13-4323-b6a6-3d39e4c98a69",
+  "defeat": "57c682fa-cd13-4323-b6a6-3d39e4c98a69"
+ },
+ "model": "257b5cc3-f600-4b47-a7a2-1b84eae24499",
+ "lowpoly": "b46611e6-ba0a-401b-b6d2-e2f1822322d2",
+ "rig": "bc244a7d-bb00-4e78-a745-8a1b1d12ab0d"
+}

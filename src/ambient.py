@@ -110,7 +110,7 @@ def _folk_persona(rnd, loc_id, i, f):
     """Живой человек с авторской анкетой: своя история, мечта, слухи, взгляд на мир и реплики."""
     d = data()
     sheet = rnd.choice(d["sheets"][f["sh"]])
-    return f"amb_{loc_id}_{i}", {"name": f["name"], "kind": "human", "folk": True, "key": f["key"], "gender": f["g"], "sheet": sheet,
+    return f"amb_{loc_id}_{i}", {"name": f["name"], "kind": "human", "folk": True, "key": f["key"], "art_id": f.get("art_id", f["key"]), "gender": f["g"], "sheet": sheet,
                                  "barks": list(f["barks"]), "greet": f["greet"], "bio": list(f["bio"]), "dream": f["dream"],
                                  "seek": f.get("seek"), "news": list(f["news"]), "world": f["world"], "tip": f.get("tip"),
                                  "stroll": f.get("stroll") or rnd.choice((4, 5, 6, 7))}
@@ -134,7 +134,7 @@ def workers(level, location):
         nid, persona = _folk_persona(rng, home, index, card)
         AMBIENT[nid] = persona
         NPC_NAMES[nid] = card["name"]
-        worker = NPC((tile[0]*T, tile[1]*T), npc_animations(nid, location, key), nid, card["name"])
+        worker = NPC((tile[0]*T, tile[1]*T), npc_animations(nid, location, card.get("art_id", key)), nid, card["name"])
         worker.work_pose = image, anchor
         yield worker
 
@@ -226,7 +226,7 @@ def populate(loc, loc_id=None):
         AMBIENT[nid] = p
         NPC_NAMES[nid] = p["name"]
         NPC_SPRITES[nid] = p["sheet"]
-        art_id = p.get("key") or p.get("species")
+        art_id = p.get("art_id") or p.get("species")
         if art_id == "dog":
             art_id = "stray"
         npc = NPC((t[0] * T, t[1] * T), npc_animations(nid, loc_id, art_id), npc_id=nid, name=p["name"])

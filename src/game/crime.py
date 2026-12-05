@@ -4,7 +4,7 @@
 
   - Напасть можно на любого жителя: Shift + клик (или Shift + E рядом).
   - Житель становится врагом. Бойцы города (шериф, помощник, бармен с обрезом,
-    агент Анклава…) — тоже: они стреляют, остальные жители разбегаются и с убийцей
+    агент Эксклава…) — тоже: они стреляют, остальные жители разбегаются и с убийцей
     больше не разговаривают.
   - В миссии культа все мирные — свои для культа: нападение на послушника или
     Ансельма поднимает весь культ.
@@ -48,25 +48,25 @@ ROLES = {
     "nick": "brawler", "hollis": "elite", "lira_baker": "elite", "scar_baker": "guard", "loner_baker": "guard",
     "anselm": "cultist", "acolyte_a": "cultist", "acolyte_b": "cultist", "silas_baker": "cultist",
     "tobias": "cultist", "iskra": "cultist", "marla": "cultist",
-    # Джанктаун
+    # Хламтаун
     "gate_guard": "guard", "jt_guard": "guard", "hall_guard": "guard", "gizmo_thug": "brawler",
     "hunter_rourke": "elite", "cult_recruiter": "cultist",
-    # Некрополь
+    # Мертвоград
     "nc_guard": "guard", "nc_guard_b": "guard", "nc_hall_guard": "guard", "nc_hall_guard_b": "guard",
     "set": "elite", "cobbs": "elite", "cult_envoy": "cultist", "zeke": "brawler",
-    # лагерь Арадеша и Ханы
+    # лагерь Назара и Ордынцы
     "aradesh": "guard", "khan_chief": "elite", "khan_a": "brawler", "khan_b": "brawler", "unity_sister": "cultist",
-    # Боунъярд
+    # Костница
     "adytum_guard": "guard", "adytum_guard_b": "guard", "blade_nika": "elite", "blade_a": "brawler", "blade_b": "brawler",
     "morpheus": "cultist", "cult_foreman": "cultist", "cooper": "elite",
-    # Убежище 15
+    # Убежище 30
     "jackal_boss": "elite", "jackal_a": "brawler", "jackal_b": "brawler", "jackal_c": "brawler", "v15_sentry": "guard",
     # Примм
     "deputy_baxter": "guard", "pr_deputy": "guard", "pr_caravan_guard": "guard", "brother_job": "cultist",
     "cult_guard_pr": "cultist", "cult_guard_pr_b": "cultist", "cult_sister_pr": "cultist",
     # Гудспрингс
     "sunny": "elite", "mayor_pettit": "guard", "cult_hunter": "cultist", "ezekiel": "brawler",
-    # Убежище 22
+    # Убежище 36
     "hugo_lee": "elite",
     # Ниптон
     "groom_cal": "elite", "groom_a": "brawler", "groom_b": "brawler", "groom_c": "brawler", "brother_t": "cultist",
@@ -76,7 +76,7 @@ ROLES = {
     # руины Вегаса
     "hank_spur": "elite", "boots_rider": "brawler", "boots_rider_b": "brawler", "boots_rider_c": "brawler",
     "snake_guard": "guard", "mother_snake": "guard", "palms_doorman": "guard", "palms_cook": "brawler", "cooper_zero": "elite",
-    # «Посейдон-7»
+    # «Тритон-7»
     "enclave_gate": "elite", "enclave_officer": "elite", "hollis_p7": "elite", "enclave_tech": "guard",
     "enclave_trooper": "elite", "enclave_scientist": "civilian",
     # Марипоза
@@ -209,7 +209,7 @@ class CrimeMixin:
             if t in c._occupied():
                 continue
             role = "cultist" if fac == "cult" else "elite" if elite else ("guard" if made % 2 == 0 else "brawler")
-            name = {"cult": "фанатик Единства", "enclave": "солдат Анклава"}.get(fac, "боец городской стражи")
+            name = {"cult": "фанатик Единства", "enclave": "солдат Эксклава"}.get(fac, "боец городской стражи")
             d = self._hardened({"name": name, "faction": fac, "hitbox": [28, 32], **STATS[role]}, role)
             e = Enemy(rect_pos_for_tile(self.player, t), anims or _enemy_anims("raider_elite"),
                       "npc:" + sprite if sprite else "raider_elite", d)

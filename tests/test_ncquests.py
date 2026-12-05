@@ -1,6 +1,6 @@
 """
-Некрополь: «Чем кончился „Атомный рейнджер“» (плёнка из Убежища 12, проектор), «Еда у шлюза» (дикие гули и Шоу-44),
-«Пляж в Санта-Монике» (чужая память — загадка по реестру) — улики, навыки, связь с Джанктауном, выборы.
+Мертвоград: «Чем кончился „Атомный рейнджер“» (плёнка из Убежища 24, проектор), «Еда у шлюза» (дикие гули и Шоу-44),
+«Пляж в Санта-Монике» (чужая память — загадка по реестру) — улики, навыки, связь с Хламтауном, выборы.
 
     .venv/bin/python tests/test_ncquests.py
 """
@@ -103,7 +103,7 @@ talk(g, "nc_old"); say(g, "Какой был кинотеатр"); say(g, "по�
 ok(g.stage("sq_fox") == 10, "Эд хочет знать финал")
 go(g, "vault12")
 take(g, "шкафчик жильца")
-ok(g.inventory.has("кинолента «Атомный рейнджер»") and g.stage("sq_fox") == 50, "плёнка нашлась в Убежище 12")
+ok(g.inventory.has("кинолента «Атомный рейнджер»") and g.stage("sq_fox") == 50, "плёнка нашлась в Убежище 24")
 go(g, "necropolis")
 talk(g, "harry_mech"); say(g, "Проектор")
 opts = [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
@@ -123,7 +123,7 @@ ok(g.flags.get("fox_lie") and g.stage("sq_fox") == 100, "Красноречие:
 # ===================================================== Еда у шлюза
 g = fresh("necropolis_under")
 talk(g, "under_ghoul_b"); say(g, "Кто перестал"); say(g, "злее"); say(g, "Узнаю")
-ok(g.stage("sq_ferals") == 10, "дикие кричат — Сет грозит выжечь")
+ok(g.stage("sq_ferals") == 10, "дикие кричат — Тифон грозит выжечь")
 talk(g, "ghoul_healer")
 opts = [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
 ok(not any("Шлюз" in o for o in opts), "без улик Дейва не спросить")
@@ -143,14 +143,14 @@ fr(g, 1)
 g.handle_key(pygame.K_r)
 g.loot = None
 ok(g.inventory.has("журнал Дейва"), "журнал Дейва — в его аптечном шкафу")
-talk(g, "ghoul_healer"); say(g, "журнал"); say(g, "Сет должен знать"); say(g, "...")
+talk(g, "ghoul_healer"); say(g, "журнал"); say(g, "Тифон должен знать"); say(g, "...")
 fr(g)
-ok(g.flags.get("shaw44_stopped") and not any(n.npc_id == "ghoul_healer" for n in g.npcs), "рассказал Сету — Дейв ушёл, Шоу-44 больше не варят")
+ok(g.flags.get("shaw44_stopped") and not any(n.npc_id == "ghoul_healer" for n in g.npcs), "рассказал Тифону — Дейв ушёл, Шоу-44 больше не варят")
 
 g = fresh("necropolis_under")
 g.flags["ferals_clue"] = True; g.flags["ferals_job"] = True
 talk(g, "ghoul_healer"); say(g, "Шлюз"); say(g, "Продолжай"); say(g, "...")
-ok(g.flags.get("ferals_burned") and g.karma < 0, "отмахнулся — Сет выжег канализацию")
+ok(g.flags.get("ferals_burned") and g.karma < 0, "отмахнулся — Тифон выжег канализацию")
 
 # ===================================================== Пляж в Санта-Монике
 g = fresh()
@@ -164,10 +164,10 @@ talk(g, "water_queue_b"); say(g, "чьё это детство"); say(g, "Мод
 ok(not g.flags.get("beach_known"), "Мод — неверно (Санта-Моника, но детей не было)")
 talk(g, "water_queue_b"); say(g, "чьё это детство"); say(g, "Гарри"); say(g, "Подумаю")
 ok(not g.flags.get("beach_known"), "Гарри — неверно (шрам, но холост)")
-talk(g, "water_queue_b"); say(g, "чьё это детство"); say(g, "Сета"); say(g, "...")
-ok(g.stage("sq_beach") == 50, "вышка №12, свисток — Лили, дочь Сета")
-talk(g, "water_queue_b"); say(g, "Дочери Сета"); say(g, "должен знать"); say(g, "...")
-ok(g.inventory.has("свисток спасателя") and g.stage("sq_beach") == 100, "Сет отдал свисток: очередь пьёт без очереди")
+talk(g, "water_queue_b"); say(g, "чьё это детство"); say(g, "Тифона"); say(g, "...")
+ok(g.stage("sq_beach") == 50, "вышка №12, свисток — Лили, дочь Тифона")
+talk(g, "water_queue_b"); say(g, "Дочери Тифона"); say(g, "должен знать"); say(g, "...")
+ok(g.inventory.has("свисток спасателя") and g.stage("sq_beach") == 100, "Тифон отдал свисток: очередь пьёт без очереди")
 talk(g, "water_queue_b")
 ok(g.dialogue.active_node == "bc_after", "гулька теперь видит хороший сон")
 

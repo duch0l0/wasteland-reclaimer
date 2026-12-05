@@ -1,6 +1,6 @@
 """
-Убежище 4 (tools/build_vault4.py) — без окна: дверь с интеркомом, жилой ярус учёных и мирных мутантов,
-лаборатория и хранилище ВРЭ на нижнем ярусе.
+Убежище 44 (tools/build_vault4.py) — без окна: дверь с интеркомом, жилой ярус учёных и мирных мутантов,
+лаборатория и хранилище ВНЭ на нижнем ярусе.
 
     .venv/bin/python tests/test_vault4.py
 """
@@ -87,20 +87,20 @@ def talk(nid):
 
 g.flags["know_vault4"] = True
 g.sync_story()
-ok("vault4" in g.worldmap.known, "узнал про Убежище 4 — оно на карте")
+ok("vault4" in g.worldmap.known, "узнал про Убежище 44 — оно на карте")
 g.enter_location("vault4")
 fr(g)
 for e in g.enemies:
     e.alive = False
 goto(g, sorted(portal(g, "vault4_upper")["tiles"])[0])
 ok(g.loc.id == "vault4", "дверь закрыта, пока интерком не откроет")
-g.inventory.add("ключ-карта Vault-Tec", 1)
+g.inventory.add("ключ-карта Safe-Tec", 1)
 g.open_terminal("v4_intercom")
 g.term_open_entry(1)
 g.close_terminal()
 ok(g.flags.get("v4_open"), "ключ-карта директора открывает дверь")
 goto(g, sorted(portal(g, "vault4_upper")["tiles"])[0])
-ok(g.loc.id == "vault4_upper", "жилой ярус Убежища 4")
+ok(g.loc.id == "vault4_upper", "жилой ярус Убежища 44")
 goto(g, sorted(portal(g, "vault4_lower")["tiles"])[0])
 ok(g.loc.id == "vault4_upper", "лифт вниз — только для персонала")
 
@@ -120,7 +120,7 @@ for e in g.enemies:
 g.open_terminal("v4_vault")
 g.term_open_entry(2)
 g.close_terminal()
-ok(g.flags.get("v4_vre_destroyed"), "три контейнера ВРЭ уничтожены")
+ok(g.flags.get("v4_vre_destroyed"), "три контейнера ВНЭ уничтожены")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

@@ -1,0 +1,70 @@
+{
+  "locations": [
+    "junktown",
+    "junktown_casino",
+    "junktown_cellar",
+    "junktown_clinic",
+    "junktown_dump",
+    "junktown_hall",
+    "junktown_skum",
+    "junktown_store"
+  ],
+  "cast": {
+    "anna_shaw": {
+      "name": "Доктор Анна Шоу",
+      "look": "Тугой седой узел, очки, застиранный халат, шнурок ключа под воротником",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 131
+    },
+    "mayor_darkwater": {
+      "name": "Мэр Аарон Блэквелл",
+      "look": "Рубаха механика с закатанными рукавами, ключ и кобура на поясе",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 140
+    },
+    "marsha": {
+      "name": "Лавочница Марша Блэквелл",
+      "look": "Косынка, фартук с карманами и карандаш за ухом",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 134
+    },
+    "gizmo": {
+      "name": "Хозяин казино Брико",
+      "look": "Смокинг с чужого плеча, набок сбитая бабочка, кольца на пальцах",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 137
+    },
+    "gizmo_thug": {
+      "name": "Громила Изо",
+      "look": "Широкие предплечья, жилет привратника, кости в платке",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 147
+    },
+    "hunter_rourke": {
+      "name": "Охотник Рурк",
+      "look": "Длинный пыльник и белая тесёмка послушника на запястье",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 143
+    },
+    "cult_recruiter": {
+      "name": "Вербовщик брат Офир",
+      "look": "Белый балахон с карманом для записки и неподвижная улыбка",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 137
+    },
+    "neal": {
+      "name": "Бармен Бойл",
+      "look": "Лысый, широкий в плечах, татуировки и полотенце через плечо",
+      "kind": "npc",
+      "rig": "biped",
+      "height": 140
+    }
+  }
+}

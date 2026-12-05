@@ -1,0 +1,128 @@
+school_bot machine school robe pointer
+raider human bandana tire scattergun
+gang human vest tattoo scattergun grenade
+gas_firebug human suit fuel mask bottles
+raider_dog dog chain
+boss human coat eyepatch blade
+cultist human robe staff
+cult_guard human robe mask plate smg
+ascended human thin robe pale
+grey_netter human hood coat net
+grey_archer human hood coat bow quiver
+crypt_keeper human robe extraarm
+robot_guard machine tracks gun
+turret emplacement dual
+sentinel_b7 machine heavy scanner shoulderpod
+feral ghoul ragged
+ghoul_runner ghoul thin bare
+rad_mutant giant glow
+feral_marine ghoul helmet plate
+feral_conductor ghoul cap jacket whistle
+holt_glowing ghoul helmet plate glow
+robot_skel machine skeleton twinlens
+salt_fly swarm salt
+spa_bot machine wheels towel smile
+sand_golem giant crystal
+river_lizard reptile stones
+glow_catfish fish whiskers
+lizard_mother reptile moss eggs
+raider_elite human helmet visor plate grenade
+sniper human prone hood rifle
+river_guard_e human sign rifle
+arizona_chief human coat plate pistol
+morrow_boss human helmet sign heavy
+decker_bruiser human wide vest chain
+decker_knife human thin coat mask knives
+ratman_king rat cloak crown blade
+water_thief human robe lamp wrench
+casino_guard human vest baton whistle
+rourke_merc human coat plate scattergun
+rourke human coat scattergun ribbon
+junk_crawler crab tyre
+sewer_ghoul ghoul pale blind
+vault12_dweller ghoul suit cuff
+overseer_12 ghoul suit tie glasses glow
+set_guard ghoul cloak plate spear
+radscorpion scorpion stinger
+radscorpion_queen scorpion eggs stinger
+khan human tire pelt
+khan_spear human tire pelt spear
+tagar human wide tire teeth
+jackal human suit pelt blade
+jackal_roper human suit pelt rope
+griz human thin suit chain
+roach_queen roach eggs
+blade human jacket knives
+grey_blade human jacket knives ribbon skirt
+nika human jacket blond comb
+salesbot machine jacket screen tie
+firstborn giant chains blind robe
+beast giant horns collar
+failed_subject giant thin scars extraarm
+surgeon_bot apparatus surgical
+subject_40 giant horns clay
+joined giant triple robe
+convict human suit shiv tattoo
+jail_bot machine cap badge baton
+coaster_cultist human robe rope rifle
+brother_job human robe beard
+cave_lizard reptile albino
+night_procession crowd lanterns
+brother_catcher human hood mask net bow
+spore_carrier ghoul suit spores
+flytrap plant jaws
+spore_crawler fungus legs
+spore_heart fungus nucleus
+groom human vest flower scattergun
+groom_roper human vest flower net rope
+mine_crawler crab pale
+kal human vest flower pendant
+miner_ghoul ghoul helmet lamp pick
+drill_bot machine cap horn
+sentry_bot machine heavy shoulderpod gun
+recruit human cap suit rifle
+general wall monitors
+boot_rider human cowboy coat bike
+boot_hangman human vest rope book
+hank_spur human cowboy coat pistols
+slither_knife human hood pelt blade
+slither_dicer human visor vest dice
+mother_snake human cloak pipe throne
+white_palm human suit glasses bag shiv
+palm_cook human wide chef apron blade
+palm_chef human thin chef apron cleaver
+mommy_mutant giant bandana apron gatling
+tunnel_ratman rat headlamp spear
+tower_guardian machine shield gun
+zero_keeper apparatus scanner
+cooper_boss ghoul cowboy coat pistol
+v11_turret emplacement ballot
+v11_overseer_bot machine jacket ballot smile
+enclave_soldier human power visor rifle
+enclave_officer human cap coat cuff pistol
+eyebot drone antenna
+enclave_mech walker cockpit gun shoulderpod
+hollis human power coat badge
+super_mutant giant bare gatling
+mutant_flamer giant fuel mask gun
+vat_spawn flesh hands
+vat_warden giant jacket badge hammer
+brother_t human robe circle flask
+vat_flesh flesh faces pipes
+shell_crab crab shells
+grotto_lizard reptile harpoon
+fleet_marine human power mask rifle
+nova_purifier machine smooth scanner
+neon_punk human jacket crest knives
+nova_avatar hologram nodes
+repconn_bot machine fuel nozzle
+adapted ghoul suit scars
+phobos machine heavy arc
+wild_dog dog collar
+coyote_mutant dog twin
+vulture bird wings
+rabid_brahmin cattle twin cargo
+gunrunner human jacket plate rifle glasses
+punisher human hood coat rope scattergun
+alien alien silver blaster
+mech_green walker cockpit gun

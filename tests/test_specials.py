@@ -1,6 +1,6 @@
 """
-Особые встречи в пустоши (как в Fallout 2): Хранитель моста, кит с петунией, синяя будка, летающая тарелка,
-скелет из Убежища 13. Каждая — один раз за игру, у каждой своя награда.
+Особые встречи в пустоши (как в Fallout 2): Хранитель моста, кит с гондола, телефонная будка, летающая тарелка,
+скелет из Убежища 26. Каждая — один раз за игру, у каждой своя награда.
 
     .venv/bin/python tests/test_specials.py
 """
@@ -103,53 +103,53 @@ ok("три вопроса" in text and g.flags.get("enc_bridge"), "встреч�
 ok(not any(e[1] == "bridge" for e in encounters.ENCOUNTERS if e[5] is None or e[5](g.flags, 10, "mojave")),
    "второй раз мост не выпадет")
 hp = g.player.hp
-talk(g, "bridge_keeper"); say(g, "Спрашивай"); say(g, "Внук"); say(g, "деда"); say(g, "Сорок миль")
+talk(g, "bridge_keeper"); say(g, "Спрашивай"); say(g, "Внук"); say(g, "деда"); say(g, "Полтонны")
 ok(g.player.hp == hp - 25 and g.flags.get("bridge_lost"), "неверный ответ — в каньон, −25 HP")
 box = take(g, "сундук хранителя")
-ok(not g.inventory.has("святая ручная граната"), "сундук без ответа не открыть")
+ok(not g.inventory.has("граната «Аллилуйя»"), "сундук без ответа не открыть")
 g.dialogue.active_node = None
-talk(g, "bridge_keeper"); say(g, "Попробую"); say(g, "Ланселот"); say(g, "Грааль"); say(g, "африканского"); say(g, "Надо знать")
-ok(g.flags.get("bridge_won") and not any(n.npc_id == "bridge_keeper" for n in g.npcs), "«африканского или европейского?» — хранитель улетел в каньон")
+talk(g, "bridge_keeper"); say(g, "Попробую"); say(g, "Покрышки"); say(g, "Канистру"); say(g, "двухголовый"); say(g, "Надо знать")
+ok(g.flags.get("bridge_won") and not any(n.npc_id == "bridge_keeper" for n in g.npcs), "«одноголовый или двухголовый?» — хранитель улетел в каньон")
 take(g, "сундук хранителя")
-ok(g.inventory.has("святая ручная граната"), "сундук хранителя — святая ручная граната")
+ok(g.inventory.has("граната «Аллилуйя»"), "сундук хранителя — граната «Аллилуйя»")
 ok(any(t[0] == "grail" for t in g.titles()), "звание «Рыцарь Моста»")
 
-# кит с петунией
+# кит с гондола
 loc, text = visit(g, "whale")
-take(g, "туша кита"); take(g, "горшок с петунией")
-ok(g.inventory.has("амбра") and g.inventory.count("китовое мясо") == 5 and g.inventory.has("записка петунии"), "кит: мясо, амбра, «О нет, только не снова»")
+take(g, "туша кита"); take(g, "гондола метеозонда")
+ok(g.inventory.has("амбра") and g.inventory.count("китовое мясо") == 5 and g.inventory.has("записка из гондолы"), "кит: мясо, амбра, «О нет, только не снова»")
 
-# синяя будка
+# телефонная будка
 loc, text = visit(g, "police_box")
-take(g, "синяя будка")
+take(g, "телефонная будка")
 s0 = g.player.skill("science")
-g.item_action("звуковая отвёртка")[1]()
-ok(g.player.skill("science") == s0 + 10, "звуковая отвёртка: +10 к Науке")
+g.item_action("отвёртка-камертон")[1]()
+ok(g.player.skill("science") == s0 + 10, "отвёртка-камертон: +10 к Науке")
 
 # тарелка
 loc, text = visit(g, "saucer")
 take(g, "тело пришельца")
-ok(g.inventory.has("инопланетный бластер") and g.inventory.count("инопланетная батарея") == 24, "тарелка: бластер и 24 батареи")
+ok(g.inventory.has("звёздный разрядник") and g.inventory.count("звёздная батарея") == 24, "тарелка: бластер и 24 батареи")
 
-# Убежище 13
+# Убежище 26
 loc, text = visit(g, "vault13")
-take(g, "скелет курьера Vault-Tec")
-ok(g.inventory.has("водяной чип (Убежище 13)"), "скелет курьера Vault-Tec — водяной чип для Убежища 13")
+take(g, "скелет курьера Safe-Tec")
+ok(g.inventory.has("фильтр-контроллер (Убежище 26)"), "скелет курьера Safe-Tec — фильтр-контроллер для Убежища 26")
 
-# кафе «Несбывшиеся надежды»: странник «13» просит закопать чип
+# кафе «Вчерашние мечты»: странник «26» просит закопать чип
 loc, text = visit(g, "cafe")
-ok("Несбывшиеся надежды" in text and g.flags.get("enc_cafe"), "кафе, которого нет на картах — один раз")
+ok("Вчерашние мечты" in text and g.flags.get("enc_cafe"), "кафе, которого нет на картах — один раз")
 talk(g, "cafe_dog"); say(g, "Пойдёшь"); say(g, "...")
-talk(g, "cafe_stranger"); say(g, "водяной чип"); say(g, "закопать"); say(g, "...")
-ok(g.flags.get("chip_buried") and g.inventory.has("кожанка с «13»") and not g.inventory.has("водяной чип (Убежище 13)"),
-   "чип закопан под вывеской — кожанка с «13» на время")
+talk(g, "cafe_stranger"); say(g, "фильтр-контроллер"); say(g, "закопать"); say(g, "...")
+ok(g.flags.get("chip_buried") and g.inventory.has("кожанка с «26»") and not g.inventory.has("фильтр-контроллер (Убежище 26)"),
+   "чип закопан под вывеской — кожанка с «26» на время")
 
-# Оружейники: сильное, дорогое, не по руке
+# Стволовозы: сильное, дорогое, не по руке
 loc, text = visit(g, "gunrunners")
 talk(g, "gun_runner"); say(g, "Покажи товар")
 stock = g.traders["gun_runner"]["stock"] if g.trade else {}
 ok(g.trade and g.trade["id"] == "gun_runner" and "снайперская винтовка" in stock and "плазменный пистолет" in stock,
-   "у Оружейников — снайперская винтовка и плазма")
+   "у Стволовозов — снайперская винтовка и плазма")
 g.trade = None
 
 # каратели культа: только тому, кто дважды встал у культа на пути
@@ -172,7 +172,7 @@ m.rect.topleft = rect_pos_for_tile(m, (tile_of(g.player)[0] + 3, tile_of(g.playe
 g.enemies[:] = [m]
 hp = m.hp
 g.combat.explode(tile_of(m), "holy")
-ok(hp - m.hp >= 45, f"святая ручная граната: {hp - m.hp} урона супермутанту")
+ok(hp - m.hp >= 45, f"граната «Аллилуйя»: {hp - m.hp} урона сверхмутанту")
 
 
 # ------------------------------------------------------------ «Письма почтальона»
@@ -190,18 +190,18 @@ gl.enter_location("junktown_hall"); fr(gl)
 gl.slides = None
 caps = gl.inventory.count("крышки")
 talk(gl, "mayor_darkwater"); say(gl, "письмо"); say(gl, "...")
-ok(gl.flags.get("mail_done_darkwater") and gl.inventory.count("крышки") == caps + 120, "Дарквотер хохочет над банковским требованием — 120 крышек")
+ok(gl.flags.get("mail_done_darkwater") and gl.inventory.count("крышки") == caps + 120, "Блэквелл хохочет над банковским требованием — 120 крышек")
 gl.enter_location("vault15_atrium"); fr(gl)
 talk(gl, "beatrice"); say(gl, "письмо"); say(gl, "...")
 gl.enter_location("aradesh_hall"); fr(gl)
 talk(gl, "aradesh_wife"); say(gl, "Беатрис знает"); say(gl, "Передам")
-ok(gl.flags.get("sisters_reconciled"), "записка Vault-Tec — и Лейла идёт мириться с Беатрис")
+ok(gl.flags.get("sisters_reconciled"), "записка Safe-Tec — и Лейла идёт мириться с Беатрис")
 gl.enter_location("vegas_strip"); fr(gl)
 gl.open_terminal("lucky38_door")
 idx = next(k for k, (_, e) in enumerate(gl.term_entries()) if "щель" in e["label"])
 gl.term_open_entry(idx)
 gl.close_terminal()
-ok(gl.flags.get("mail_done_house") and gl.inventory.has("фишка «Лаки 38»"), "Хаус получил письмо — фишка «Лаки 38»")
+ok(gl.flags.get("mail_done_house") and gl.inventory.has("фишка «Фортуна-83»"), "Домин получил письмо — фишка «Фортуна-83»")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

@@ -1,6 +1,6 @@
 """
-Убежище 22 (tools/build_vault22.py) — без окна: «Сад будущего»: Хьюго Ли, споры на нижней ферме, выбор —
-отдать ВРЭ, сжечь ферму или молчать.
+Убежище 36 (tools/build_vault22.py) — без окна: «Сад будущего»: Хьюго Ли, споры на нижней ферме, выбор —
+отдать ВНЭ, сжечь ферму или молчать.
 
     .venv/bin/python tests/test_vault22.py
 """
@@ -91,11 +91,11 @@ def talk(nid):
 g.enter_location("goodsprings")
 fr(g)
 g.sync_story()
-ok("vault22" in g.worldmap.known, "после Гудспрингса на карте — Убежище 22")
+ok("vault22" in g.worldmap.known, "после Гудспрингса на карте — Убежище 36")
 g.enter_location("vault22")
 fr(g)
 goto(g, sorted(portal(g, "vault22_living")["tiles"])[0])
-ok(g.loc.id == "vault22_living", "жилой ярус Убежища 22")
+ok(g.loc.id == "vault22_living", "жилой ярус Убежища 36")
 g.open_terminal("v22_overseer")
 g.term_open_entry(0)
 g.close_terminal()

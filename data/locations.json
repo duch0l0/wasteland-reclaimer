@@ -315,7 +315,7 @@
     "underground": true
   },
   "hub": {
-    "name": "Хаб: Оазис",
+    "name": "Узел: Оазис",
     "map": "data/maps/hub.json",
     "known": false,
     "music": "hub",
@@ -323,17 +323,17 @@
       1020,
       1235
     ],
-    "world_name": "Хаб",
+    "world_name": "Узел",
     "discover": true
   },
   "hub_old": {
-    "name": "Хаб: Старый город",
+    "name": "Узел: Старый город",
     "map": "data/maps/hub_old.json",
     "known": false,
     "music": "raiders"
   },
   "hub_falcon": {
-    "name": "Бар «Мальтийский сокол»",
+    "name": "Бар «Каирский сокол»",
     "map": "data/maps/hub_falcon.json",
     "known": false,
     "music": "saloon",
@@ -355,7 +355,7 @@
     "ambient": "sewer"
   },
   "junktown": {
-    "name": "Джанктаун",
+    "name": "Хламтаун",
     "map": "data/maps/junktown.json",
     "known": false,
     "music": "junktown",
@@ -363,31 +363,31 @@
       880,
       1080
     ],
-    "world_name": "Джанктаун",
+    "world_name": "Хламтаун",
     "discover": true
   },
   "junktown_dump": {
-    "name": "Свалка Джанктауна",
+    "name": "Свалка Хламтауна",
     "map": "data/maps/junktown_dump.json",
     "known": false,
     "music": "raiders"
   },
   "junktown_hall": {
-    "name": "Ратуша Джанктауна",
+    "name": "Ратуша Хламтауна",
     "map": "data/maps/junktown_hall.json",
     "known": false,
     "music": "junktown",
     "underground": true
   },
   "junktown_casino": {
-    "name": "Казино «Гизмо»",
+    "name": "Казино «Брико»",
     "map": "data/maps/junktown_casino.json",
     "known": false,
     "music": "reno",
     "underground": true
   },
   "junktown_store": {
-    "name": "Лавка Дарквотеров",
+    "name": "Лавка Блэквеллов",
     "map": "data/maps/junktown_store.json",
     "known": false,
     "music": "junktown",
@@ -408,14 +408,14 @@
     "underground": true
   },
   "junktown_skum": {
-    "name": "Бар «Скам-Питт»",
+    "name": "Бар «Пенная Яма»",
     "map": "data/maps/junktown_skum.json",
     "known": false,
     "music": "saloon",
     "underground": true
   },
   "necropolis": {
-    "name": "Некрополь",
+    "name": "Мертвоград",
     "map": "data/maps/necropolis.json",
     "known": false,
     "music": "vats",
@@ -423,11 +423,11 @@
       1200,
       1090
     ],
-    "world_name": "Некрополь",
+    "world_name": "Мертвоград",
     "discover": true
   },
   "necropolis_hall": {
-    "name": "Зал Мёртвых",
+    "name": "Зал Покоя",
     "map": "data/maps/necropolis_hall.json",
     "known": false,
     "music": "vats",
@@ -441,21 +441,21 @@
     "underground": true
   },
   "necropolis_under": {
-    "name": "Подземка Некрополя",
+    "name": "Подземка Мертвограда",
     "map": "data/maps/necropolis_under.json",
     "known": false,
     "music": "caves",
     "underground": true
   },
   "vault12": {
-    "name": "Убежище 12",
+    "name": "Убежище 24",
     "map": "data/maps/vault12.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "aradesh": {
-    "name": "Лагерь Арадеша",
+    "name": "Лагерь Назара",
     "map": "data/maps/aradesh.json",
     "known": false,
     "music": "desert",
@@ -463,7 +463,7 @@
       960,
       930
     ],
-    "world_name": "Лагерь Арадеша",
+    "world_name": "Лагерь Назара",
     "discover": true
   },
   "aradesh_hall": {
@@ -488,7 +488,7 @@
     "clear_flag": "aradesh_spring_cleared"
   },
   "boneyard": {
-    "name": "Боунъярд",
+    "name": "Костница",
     "map": "data/maps/boneyard.json",
     "known": false,
     "music": "reno",
@@ -496,11 +496,11 @@
       760,
       1290
     ],
-    "world_name": "Боунъярд",
+    "world_name": "Костница",
     "discover": true
   },
   "boneyard_adytum": {
-    "name": "Адитум",
+    "name": "Придел",
     "map": "data/maps/boneyard_adytum.json",
     "known": false,
     "music": "hub",
@@ -514,14 +514,14 @@
     "underground": true
   },
   "boneyard_vt": {
-    "name": "Офис Vault-Tec",
+    "name": "Офис Safe-Tec",
     "map": "data/maps/boneyard_vt.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "vault15": {
-    "name": "Убежище 15",
+    "name": "Убежище 30",
     "map": "data/maps/vault15.json",
     "known": false,
     "music": "raiders",
@@ -529,25 +529,25 @@
       880,
       780
     ],
-    "world_name": "Убежище 15",
+    "world_name": "Убежище 30",
     "discover": true
   },
   "vault15_atrium": {
-    "name": "Убежище 15: верхний ярус",
+    "name": "Убежище 30: верхний ярус",
     "map": "data/maps/vault15_atrium.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "vault15_lower": {
-    "name": "Убежище 15: нижний ярус",
+    "name": "Убежище 30: нижний ярус",
     "map": "data/maps/vault15_lower.json",
     "known": false,
     "music": "caves",
     "underground": true
   },
   "vault4": {
-    "name": "Убежище 4",
+    "name": "Убежище 44",
     "map": "data/maps/vault4.json",
     "known": false,
     "music": "desert",
@@ -555,18 +555,18 @@
       720,
       1380
     ],
-    "world_name": "Убежище 4",
+    "world_name": "Убежище 44",
     "discover": true
   },
   "vault4_upper": {
-    "name": "Убежище 4: жилой ярус",
+    "name": "Убежище 44: жилой ярус",
     "map": "data/maps/vault4_upper.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "vault4_lower": {
-    "name": "Убежище 4: нижний ярус",
+    "name": "Убежище 44: нижний ярус",
     "map": "data/maps/vault4_lower.json",
     "known": false,
     "music": "vats",
@@ -633,7 +633,7 @@
     "underground": true
   },
   "goodsprings_doc": {
-    "name": "Дом дока Митчелла",
+    "name": "Дом дока Мэддокса",
     "map": "data/maps/goodsprings_doc.json",
     "known": false,
     "music": "home",
@@ -648,7 +648,7 @@
     "clear_flag": "gs_cave_cleared"
   },
   "vault22": {
-    "name": "Убежище 22",
+    "name": "Убежище 36",
     "map": "data/maps/vault22.json",
     "known": false,
     "music": "desert",
@@ -656,25 +656,25 @@
       2390,
       470
     ],
-    "world_name": "Убежище 22",
+    "world_name": "Убежище 36",
     "discover": true
   },
   "vault22_living": {
-    "name": "Убежище 22: жилой ярус",
+    "name": "Убежище 36: жилой ярус",
     "map": "data/maps/vault22_living.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "vault22_garden": {
-    "name": "Убежище 22: оранжереи",
+    "name": "Убежище 36: оранжереи",
     "map": "data/maps/vault22_garden.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "vault22_lab": {
-    "name": "Убежище 22: лаборатория",
+    "name": "Убежище 36: лаборатория",
     "map": "data/maps/vault22_lab.json",
     "known": false,
     "music": "vats",
@@ -773,19 +773,19 @@
     "discover": true
   },
   "vegas_boots": {
-    "name": "Вегас: Сапоги Мохаве",
+    "name": "Вегас: Кнуты Мохаве",
     "map": "data/maps/vegas_boots.json",
     "known": false,
     "music": "junktown"
   },
   "vegas_snakes": {
-    "name": "Вегас: Змеиная родня",
+    "name": "Вегас: Лисья родня",
     "map": "data/maps/vegas_snakes.json",
     "known": false,
     "music": "raiders"
   },
   "vegas_den": {
-    "name": "Подвал Змей",
+    "name": "Подвал Лис",
     "map": "data/maps/vegas_den.json",
     "known": false,
     "music": "reno",
@@ -805,7 +805,7 @@
     "underground": true
   },
   "vegas_tunnels": {
-    "name": "Змеиные ходы",
+    "name": "Лисьи ходы",
     "map": "data/maps/vegas_tunnels.json",
     "known": false,
     "music": "caves",
@@ -813,7 +813,7 @@
     "ambient": "sewer"
   },
   "vegas_tower": {
-    "name": "Башня Vault-Tec",
+    "name": "Башня Safe-Tec",
     "map": "data/maps/vegas_tower.json",
     "known": false,
     "music": "lab",
@@ -835,7 +835,7 @@
     "ambient": "vault"
   },
   "poseidon7": {
-    "name": "«Посейдон-7»",
+    "name": "«Тритон-7»",
     "map": "data/maps/poseidon7.json",
     "known": false,
     "music": "lab",
@@ -843,13 +843,13 @@
       2820,
       900
     ],
-    "world_name": "Ретранслятор Poseidon",
+    "world_name": "Ретранслятор Triton",
     "discover": true,
     "clear_flag": "p7_storm_won",
     "ambient": "machine"
   },
   "poseidon7_base": {
-    "name": "«Посейдон-7»: станция",
+    "name": "«Тритон-7»: станция",
     "map": "data/maps/poseidon7_base.json",
     "known": false,
     "music": "lab",
@@ -857,7 +857,7 @@
     "ambient": "machine"
   },
   "poseidon7_hangar": {
-    "name": "«Посейдон-7»: ангар",
+    "name": "«Тритон-7»: ангар",
     "map": "data/maps/poseidon7_hangar.json",
     "known": false,
     "music": "vats",
@@ -949,7 +949,7 @@
     "ambient": "machine"
   },
   "repconn": {
-    "name": "Полигон REPCONN",
+    "name": "Полигон STELCONN",
     "map": "data/maps/repconn.json",
     "known": false,
     "music": "desert",
@@ -957,7 +957,7 @@
       2680,
       640
     ],
-    "world_name": "Полигон REPCONN",
+    "world_name": "Полигон STELCONN",
     "discover": true
   },
   "ares": {
@@ -981,7 +981,7 @@
     "underground": true
   },
   "vault11": {
-    "name": "Убежище 11",
+    "name": "Убежище 17",
     "map": "data/maps/vault11.json",
     "known": false,
     "music": "desert",
@@ -989,18 +989,18 @@
       2330,
       820
     ],
-    "world_name": "Убежище 11",
+    "world_name": "Убежище 17",
     "discover": true
   },
   "vault11_hall": {
-    "name": "Убежище 11: зал выборов",
+    "name": "Убежище 17: зал выборов",
     "map": "data/maps/vault11_hall.json",
     "known": false,
     "music": "lab",
     "underground": true
   },
   "vault11_core": {
-    "name": "Убежище 11: вычислительный центр",
+    "name": "Убежище 17: вычислительный центр",
     "map": "data/maps/vault11_core.json",
     "known": false,
     "music": "vats",

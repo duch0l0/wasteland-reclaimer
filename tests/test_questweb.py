@@ -1,5 +1,5 @@
 """
-Паутина квестов: «Пропавшие караваны», «Экспедиция Гарольда», «Цена воды», «Штурм Форта», «Кровь Убежища 11»,
+Паутина квестов: «Пропавшие караваны», «Экспедиция Хораса», «Цена воды», «Штурм Форта», «Кровь Убежища 17»,
 «Последний банк Вегаса», «Беглый субъект» — улики, тактика, выборы и их последствия.
 
     .venv/bin/python tests/test_questweb.py
@@ -99,13 +99,13 @@ def start():
     return g
 
 
-# ---- 1. обвинить Ханов сразу — ошибка
+# ---- 1. обвинить Ордынцев сразу — ошибка
 g = start()
 ok(g.stage("sq_caravans") == 10, "Красный караван нанял искать пропавших")
-talk(g, "crimson_boss"); say(g, "Я знаю, кто виноват"); say(g, "Ханы"); say(g, "...")
-ok(g.flags.get("khans_wiped") and g.stage("sq_caravans") == 100 and g.karma < 0, "назвал Ханов — их вырезали, карма вниз")
+talk(g, "crimson_boss"); say(g, "Я знаю, кто виноват"); say(g, "Ордынцы"); say(g, "...")
+ok(g.flags.get("khans_wiped") and g.stage("sq_caravans") == 100 and g.karma < 0, "назвал Ордынцев — их вырезали, карма вниз")
 go(g, "aradesh_canyon")
-ok(not any(n.npc_id.startswith("khan") for n in g.npcs), "в каньоне Ханов больше нет")
+ok(not any(n.npc_id.startswith("khan") for n in g.npcs), "в каньоне Ордынцев больше нет")
 
 # ---- 2. вся правда: улики, Билли через мать
 g = start()
@@ -113,7 +113,7 @@ talk(g, "caravan_lars"); say(g, "Кто напал"); say(g, "Спасибо")
 ok(g.flags.get("clue_survivor") and g.stage("sq_caravans") == 30, "Ларс: «брод держи» — так говорят речники")
 go(g, "spot_toll")
 take(g, "сожжённый фургон каравана")
-read(g, "стрела Ханов"); read(g, "обрывок накладной")
+read(g, "стрела Ордынцев"); read(g, "обрывок накладной")
 ok(g.flags.get("clue_arrow") and g.flags.get("clue_route"), "стрела с заводским клеймом, маршрут знали заранее")
 ok(g.stage("sq_caravans") == 60, "три улики — картина складывается")
 go(g, "aradesh_canyon")
@@ -135,7 +135,7 @@ ok(g.flags.get("billy_turned"), "Кейт решила: Билли будет с
 go(g, "hub")
 talk(g, "crimson_boss"); say(g, "Я знаю, кто виноват"); say(g, "Стражник Билли"); say(g, "С ним разобрались"); say(g, "...")
 ok(g.flags.get("caravans_truth") and g.flags.get("caravan_pass") and not g.flags.get("khans_wiped"),
-   "лучший исход: правда, Ханы целы, пропуск Красного каравана")
+   "лучший исход: правда, Ордынцы целы, пропуск Красного каравана")
 ok(any(t[0] == "sleuth" for t in g.titles()), "звание «Сыщик трассы 15»")
 
 # ---- 3. только культ
@@ -145,7 +145,7 @@ talk(g, "crimson_boss"); say(g, "Я знаю, кто виноват"); say(g, "�
 ok(g.flags.get("caravans_detour") and not g.flags.get("billy_hanged"), "только культ: караваны в обход, Билли остался безнаказанным")
 
 
-# ------------------------------------------------------------ «Экспедиция Гарольда»: обход финального штурма
+# ------------------------------------------------------------ «Экспедиция Хораса»: обход финального штурма
 g = Game(intro=False)
 g.player.max_hp = g.player.hp = 10 ** 5
 g.reveal_location("hub"); g.reveal_location("mariposa")
@@ -153,10 +153,10 @@ go(g, "mariposa")
 gate = next(p for p in g.level.portals if p["to"] == "mariposa_vats")
 g.player.rect.topleft = rect_pos_for_tile(g.player, sorted(gate["tiles"])[0])
 fr(g, 4)
-ok(g.loc.id == "mariposa", "без Гарольда решётка грузового въезда заперта")
+ok(g.loc.id == "mariposa", "без Хораса решётка грузового въезда заперта")
 go(g, "hub_old")
-talk(g, "harold"); say(g, "Что с тобой"); say(g, "А потом"); say(g, "Ещё вопрос"); say(g, "Создатель"); say(g, "Как попасть"); say(g, "Передам")
-ok(g.flags.get("know_cargo_bay") and g.stage("sq_harold") == 50, "Гарольд: грузовой въезд, скоба у петли")
+talk(g, "harold"); say(g, "Что с тобой"); say(g, "А потом"); say(g, "Ещё вопрос"); say(g, "Зодчий"); say(g, "Как попасть"); say(g, "Передам")
+ok(g.flags.get("know_cargo_bay") and g.stage("sq_harold") == 50, "Хорас: грузовой въезд, скоба у петли")
 go(g, "mariposa")
 gate = next(p for p in g.level.portals if p["to"] == "mariposa_vats")
 g.player.rect.topleft = rect_pos_for_tile(g.player, sorted(gate["tiles"])[0])
@@ -165,10 +165,10 @@ ok(g.loc.id == "mariposa_vats", "через кран-бэй — прямо к ч
 g.open_terminal("mariposa_1977")
 idx = next(k for k, (_, e) in enumerate(g.term_entries()) if "Купели" in e["label"])
 g.term_open_entry(idx); g.close_terminal()
-ok(g.stage("sq_harold") == 100, "журнал «Купели»: Грей выжил — Создатель это он")
+ok(g.stage("sq_harold") == 100, "журнал «Купели»: Грей выжил — Зодчий это он")
 
 
-# ------------------------------------------------------------ «Цена воды»: Хаб ↔ Джанктаун, Декер посередине
+# ------------------------------------------------------------ «Цена воды»: Узел ↔ Хламтаун, Шаффл посередине
 def water_start():
     g = Game(intro=False)
     g.player.max_hp = g.player.hp = 10 ** 5
@@ -186,24 +186,24 @@ go(g, "hub")
 talk(g, "water_clerk"); say(g, "подняли цену"); say(g, "Кто берёт"); say(g, "Спасибо")
 ok(g.flags.get("clue_middleman") and g.stage("sq_water_war") == 50, "артель: цену не поднимали, берёт посредник «Д.»")
 go(g, "hub_old")
-g.inventory.add("гроссбух Декера", 1)            # вскрыть сейф Декера — кража проверена в других тестах
-read(g, "гроссбух Декера")
+g.inventory.add("гроссбух Шаффла", 1)            # вскрыть сейф Шаффла — кража проверена в других тестах
+read(g, "гроссбух Шаффла")
 go(g, "junktown_hall")
-talk(g, "mayor_darkwater"); say(g, "гроссбух Декера"); say(g, "...")
+talk(g, "mayor_darkwater"); say(g, "гроссбух Шаффла"); say(g, "...")
 ok(g.flags.get("water_direct") and g.stage("sq_water_war") == 100 and g.rep("junktown") > 0,
-   "гроссбух у мэра: Вега и Дарквотер напрямую, Декер разоблачён")
+   "гроссбух у мэра: Вега и Блэквелл напрямую, Шаффл разоблачён")
 
 g = water_start()
 go(g, "hub"); talk(g, "water_clerk"); say(g, "подняли цену"); say(g, "Кто берёт"); say(g, "Спасибо")
 go(g, "hub_old")
 talk(g, "decker"); say(g, "перекупаешь"); say(g, "По рукам"); say(g, "...")
-ok(g.flags.get("water_decker") and g.karma < 0 and g.inventory.count("крышки") >= 600, "доля с Декером: 600 крышек, карма вниз")
+ok(g.flags.get("water_decker") and g.karma < 0 and g.inventory.count("крышки") >= 600, "доля с Шаффлом: 600 крышек, карма вниз")
 
 g = water_start()
 g.player.skills["science"] = 60
 g.inventory.add("гаечный ключ", 1)
 talk(g, "water_seller"); say(g, "старый насос"); say(g, "Пейте")
-ok(g.flags.get("junktown_pump") and g.rep("junktown") >= 40, "свой насос: Джанктаун больше никому не должен за воду")
+ok(g.flags.get("junktown_pump") and g.rep("junktown") >= 40, "свой насос: Хламтаун больше никому не должен за воду")
 
 
 # ------------------------------------------------------------ «Штурм Форта»: подготовка решает
@@ -236,7 +236,7 @@ ok(not g.enemies, "в бункере ни одного врага")
 ok(any(t[0] == "tactician" for t in g.titles()) is False, "звание «Тактик» — только после роспуска призыва")
 
 
-# ------------------------------------------------------------ «Кровь Убежища 11»
+# ------------------------------------------------------------ «Кровь Убежища 17»
 def v11_start():
     g = Game(intro=False)
     g.player.max_hp = g.player.hp = 10 ** 5
@@ -250,7 +250,7 @@ def v11_start():
 
 
 g = v11_start()
-ok(g.stage("sq_vault11") == 10 and "vault11" in g.worldmap.known, "устав Ярмарки: Э. Кэрролл из Убежища 11 — убежище на карте")
+ok(g.stage("sq_vault11") == 10 and "vault11" in g.worldmap.known, "устав Ярмарки: Э. Кэрролл из Убежища 17 — убежище на карте")
 go(g, "vault11_hall")
 take(g, "шкафчик Кэтрин Стоун")
 read(g, "дневник Кэтрин Стоун")
@@ -265,13 +265,13 @@ g.close_terminal()
 ok(g.flags.get("know_v11_truth") and g.stage("sq_vault11") == 50, "протокол: угроза была ложью — дверь открывалась тем, кто откажется")
 g.player.skills["speech"] = 70
 go(g, "nipton")
-talk(g, "mayor_carroll"); say(g, "Убежище 11"); say(g, "Выйди на площадь"); say(g, "...")
+talk(g, "mayor_carroll"); say(g, "Убежище 17"); say(g, "Выйди на площадь"); say(g, "...")
 ok(g.flags.get("v11_confessed") and g.flags.get("nipton_decided") and g.rep("nipton") >= 50, "мэр сам читает дневник на площади и сжигает жребии")
 
 g = v11_start()
 g.flags["know_v11_truth"] = True
 go(g, "nipton")
-talk(g, "mayor_carroll"); say(g, "Убежище 11"); say(g, "Пятьсот крышек"); say(g, "...")
+talk(g, "mayor_carroll"); say(g, "Убежище 17"); say(g, "Пятьсот крышек"); say(g, "...")
 ok(g.flags.get("v11_blackmail") and g.karma < 0, "шантаж: 500 крышек, Ниптон так и не узнал")
 
 
@@ -294,7 +294,7 @@ def term(g, tid, label):
 
 
 g = heist_start()
-ok(g.stage("sq_heist") == 10 and g.flags.get("know_bank"), "крупье Змей проговорился: люк в подвал банка")
+ok(g.stage("sq_heist") == 10 and g.flags.get("know_bank"), "крупье Лис проговорился: люк в подвал банка")
 g.inventory.add("крышки", 500)
 go(g, "junktown_dump")
 talk(g, "scrapper_girl"); say(g, "сейф довоенного банка"); say(g, "Двести")

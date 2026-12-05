@@ -1,6 +1,6 @@
 """
-Звёзды городов (docs/city_plan.md, этап 3): Гизмо и его статуя, Мать-Змея и дочь из Ниптона, Сет и море,
-Мамаша Кейт и «Упрямая Мэри», Декер и последняя страница гроссбуха — выборы, изменения города, эпилог.
+Звёзды городов (docs/city_plan.md, этап 3): Брико и его статуя, Мать-Лиса и дочь из Ниптона, Тифон и море,
+Мамаша Кейт и «Упрямая Мэри», Шаффл и последняя страница гроссбуха — выборы, изменения города, эпилог.
 
     .venv/bin/python tests/test_stars.py
 """
@@ -101,27 +101,27 @@ def epilogue_has(g, text):
     return False
 
 
-# ---- Гизмо: статуя «ровно такой»
+# ---- Брико: статуя «ровно такой»
 g = Game(intro=False)
 go(g, "junktown_casino")
 talk(g, "gizmo"); say(g, "о себе"); say(g, "чего ты хочешь"); say(g, "Отнесу")
-ok(g.inventory.has("эскиз статуи Гизмо"), "Гизмо отдал эскиз: стройный, с перстом")
+ok(g.inventory.has("эскиз статуи Брико"), "Брико отдал эскиз: стройный, с перстом")
 go(g, "junktown")
 talk(g, "jt_tinker"); say(g, "статую"); say(g, "настоящего"); say(g, "...")
 go(g, "junktown")
 ok(g.flags.get("gizmo_statue_true") and any(o.get("changed") and o["name"] == "cu_statue" for o in g.level.objects),
-   "посреди Джанктауна — Гизмо из поршней, «ровно такой»")
+   "посреди Хламтауна — Брико из поршней, «ровно такой»")
 ok(epilogue_has(g, "Ровно такой"), "строка в эпилоге")
 
-# ---- Мать-Змея: Роуз из Ниптона
+# ---- Мать-Лиса: Роуз из Ниптона
 g = Game(intro=False)
 go(g, "vegas_den")
 talk(g, "mother_snake"); say(g, "откуда ты"); say(g, "...")
 g.flags["know_cult_west"] = True
 talk(g, "mother_snake"); say(g, "Роуз"); say(g, "Марипозе"); say(g, "...")
-ok(g.flags.get("snakes_reformed") and epilogue_has(g, "рыжий волос"), "Змеи больше не продают людей — Мать порвала книгу")
+ok(g.flags.get("snakes_reformed") and epilogue_has(g, "рыжий волос"), "Лисы больше не продают людей — Мать порвала книгу")
 
-# ---- Сет: море с Каталины
+# ---- Тифон: море с Каталины
 g = Game(intro=False)
 go(g, "necropolis_hall")
 g.flags["know_v12_truth"] = True
@@ -130,7 +130,7 @@ go(g, "catalina")
 talk(g, "fisher_ana"); say(g, "морской воды"); say(g, "Передам")
 go(g, "necropolis_hall")
 talk(g, "set"); say(g, "привёз вам море"); say(g, "...")
-ok(g.flags.get("set_sea") and epilogue_has(g, "пахло солью"), "вышка №12 всё ещё на посту — бутылка моря на столе Сета")
+ok(g.flags.get("set_sea") and epilogue_has(g, "пахло солью"), "вышка №12 всё ещё на посту — бутылка моря на столе Тифона")
 
 # ---- Кейт: «Упрямая Мэри» — Билли
 g = Game(intro=False)
@@ -139,16 +139,16 @@ g.flags.update({"ferry_done": True, "billy_turned": True})
 talk(g, "kate"); say(g, "Не устала"); say(g, "Отдай ему паром"); say(g, "...")
 ok(g.flags.get("kate_retired") and epilogue_has(g, "Билли водил"), "ключ от мотора — Билли, Кейт на берегу")
 
-# ---- Декер: выкуп
+# ---- Шаффл: выкуп
 g = Game(intro=False)
 go(g, "hub_old")
-g.inventory.add("гроссбух Декера", 1)
-g.item_action("гроссбух Декера")[1]()
+g.inventory.add("гроссбух Шаффла", 1)
+g.item_action("гроссбух Шаффла")[1]()
 g.close_terminal()
 ok(g.flags.get("know_decker_ransom"), "последняя страница гроссбуха: «ВЫКУП»")
 g.inventory.add("крышки", 200)
 talk(g, "decker"); say(g, "Выкуп"); say(g, "Двести"); say(g, "...")
-ok(g.flags.get("decker_ransom_paid") and g.karma >= 25 and epilogue_has(g, "сотней имён"), "двести в выкуп — Декер запишет ещё одно имя")
+ok(g.flags.get("decker_ransom_paid") and g.karma >= 25 and epilogue_has(g, "сотней имён"), "двести в выкуп — Шаффл запишет ещё одно имя")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

@@ -3375,7 +3375,7 @@
    ],
    "sight": true,
    "search": "junk",
-   "title": "синяя будка"
+   "title": "телефонная будка"
   },
   "x_saucer": {
    "img": "x_saucer",
@@ -3402,7 +3402,7 @@
     1
    ],
    "search": "junk",
-   "title": "горшок с петунией"
+   "title": "горшок с цветами"
   },
   "x_planks": {
    "img": "x_planks",
@@ -6077,7 +6077,7 @@
    ],
    "block": false,
    "layer": "floor",
-   "title": "метка Декера"
+   "title": "метка Шаффла"
   },
   "hb_van_cult": {
    "img": "hb_van_cult",
@@ -6103,7 +6103,7 @@
     3,
     1
    ],
-   "title": "вывеска «Мальтийский сокол»",
+   "title": "вывеска «Каирский сокол»",
    "scale": 0.5
   },
   "hb_sign_guard": {

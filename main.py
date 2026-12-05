@@ -24,8 +24,6 @@ os.chdir(BASE_DIR)  # относительные пути к assets/ и data/ р
 from src.game import Game, saveload  # noqa: E402 — импорт после chdir: модули читают data/ при загрузке
 
 saveload.SAVE_DIR = os.path.join(USER_DIR, "saves")
-from src import fallout2  # noqa: E402
-fallout2.CACHE_DIR = fallout2.sounds_dir(USER_DIR)   # музыка и звуки: папка fallout2_sounds (см. README)
 
 
 def smoke():
@@ -53,11 +51,41 @@ def smoke():
     sys.exit(0 if ok else 1)
 
 
+def spawn_mannequin(game, folder):
+    """Отладка tools/sprite3d: набор painted_clips из папки folder — житель рядом с героем.
+    Если в наборе есть боевые клипы — Shift+клик по нему: отстреливается (роль brawler), умирает
+    крит-смертями, разлетается кусками (*_parts.png / *_halves.png из pieces.py)."""
+    from pathlib import Path
+    from src import creature_battle
+    from src.creature_motion import DIRECTIONS
+    from src.entities import NPC
+    from src.game import crime
+    from src import settings as S
+    folder = Path(folder)
+    actor = next(p for p in folder.glob("*.json") if not p.stem.endswith("_meta")).stem
+    creature_battle.EXTRA_DIRS[actor] = folder
+    frames = {}
+    creature_battle.load(frames, actor, DIRECTIONS)
+    frames["idle"] = frames["idle_down"]
+    crime.ROLES.setdefault("mannequin", "brawler")
+    T = S.TILE
+    px, py = game.player.rect.centerx // T, game.player.rect.centery // T
+    for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2), (2, 2), (3, 1)):
+        if not game.level.is_wall(px + dx, py + dy):
+            break
+    npc = NPC(((px + dx) * T, (py + dy) * T), frames, "mannequin", "Манекен")
+    npc.stroll = 4
+    game.loc.npcs.append(npc)
+
+
 def main():
     if "--smoke" in sys.argv:
         smoke()
     try:
         game = Game(intro="--iso" not in sys.argv and "--loc" not in sys.argv)
+        if "--hero3d" in sys.argv:   # проба: герой — новый Рид из 3D-конвейера (без слоёв брони и оружия)
+            game.hero3d = True
+            game.apply_view()
         if "--iso" in sys.argv:   # сразу в изометрический Барстоу
             game.menu = None
             game.slides = None
@@ -67,6 +95,9 @@ def main():
             game.menu = None
             game.slides = None
             game.enter_location(sys.argv[i + 1] if i + 1 < len(sys.argv) else "ruins")
+        if "--mannequin" in sys.argv:   # проба 3D-конвейера: манекен гуляет рядом с героем
+            spawn_mannequin(game, sys.argv[sys.argv.index("--mannequin") + 1]
+                            if len(sys.argv) > sys.argv.index("--mannequin") + 1 else ".scratch/sprite3d/packed")
         game.run()
     except Exception:
         # в exe без консоли ошибку не видно — пишем её в файл рядом с игрой

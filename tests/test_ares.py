@@ -1,6 +1,6 @@
 """
-«Арес» (tools/build_ares.py) — без окна: полигон REPCONN и ракета «Гелиос», марсианская станция: экипаж, «Проект Арес»,
-криоблок, два контейнера ВРЭ.
+«Арес» (tools/build_ares.py) — без окна: полигон STELCONN и ракета «Гиперион», марсианская станция: экипаж, «Проект Арес»,
+криоблок, два контейнера ВНЭ.
 
     .venv/bin/python tests/test_ares.py
 """
@@ -120,16 +120,16 @@ def press(tid, part):
 
 for part in ("Заправить", "сигнал", "Подготовить"):
     press("repconn_launch", part)
-ok(g.flags.get("rocket_ready"), "«Гелиос» заправлен, курс на «Арес»")
+ok(g.flags.get("rocket_ready"), "«Гиперион» заправлен, курс на «Арес»")
 goto(g, sorted(portal(g, "ares")["tiles"])[0])
 ok(g.loc.id == "ares" and g.level.night, "Марс: красное небо")
 goto(g, sorted(portal(g, "ares_hab")["tiles"])[0])
 ok(g.loc.id == "ares_hab", "шлюз — жилой модуль")
 talk("cmdr_hale")
 say("Проект Арес")
-say("ВРЭ здесь")
+say("ВНЭ здесь")
 say("Америки нет")
-ok(g.flags.get("know_ares_vre") and g.flags.get("hale_persuaded"), "Хейл: два контейнера ВРЭ, хранилище совета Vault-Tec")
+ok(g.flags.get("know_ares_vre") and g.flags.get("hale_persuaded"), "Хейл: два контейнера ВНЭ, хранилище совета Safe-Tec")
 g.dialogue.active_node = None
 goto(g, sorted(portal(g, "ares_lab")["tiles"])[0])
 press("ares_project", "Стерилизовать")

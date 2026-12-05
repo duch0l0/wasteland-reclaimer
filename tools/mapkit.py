@@ -512,7 +512,7 @@ class MapKit:
         return placed
 
     def terminal(self, x, y, tid):
-        """Терминал RobCo (стол с монитором) — содержимое в data/terminals.json."""
+        """Терминал AutoCo (стол с монитором) — содержимое в data/terminals.json."""
         assert self.put("terminal", x, y, check=False), f"терминал {tid} не встал в {x, y}"
         self.terminals.append({"prop": len(self.props) - 1, "id": tid})
 

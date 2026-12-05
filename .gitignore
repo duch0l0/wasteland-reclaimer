@@ -24,3 +24,22 @@ npc/raw/preview_*.png
 assets/packs/
 .scratch/
 incoming_audio/
+
+# 3D-конвейер (tools/sprite3d): в git — модели со скелетом (rig.glb), купленные движения (anim/), листы (views*),
+# библиотеки _lib/*.glb. Сырые кадры рендера, выгрузки Tripo и превью-гифки пересобираются — не храним.
+art_source/3d/**/_frames/
+art_source/3d/**/_frames_part/
+art_source/3d/**/hf/
+art_source/3d/**/tripo_*/
+art_source/3d/**/tripo-out/
+art_source/3d/**/model/
+art_source/3d/**/model_v2/
+art_source/3d/**/_anim/
+art_source/3d/**/_rig/
+art_source/3d/**/_v1/model.glb
+art_source/3d/_lib/weapons_src/
+art_source/3d/_lib/gore_src/
+docs/previews/sprite3d_v2/
+.tripo/
+.hermes_tasks/
+art_source/3d/**/views_v1/*.glb

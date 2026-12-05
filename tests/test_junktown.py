@@ -1,6 +1,6 @@
 """
-Джанктаун (tools/build_junktown.py) — без окна: улица за стеной из хлама, казино «Гизмо», клиника Анны Шоу,
-подвал с архивом, бар «Скам-Питт», ратуша, свалка.
+Хламтаун (tools/build_junktown.py) — без окна: улица за стеной из хлама, казино «Брико», клиника Анны Шоу,
+подвал с архивом, бар «Пенная Яма», ратуша, свалка.
 
   - по трассе на восток — двор старой школы, через дверь — здание; мисс Лейн и терминал директора;
   - люк в подвал деда закрыт, пока не прочитана записка в его терминале; в подвале — сундук и терминал;
@@ -84,14 +84,14 @@ def talk(nid):
 
 
 
-# Джанктаун открывается на карте после Хаба
+# Хламтаун открывается на карте после Узла
 g.enter_location("hub")
 fr(g)
 g.sync_story()
-ok("junktown" in g.worldmap.known, "после Хаба на карте — Джанктаун")
+ok("junktown" in g.worldmap.known, "после Узла на карте — Хламтаун")
 g.enter_location("junktown")
 fr(g)
-ok(g.loc.id == "junktown" and len(g.npcs) >= 8, "Джанктаун: улица, жители")
+ok(g.loc.id == "junktown" and len(g.npcs) >= 8, "Хламтаун: улица, жители")
 ok(all(g.level.is_wall(4, y) for y in (10, 20, 35, 45)), "стена из хлама — не пройти")
 for to in ("junktown_casino", "junktown_hall", "junktown_store", "junktown_clinic", "junktown_skum"):
     goto(g, sorted(portal(g, to)["tiles"])[0])
@@ -100,7 +100,7 @@ for to in ("junktown_casino", "junktown_hall", "junktown_store", "junktown_clini
     goto(g, sorted(next(p for p in g.level.portals if p["to"] == "junktown")["tiles"])[0])
     ok(g.loc.id == "junktown", "обратно на улицу")
 
-# путь через долг: Рурк в баре, книга Гизмо, мэр
+# путь через долг: Рурк в баре, книга Брико, мэр
 goto(g, sorted(portal(g, "junktown_skum")["tiles"])[0])
 talk("hunter_rourke")
 say("Кто тебя нанял")
@@ -113,7 +113,7 @@ talk("gizmo")
 say("продал долг")
 say("Где")
 say("...")
-ok(g.flags.get("know_gizmo_book"), "Гизмо проговорился о долговой книге")
+ok(g.flags.get("know_gizmo_book"), "Брико проговорился о долговой книге")
 
 # клиника: подвал закрыт, пока Анна не доверяет
 g.dialogue.active_node = None
@@ -133,7 +133,7 @@ ok(g.loc.id == "junktown_cellar", "через люк — в подвал кли�
 g.open_terminal("anna_archive")
 g.term_open_entry(2)
 g.close_terminal()
-ok(g.flags.get("know_cobbs_necropolis"), "архив Анны: Коббс ушёл к гулям в Некрополь")
+ok(g.flags.get("know_cobbs_necropolis"), "архив Анны: Коббс ушёл к гулям в Мертвоград")
 
 # свалка за восточными воротами
 g.dialogue.active_node = None

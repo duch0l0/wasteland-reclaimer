@@ -1,13 +1,13 @@
 """
-Убежище 15 (Fallout 1, за сорок лет до Выходца): убежище «разнородного населения». Дверь открыта с 2097-го,
-жители разошлись — Арадеш, Ханы, Гадюки, Шакалы. Внутри остались девять.
+Убежище 30 (Fallout 1, за сорок лет до Выходца): убежище «разнородного населения». Дверь открыта с 2097-го,
+жители разошлись — Назар, Ордынцы, Гадюки, Шакалы. Внутри остались девять.
 Второй акт. Сценарий — docs/story.md, раздел 15.
 
-  vault15        «Убежище 15» (56×40): холмы и скалы, дверь-шестерня в склоне; у подножия — лагерь
+  vault15        «Убежище 30» (56×40): холмы и скалы, дверь-шестерня в склоне; у подножия — лагерь
                  Шакалов: палатки, костёр, клетки с пленниками, которых продают «Детям Единства».
-  vault15_atrium «Убежище 15: верхний ярус»: входной зал за баррикадой из столов и мешков, атриум,
+  vault15_atrium «Убежище 30: верхний ярус»: входной зал за баррикадой из столов и мешков, атриум,
                  столовая, жилой блок девяти, кабинет смотрителя с главным терминалом.
-  vault15_lower  «Убежище 15: нижний ярус»: затопленные коридоры, склад, генераторная — генератор
+  vault15_lower  «Убежище 30: нижний ярус»: затопленные коридоры, склад, генераторная — генератор
                  заглох, жилой ярус живёт на аккумуляторах; радтараканы и крысы.
 
 Наборы: nuclear-bunker (nbunk), underground-survivor-camp (ucamp), cult-temple (cult), desert-natural (desnat),
@@ -19,7 +19,7 @@ import json
 from citykit import City, CityMap
 from vaultkit import Lamps
 
-city = City("vault15", "Убежище 15")
+city = City("vault15", "Убежище 30")
 LM = Lamps(city)
 
 
@@ -96,7 +96,7 @@ def decal(m, name, x, y):
 
 # ================================================================ поверхность
 W, H = 56, 40
-sf = CityMap(city, "vault15", "Убежище 15", W, H, start=(1, 30), seed=151, music="raiders", world_pos=(880, 780),
+sf = CityMap(city, "vault15", "Убежище 30", W, H, start=(1, 30), seed=151, music="raiders", world_pos=(880, 780),
              night=[150, 138, 140])
 sf.floor_code("s", *SAND)
 sf.floor_code("g", *GRAVEL)
@@ -113,7 +113,7 @@ sf.exits = [(0, y) for y in range(28, 33)]
 sf.reserve(0, 28, 6, 32)
 sf.put("x_vault_door15", 24, 6, check=False, allow_reserved=True)
 sf.put("x_vault_sign15", 29, 9)
-sf.portal([(25, 8), (26, 8)], "vault15_atrium", (20, 6), "Убежище 15")
+sf.portal([(25, 8), (26, 8)], "vault15_atrium", (20, 6), "Убежище 30")
 sf.reserve(24, 9, 27, 13)
 # двадцать лет открытой двери: колеи от телег к двери, следы, брошенные вещи у порога, лампа над створкой
 for y in range(10, 30, 2):
@@ -171,7 +171,7 @@ sf.scatter(["r_dry_bush", "r_rocks", "r_bones"], 14, 8, 44, 26, 12)
 
 # ================================================================ верхний ярус
 W, H = 44, 34
-at = CityMap(city, "vault15_atrium", "Убежище 15: верхний ярус", W, H, start=(20, 6), seed=152, interior=True,
+at = CityMap(city, "vault15_atrium", "Убежище 30: верхний ярус", W, H, start=(20, 6), seed=152, interior=True,
              music="lab", night=[118, 112, 108])
 at.floor_code("F", *PLATES)
 at.floor_code("C", *CONCRETE)
@@ -192,7 +192,7 @@ at.opening(22, 12, 23, 14, "F")
 at.opening(16, 20, 16, 21, "F")
 at.opening(30, 16, 30, 17, "F")
 at.opening(30, 27, 30, 28, "F")
-# --- кадр 1. Входной зал: вход, стена с «15», разметка к атриуму, баррикада, где часовой
+# --- кадр 1. Входной зал: вход, стена с «30», разметка к атриуму, баррикада, где часовой
 decal(at, "x_vd_num15", 12, 2)
 decal(at, "x_vd_num15", 28, 2)
 decal(at, "x_vd_plaque", 23, 2)
@@ -301,7 +301,7 @@ at.reserve(26, 30, 28, 32)
 
 # ================================================================ нижний ярус
 W, H = 48, 34
-lw = CityMap(city, "vault15_lower", "Убежище 15: нижний ярус", W, H, start=(6, 5), seed=153, interior=True,
+lw = CityMap(city, "vault15_lower", "Убежище 30: нижний ярус", W, H, start=(6, 5), seed=153, interior=True,
              music="caves", night=[68, 70, 86])
 lw.floor_code("F", *GRATE)
 lw.floor_code("C", *CONCRETE)
@@ -367,7 +367,7 @@ for x in (33, 37, 41):                         # у восточной стен�
     lw.maybe(CRATES[(x + 1) % 4], x + 1, 12)
 for x, y in ((34, 5), (36, 5), (34, 10), (40, 10)):
     lw.put(CRATES[(x + y) % 4], x, y)
-lw.box(CRATES[0], 44, 5, "ящик с предохранителями", {"предохранитель Vault-Tec": 1, "изолента": 1})
+lw.box(CRATES[0], 44, 5, "ящик с предохранителями", {"предохранитель Safe-Tec": 1, "изолента": 1})
 lw.put(DEBRIS, 44, 12)
 LM.lamp(lw, "cold", 23, 3)
 LM.lamp(lw, "cold", 36, 3)
@@ -400,5 +400,5 @@ LM.doors(at)
 LM.doors(lw)
 city.save()
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["vault15"].update({"world_name": "Убежище 15", "discover": True})
+L["vault15"].update({"world_name": "Убежище 30", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

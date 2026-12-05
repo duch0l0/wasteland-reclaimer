@@ -61,7 +61,7 @@ def go(g, lid):
 
 import random  # noqa: E402
 
-# ---- стащить ключ у Декера: мастер-карманник, никого рядом
+# ---- стащить ключ у Шаффла: мастер-карманник, никого рядом
 g = Game(intro=False)
 g.player.max_hp = g.player.hp = 10 ** 5
 g.player.skills["steal"] = 150
@@ -71,27 +71,27 @@ for n in list(g.npcs):
         g.npcs.remove(n)              # без свидетелей
 near(g, "decker")
 g.handle_key(pygame.K_k)
-ok(g.loot and g.loot["box"].get("pocket") is not None and "ключ от сейфа Декера" in g.loot["box"]["loot"], "K у Декера — его карманы")
+ok(g.loot and g.loot["box"].get("pocket") is not None and "ключ от сейфа Шаффла" in g.loot["box"]["loot"], "K у Шаффла — его карманы")
 dk = next(n for n in g.npcs if n.npc_id == "decker")
-master = g.steal_chance(dk, "ключ от сейфа Декера")
+master = g.steal_chance(dk, "ключ от сейфа Шаффла")
 g.player.skills["steal"] = 20
-novice = g.steal_chance(dk, "ключ от сейфа Декера")
+novice = g.steal_chance(dk, "ключ от сейфа Шаффла")
 novice_caps = g.steal_chance(dk, "крышки")
 g.player.skills["steal"] = 90
-pro = g.steal_chance(dk, "ключ от сейфа Декера")
+pro = g.steal_chance(dk, "ключ от сейфа Шаффла")
 ok(master <= 60 and novice <= 5 and novice_caps <= 15 and 25 <= pro <= 50,
    f"сюжетный ключ стерегут: новичок {novice}%, мастер-90 {pro}%, предел {master}%; крышки новичку {novice_caps}%")
 g.player.skills["steal"] = 150
 random.randint = lambda a, b: a            # бросок удался
-g.loot_take("ключ от сейфа Декера")
+g.loot_take("ключ от сейфа Шаффла")
 after = g.steal_chance(dk, "крышки")
 g.player.skills["steal"] = 90
-ok(g.steal_chance(dk, "крышки") < pro + 45 and g.flags.get("pocket_heat_decker") == 1, f"после кражи Декер насторожился (крышки мастеру-90: {g.steal_chance(dk, 'крышки')}%)")
+ok(g.steal_chance(dk, "крышки") < pro + 45 and g.flags.get("pocket_heat_decker") == 1, f"после кражи Шаффл насторожился (крышки мастеру-90: {g.steal_chance(dk, 'крышки')}%)")
 g.player.skills["steal"] = 150
-ok(g.inventory.has("ключ от сейфа Декера"), "ключ от сейфа стащен")
+ok(g.inventory.has("ключ от сейфа Шаффла"), "ключ от сейфа стащен")
 g.loot = None
-box = next(c for c in g.level.containers if c["name"] == "сейф Декера")
-ok(g.check_condition(box["requires"]), "сейф Декера открывается его же ключом — без отмычки")
+box = next(c for c in g.level.containers if c["name"] == "сейф Шаффла")
+ok(g.check_condition(box["requires"]), "сейф Шаффла открывается его же ключом — без отмычки")
 g.flags.pop("pocket_decker", None)
 
 # ---- попасться: без навыка, при свидетелях

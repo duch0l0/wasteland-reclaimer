@@ -159,7 +159,16 @@ ok({"gena", "blondie", "loner", "turtle"} <= lv.met, f"на миникарте �
 box = next(o for o in lv.objects if o["container"] and not o["container"]["opened"]
            and o["name"].startswith(("locker", "filecab")))
 bx, by = box["foot"][0]
-spot = next((bx + dx, by + dy) for dy in (2, 3, 4) for dx in (0, 1, -1, 2, -2) if not lv.is_wall(bx + dx, by + dy))
+roof = next((r for r in lv.roofs if r.get("x0", 1) <= bx <= r.get("x1", 0) and r.get("y0", 1) <= by <= r.get("y1", 0)),
+            None)
+
+
+def same_house(x, y):  # шкаф в доме — герой встаёт внутри, иначе крыша не уберётся и клик уйдёт в неё
+    return roof is None or (roof["x0"] < x < roof["x1"] and roof["y0"] < y < roof["y1"])
+
+
+spot = next((bx + dx, by + dy) for dy in (2, 3, 4, 1) for dx in (0, 1, -1, 2, -2, 3, -3)
+            if not lv.is_wall(bx + dx, by + dy) and same_house(bx + dx, by + dy))
 g.player.rect.topleft = rect_pos_for_tile(g.player, spot)
 g.snap_camera()
 fr(1)

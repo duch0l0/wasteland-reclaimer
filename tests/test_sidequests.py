@@ -1,5 +1,5 @@
 """
-Побочные квесты: грузовик под горой (Джанктаун), мальчишка в Вегас (Хаб), пустая могила (Некрополь → Купер),
+Побочные квесты: грузовик под горой (Хламтаун), мальчишка в Вегас (Узел), пустая могила (Мертвоград → Бондарь),
 мотоцикл Дасти (Вегас). Каждый попадает в журнал и закрывается.
 
     .venv/bin/python tests/test_sidequests.py
@@ -82,20 +82,20 @@ talk(g, "crimson_boss"); say(g, "лишние руки")
 ok(g.stage("sq_runaway") == 100, "мальчишка уехал с Красным караваном")
 
 g.dialogue.active_node = None
-g.inventory.add("жетон Vault-Tec", 1)
+g.inventory.add("жетон Safe-Tec", 1)
 g.enter_location("boneyard_vt"); fr(g)
 for e in g.enemies:
     e.alive = False
-talk(g, "cooper"); say(g, "Бад Аскинс"); say(g, "Спасибо")
-ok(g.stage("sq_tag") == 100, "жетон Бада Аскинса — у Купера")
+talk(g, "cooper"); say(g, "Лоуренс Пайк"); say(g, "Спасибо")
+ok(g.stage("sq_tag") == 100, "жетон Бада Аскинса — у Бондаря")
 
 g.dialogue.active_node = None
 g.enter_location("vegas_boots"); fr(g)
 talk(g, "boots_rider"); say(g, "Найду")
 g.dialogue.active_node = None
 g.enter_location("vegas_snakes"); fr(g)
-talk(g, "snake_trader"); say(g, "Сапоги не узнают"); say(g, "Скажу")
-ok(g.stage("sq_bike") == 100, "мотоцикл Дасти вернулся к Сапогам")
+talk(g, "snake_trader"); say(g, "Кнуты не узнают"); say(g, "Скажу")
+ok(g.stage("sq_bike") == 100, "мотоцикл Дасти вернулся к Кнутам")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

@@ -122,7 +122,7 @@ class InteractionMixin:
         from ..location import LOCATION_DEFS
         flag = LOCATION_DEFS.get(self.loc.id, {}).get("clear_flag")
         # зачищено — когда враги были (или жители взялись за оружие) и никого с оружием не осталось:
-        # и враждебных, и тех, у кого есть сторона (Анклав у ворот молчит, но жив — значит, не зачищено)
+        # и враждебных, и тех, у кого есть сторона (Эксклав у ворот молчит, но жив — значит, не зачищено)
         if flag and not self.flags.get(flag) and self.enemies and \
                 not any(e.alive and (e.hostile or getattr(e, "faction", None)) for e in self.enemies):
             self.flags[flag] = True
@@ -272,6 +272,11 @@ class InteractionMixin:
         mult = 2 if self.player.perk_rank("looter") else 1
         from ..balance import roll_loot
         loot = {item: cnt * mult for item, cnt in roll_loot(enemy.loot).items()}
+        from .. import creature_battle as battle
+        actor = battle.actor_id(enemy)
+        if actor in battle.WEAPON:
+            loot.setdefault(battle.WEAPON[actor][1], 1)
+        self.gore.dislodge(self.level, enemy)
         self.level.add_corpse(enemy, loot)
         if loot and not self.action.active:
             self.log("На теле что-то есть — можно обыскать.")

@@ -94,6 +94,9 @@ class SaveMixin:
             "mode": "world" if (self.mode == "world" or encounter) else "local",
             "loc": None if encounter else self.loc.id,
             "locations": {lid: self._loc_state(loc) for lid, loc in self.locations.items()},
+            "flying_parts": {lid: [{k:v for k,v in p.items() if k != "level"}
+                                   for p in self.gore.parts if "piece" in p and p["level"] is loc.level]
+                             for lid,loc in self.locations.items()},
             "log": self.log_lines[-6:], "played_ms": self.play_ms,
             "merc_mode": self.merc_mode,
             "other_profile": self._profile_to_json(self.other_profile),
@@ -143,7 +146,9 @@ class SaveMixin:
             "containers": [{"loot": c["loot"], "opened": c["opened"], "hook_used": c.get("on_put") is None}
                            for c in base],
             "removed": [i for i, o in enumerate(getattr(lv, "objects", [])) if o.get("hidden") and not o.get("gate")],
-            "corpses": [{"enemy": loc.enemies_all.index(c["enemy"]), "loot": c["loot"], "opened": c["opened"]}
+            "remains": [p[:4] for p in getattr(lv,"remains",[])],
+            "corpses": [{"direction": c["enemy"].anim.direction, "action": getattr(c["enemy"],"death_action","die"),
+                         "enemy": loc.enemies_all.index(c["enemy"]), "loot": c["loot"], "opened": c["opened"]}
                         for c in lv.corpses if c.get("enemy") in loc.enemies_all],
             "pickups": [[p["kind"], p["count"], p["rect"].x, p["rect"].y] for p in lv.pickups],
             "doors": [list(d) for d in lv.doors],
@@ -222,7 +227,10 @@ class SaveMixin:
                 if LOCATION_DEFS[lid].get("action") and "hero" in ls:   # та же версия Барстоу, что была сохранена
                     from ..location import Location
                     self.locations[lid] = Location(lid, hero=ls["hero"])
-                self._restore_loc(self.get_location(lid), ls)
+                loc = self.get_location(lid)
+                self._restore_loc(loc, ls)
+                if ls.get("map")==getattr(loc.level,"map_sig",None):
+                    self.gore.parts.extend(dict(p,level=loc.level) for p in st.get("flying_parts",{}).get(lid,[]))
         self.play_ms = st.get("played_ms", 0)
         self.companion = None
         cs = st.get("companion")
@@ -300,7 +308,10 @@ class SaveMixin:
             if cs["enemy"] >= len(loc.enemies_all):
                 continue
             enemy = loc.enemies_all[cs["enemy"]]
+            enemy.anim.direction = cs.get("direction",enemy.anim.direction)
+            enemy.death_action = cs.get("action","die")
             box = lv.add_corpse(enemy, cs["loot"])
+            box.pop("fall", None)
             box["opened"] = cs["opened"]
         lv.pickups = []
         for kind, count, x, y in ls["pickups"]:
@@ -310,6 +321,7 @@ class SaveMixin:
         lv.explored = {tuple(t) for t in ls["explored"]}
         lv._mm_fog = None
         lv._last_reveal = None
+        lv.remains = [(*p,-3000) for p in ls.get("remains",[])]
         lv.stains = [tuple(s) for s in ls["stains"]]
         for i in ls.get("hordes_done", []):
             if i < len(getattr(lv, "hordes", [])):

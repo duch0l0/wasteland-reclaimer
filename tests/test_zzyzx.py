@@ -114,7 +114,7 @@ for e in g.enemies:
 g.open_terminal("zz_cistern")
 g.term_open_entry(0)
 g.close_terminal()
-ok(g.flags.get("know_clean_slate"), "терминал: фильтр Vault-Tec «Чистый лист» делает людей бесплодными")
+ok(g.flags.get("know_clean_slate"), "терминал: фильтр Safe-Tec «Чистый лист» делает людей бесплодными")
 g.enter_location("zzyzx")
 fr(g)
 talk("springer")

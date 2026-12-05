@@ -85,7 +85,7 @@ class BakerMixin:
             x, y = tile_of(e)
             return MISSION[0] <= x <= MISSION[2] and MISSION[1] <= y <= MISSION[3]
         cult = [e for e in mission.enemies if e.alive and e.faction == "cult" and in_mission(e)]
-        allies = [name for flag, name in (("route_lira", "паладины Братства"), ("route_loner", "Панк"))
+        allies = [name for flag, name in (("route_lira", "паладины Рыцарства"), ("route_loner", "Панк"))
                   if f.get(flag)]
         down = cult[:len(cult) // 2 + len(allies) - 1] if allies else []
         for e in down:

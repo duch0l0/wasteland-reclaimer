@@ -1,6 +1,7 @@
 """Animate the eight gouache drawings at print resolution before sampling game pixels."""
 from math import cos, sin, pi, tau, degrees, atan2, acos, hypot
 from src import reed_motion as motion
+from reed_palette import matte_leather
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw
@@ -77,6 +78,7 @@ class Drawing:
         self.w = round(80*scale*tight.width/tight.height)
         self.h = 80*scale
         tight = tight.resize((self.w,self.h),Image.Resampling.LANCZOS)
+        tight = matte_leather(tight, row)
         self.x = foot[0]*scale-self.w//2
         self.y = SOLE_Y[row]*scale-self.h
         self.size = (cell[0]*scale,cell[1]*scale)

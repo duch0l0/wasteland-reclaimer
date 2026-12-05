@@ -113,7 +113,7 @@ talk("raven_hacker")
 say("Что такое НОВА")
 say("остановить")
 say("Пойду")
-ok(g.flags.get("nova_rebels_ally") and g.inventory.has("червь Рэйвен"), "Рэйвен: НОВА хочет ВРЭ — червь для «отбора»")
+ok(g.flags.get("nova_rebels_ally") and g.inventory.has("червь Рэйвен"), "Рэйвен: НОВА хочет ВНЭ — червь для «отбора»")
 g.dialogue.active_node = None
 goto(g, sorted(portal(g, "nova_core")["tiles"])[0])
 ok(g.loc.id == "nova_core", "ядро НОВЫ")

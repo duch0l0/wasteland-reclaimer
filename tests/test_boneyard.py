@@ -1,6 +1,6 @@
 """
-Боунъярд (tools/build_boneyard.py) — без окна: руины Лос-Анджелеса, Адитум, «Лезвия», фундамент Собора,
-офис Vault-Tec и Купер Говард.
+Костница (tools/build_boneyard.py) — без окна: руины Лос-Анджелеса, Придел, «Бритвы», фундамент Собора,
+офис Safe-Tec и Бондарь.
 
     .venv/bin/python tests/test_boneyard.py
 """
@@ -86,12 +86,12 @@ def talk(nid):
 g.enter_location("aradesh")
 fr(g)
 g.sync_story()
-ok("boneyard" in g.worldmap.known, "после лагеря Арадеша на карте — Боунъярд")
+ok("boneyard" in g.worldmap.known, "после лагеря Назара на карте — Костница")
 g.enter_location("boneyard")
 fr(g)
 for e in g.enemies:
     e.hostile = False
-ok(g.loc.id == "boneyard" and len(g.npcs) >= 10, "Боунъярд: руины, Адитум, «Лезвия», стройка")
+ok(g.loc.id == "boneyard" and len(g.npcs) >= 10, "Костница: руины, Придел, «Бритвы», стройка")
 for to in ("boneyard_adytum", "boneyard_cathedral", "boneyard_vt"):
     goto(g, sorted(portal(g, to)["tiles"])[0])
     ok(g.loc.id == to, f"вход: {g.loc.name}")
@@ -101,9 +101,9 @@ for to in ("boneyard_adytum", "boneyard_cathedral", "boneyard_vt"):
     goto(g, sorted(next(p for p in g.level.portals if p["to"] == "boneyard")["tiles"])[0])
     ok(g.loc.id == "boneyard", "обратно на улицу")
 
-# «Лезвия» подставлены: куртка со склада Собора — Нике, приказ брата Т. — мэру
+# «Бритвы» подставлены: куртка со склада Собора — Нике, приказ брата Т. — мэру
 talk("blade_nika")
-g.inventory.add("куртка «Лезвий»", 1)
+g.inventory.add("куртка «Бритв»", 1)
 g.dialogue.active_node = None
 talk("blade_nika")
 say("Собора")
@@ -115,9 +115,9 @@ goto(g, sorted(portal(g, "boneyard_adytum")["tiles"])[0])
 talk("adytum_mayor")
 say("приказ брата")
 say("Передам")
-ok(g.flags.get("adytum_truce"), "мэр Адитума узнал, кто устраивал налёты, и рвёт договор с Морфеем")
+ok(g.flags.get("adytum_truce"), "мэр Придела узнал, кто устраивал налёты, и рвёт договор с Морфеем")
 
-# Купер Говард в офисе Vault-Tec
+# Бондарь в офисе Safe-Tec
 g.dialogue.active_node = None
 goto(g, sorted(portal(g, "boneyard")["tiles"])[0])
 goto(g, sorted(portal(g, "boneyard_vt")["tiles"])[0])
@@ -126,11 +126,11 @@ for e in g.enemies:
 g.open_terminal("vt_server")
 g.term_open_entry(0)
 g.close_terminal()
-g.flags["know_vt_vre"] = True        # запись о поставках ВРЭ — под паролем, её открывает взлом терминала
+g.flags["know_vt_vre"] = True        # запись о поставках ВНЭ — под паролем, её открывает взлом терминала
 talk("cooper")
 say("серверной")
 say("Спасибо")
-ok(g.flags.get("cooper_card") and g.flags.get("know_vault4"), "Купер: ВРЭ ушёл в Убежище 4, ключ-карта директора — герою")
+ok(g.flags.get("cooper_card") and g.flags.get("know_vault4"), "Бондарь: ВНЭ ушёл в Убежище 44, ключ-карта директора — герою")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

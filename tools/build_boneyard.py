@@ -1,15 +1,15 @@
 """
-Боунъярд — руины Лос-Анджелеса (Fallout 1, за сорок лет до Выходца из Убежища).
+Костница — руины Лос-Анджелеса (Fallout 1, за сорок лет до Выходца из Убежища).
 Второй акт. Сценарий — docs/story.md, раздел 14.
 
-  boneyard           «Боунъярд» (84×60): развалины даунтауна, разбитое шоссе через весь город;
-                     на северо-западе — Адитум за стеной из мешков и заборов, на северо-востоке —
-                     логово банды «Лезвия», на юго-востоке — стройка «Детей Единства» (здесь вырастет
-                     Собор), на юго-западе — руины регионального офиса Vault-Tec.
-  boneyard_adytum    Адитум внутри: торговый центр, ставший поселением, — рынок, жильё, совет, цистерны.
-  boneyard_cathedral фундамент Собора: молельный зал брата Морфея и склад — с куртками «Лезвий».
-  boneyard_vt        офис Vault-Tec: холл, кабинеты, серверная, кабинет директора; дикие гули, робот-охранник —
-                     и гуль в шляпе, Купер Говард.
+  boneyard           «Костница» (84×60): развалины даунтауна, разбитое шоссе через весь город;
+                     на северо-западе — Придел за стеной из мешков и заборов, на северо-востоке —
+                     логово банды «Бритвы», на юго-востоке — стройка «Детей Единства» (здесь вырастет
+                     Собор), на юго-западе — руины регионального офиса Safe-Tec.
+  boneyard_adytum    Придел внутри: торговый центр, ставший поселением, — рынок, жильё, совет, цистерны.
+  boneyard_cathedral фундамент Собора: молельный зал брата Морфея и склад — с куртками «Бритв».
+  boneyard_vt        офис Safe-Tec: холл, кабинеты, серверная, кабинет директора; дикие гули, робот-охранник —
+                     и гуль в шляпе, Бондарь.
 
 Наборы: zombie-city (zcity), construction-site DLC (csite), abandoned-office (aoffice),
 post-apocalyptic-shopping-mall (pmall), underground-survivor-camp (ucamp), cult-temple (cult),
@@ -20,7 +20,7 @@ import json
 
 from citykit import City, CityMap
 
-city = City("boneyard", "Боунъярд")
+city = City("boneyard", "Костница")
 
 
 def P(name, img, **kw):
@@ -72,7 +72,7 @@ BRICKS = P("by_bricks", "pk:csite/csite_2_066")
 PLANKS = P("by_planks", "pk:csite/csite_1_062")
 GRAVEL_PILE = P("by_gravel_pile", "pk:csite/csite_1_065")
 PALLET = P("by_pallet", "pk:csite/csite_1_030", search="crate", title="поддон с мешками")
-# лагерь «Лезвий»
+# лагерь «Бритв»
 TENTS = [P(f"by_tent{i}", f"pk:ucamp/ucamp_2_{n:03d}", foot=[2, 1], sight=True) for i, n in enumerate((0, 3, 19, 21))]
 SHACKS = [P("by_shack", "pk:ucamp/ucamp_2_023", foot=[2, 1], sight=True),
           P("by_shack_b", "pk:ucamp/ucamp_2_025", foot=[2, 1], sight=True)]
@@ -80,7 +80,7 @@ CAMPFIRE = P("by_campfire", "pk:ucamp/ucamp_2_040", foot=[2, 1],
              light={"r": 120, "color": [255, 150, 70], "at": [0.5, 0.5], "flicker": 0.35})
 GUN_TABLE = P("by_gun_table", "pk:ucamp/ucamp_2_004", foot=[2, 1], search="military", title="оружейный стол")
 TIRES = P("by_tires", "pk:ucamp/ucamp_2_043", foot=[2, 1])
-# Адитум
+# Придел
 SHELVES = [P(f"by_mall_shelf{i}", f"pk:pmall/pmall_2_{n:03d}", sight=True, search="shelf", title="стеллаж")
            for i, n in enumerate((8, 9, 13, 66, 68))]
 MALL_VENDING = [P("by_mall_vending", "pk:pmall/pmall_2_015", sight=True), P("by_mall_vending_b", "pk:pmall/pmall_2_016", sight=True)]
@@ -96,7 +96,7 @@ BUNK = P("by_bunk", "pk:nbunk/nbunk_2_000", sight=True)
 COT = P("by_cot", "pk:ucamp/ucamp_3_027", foot=[4, 1])
 TANKS = P("by_tanks", "pk:nbunk/nbunk_2_021", foot=[3, 1], sight=True)
 WORKBENCH = P("by_workbench", "pk:jtown/jtown_5_064", foot=[2, 1])
-# офис Vault-Tec
+# офис Safe-Tec
 DESKS = [P(f"by_desk{i}", f"pk:aoffice/aoffice_1_{n:03d}") for i, n in enumerate((0, 4, 9))]
 DESK_ROW = P("by_desk_row", "pk:aoffice/aoffice_2_035", foot=[6, 1])
 COOLER = P("by_cooler", "pk:aoffice/aoffice_1_006")
@@ -137,9 +137,9 @@ YARD_FL = ["noise:pk:zcity/zcity_f2_22"]
 MALL_TILE = ["pk:store/p1/12,0,1,1"]
 
 
-# ================================================================ Боунъярд
+# ================================================================ Костница
 W, H = 84, 60
-by = CityMap(city, "boneyard", "Боунъярд", W, H, start=(1, 29), seed=141, music="reno", world_pos=(760, 1290))
+by = CityMap(city, "boneyard", "Костница", W, H, start=(1, 29), seed=141, music="reno", world_pos=(760, 1290))
 by.floor_code("r", *RUBBLE_FL)
 by.floor_code("p", *WALK)
 by.floor_code("d", *DIRT)
@@ -154,13 +154,13 @@ by.paint("a", 41, 0, 44, H - 1)
 for _y in range(2, H, 4):
     by.ground[_y][42] = by.ground[_y + 1][42] = "v"          # осевая улицы
 by.crisp = True                                         # мощёный город: чёткий край мостовой
-by.paint("d", 4, 3, 34, 23)                            # двор Адитума
+by.paint("d", 4, 3, 34, 23)                            # двор Придела
 by.paint("c", 50, 37, 80, 57)                          # площадка стройки
 by.exits = [(0, y) for y in range(27, 33)]
 by.reserve(0, 27, W - 1, 32)
 by.reserve(41, 0, 44, H - 1)
 
-# северо-запад: Адитум — торговый центр за стеной из мешков и сетки; ворота на шоссе
+# северо-запад: Придел — торговый центр за стеной из мешков и сетки; ворота на шоссе
 by.hwall([SANDBAGS], 4, 34, 3)
 by.hwall([SANDBAGS, "chain_a", "chain_b"], 4, 34, 23, gaps=(18, 19, 20))
 by.side_fence("sand", 4, 4, 22)                         # боковые стены из мешков — настоящий вал, не столбик
@@ -172,10 +172,10 @@ by.put(TANKS, 6, 19)                                    # цистерны и о
 by.put(FIRE_BARREL, 16, 22)
 by.put(FIRE_BARREL, 22, 22)
 by.put(GENERATOR, 30, 8)
-by.box(CRATE, 31, 18, "ящик Адитума", {"консервы": 2, "чистая вода": 1}, owner="adytum_guard")
+by.box(CRATE, 31, 18, "ящик Придела", {"консервы": 2, "чистая вода": 1}, owner="adytum_guard")
 by.npcs += [["adytum_guard", 17, 21], ["adytum_guard_b", 21, 21], ["adytum_farmer", 27, 19]]
 
-# северо-восток: «Лезвия» — палатки в руинах, костёр, граффити
+# северо-восток: «Бритвы» — палатки в руинах, костёр, граффити
 by.put(RUIN_GRAFFITI, 50, 3)
 by.put(RUIN_WALL_S, 56, 3)
 by.put(TOWER_BROKEN, 62, 2)
@@ -185,7 +185,7 @@ by.put(TENTS[1], 55, 9)
 by.put(SHACKS[0], 62, 12)
 by.put(CAMPFIRE, 56, 15)
 by.put(TIRES, 49, 17)
-by.box(GUN_TABLE, 67, 9, "оружейный стол «Лезвий»", {"патроны": 20, "охотничий нож": 1}, owner="blade_nika")
+by.box(GUN_TABLE, 67, 9, "оружейный стол «Бритв»", {"патроны": 20, "охотничий нож": 1}, owner="blade_nika")
 by.put(FIRE_BARREL, 48, 20)
 by.put(FIRE_BARREL, 66, 20)
 by.npcs += [["blade_nika", 58, 13], ["blade_a", 52, 18], ["blade_b", 63, 18]]
@@ -216,7 +216,7 @@ for y in (6, 14, 40, 48, 56):
 for y in (4, 12, 38, 50):
     by.maybe(LAMPS[y % 2], 40, y, allow_reserved=True)
     by.maybe(LAMPS[(y + 1) % 2], 45, y + 4, allow_reserved=True)
-# юго-запад: руины офиса Vault-Tec — фасад, щит с рекламой убежищ, дикие гули у входа
+# юго-запад: руины офиса Safe-Tec — фасад, щит с рекламой убежищ, дикие гули у входа
 by.building(8, 38, 18, 12, "planks", north=(8,))
 by.reserve(16, 35, 17, 38)
 by.put(BILLBOARDS[2], 28, 37)
@@ -270,8 +270,8 @@ by.scatter(RUBBLE + WRECKS, 46, 34, 49, H - 2, 4)
 by.scatter(TREES, 1, 1, 3, 24, 4)
 
 
-# ================================================================ Адитум (внутри)
-ad = CityMap(city, "boneyard_adytum", "Адитум", 40, 28, start=(19, 26), seed=142, interior=True, music="hub")
+# ================================================================ Придел (внутри)
+ad = CityMap(city, "boneyard_adytum", "Придел", 40, 28, start=(19, 26), seed=142, interior=True, music="hub")
 ad.floor_code("F", *MALL_TILE)
 ad.floor_code("C", *CONCRETE)
 ad.floor_code("R", *CARPET)
@@ -282,12 +282,12 @@ ad.room(14, 1, 26, 14, "W", "O")                      # лавка
 ad.room(26, 1, 39, 14, "W", "R")                      # зал совета
 ad.room(1, 14, 39, 27, "W", "F")                      # галерея — здесь живут
 ad.opening(19, 27, 20, 27, "F")
-by.portal([(18, 16), (19, 16)], "boneyard_adytum", (19, 25), "Адитум")
+by.portal([(18, 16), (19, 16)], "boneyard_adytum", (19, 25), "Придел")
 ad.portal([(19, 27), (20, 27)], "boneyard", (18, 18), "Во двор")
 ad.opening(7, 14, 8, 16, "C")
 ad.opening(19, 14, 20, 16, "O")
 ad.opening(32, 14, 33, 16, "R")
-# склад: цистерны с водой из Хаба, верстак, ящик
+# склад: цистерны с водой из Узла, верстак, ящик
 ad.put(TANKS, 3, 4)
 ad.put(TANKS, 8, 4)
 ad.put(WORKBENCH, 11, 9)
@@ -305,7 +305,7 @@ ad.put(CONF_TABLE, 31, 7)
 ad.put(BOOKCASES[0], 28, 4)
 ad.put(BOOKCASES[1], 30, 4)
 ad.box(SAFE, 37, 4, "сейф совета", {"крышки": 120},
-       requires={"item": "отмычка", "msg": "Сейф совета Адитума. Без отмычки не открыть."}, owner="adytum_mayor")
+       requires={"item": "отмычка", "msg": "Сейф совета Придела. Без отмычки не открыть."}, owner="adytum_mayor")
 ad.npcs += [["adytum_mayor", 33, 10]]
 # галерея: бывшие магазины одежды — теперь углы семей: стойки с тряпьём, двухъярусные койки, раскладушки
 ad.put(RACKS[0], 3, 19)
@@ -360,17 +360,17 @@ for y in (9, 15, 21):
     ct.put(CANDELABRA, 4, y)
     ct.put(CANDELABRA, 23, y)
 ct.npcs += [["morpheus", 14, 20], ["cult_listener", 7, 11], ["cult_listener_b", 18, 14]]
-# склад: ящики с цементом и водой, сундук — в нём куртки «Лезвий» и ножи с их меткой
+# склад: ящики с цементом и водой, сундук — в нём куртки «Бритв» и ножи с их меткой
 for x, y in ((28, 4), (31, 4), (34, 4), (28, 9), (31, 9)):
     ct.put(CRATE, x, y)
-ct.box(CHEST, 33, 14, "сундук на складе", {"куртка «Лезвий»": 1, "приказ брата Т.": 1,
+ct.box(CHEST, 33, 14, "сундук на складе", {"куртка «Бритв»": 1, "приказ брата Т.": 1,
                                           "пачка писем «родным»": 1},
        requires={"items_any": ["отмычка", "ключ от склада Собора"], "msg": "Сундук на замке. Брат-кладовщик носит ключ на поясе."}, owner="morpheus")
 ct.put(TANKS, 29, 22)
 
 
-# ================================================================ офис Vault-Tec
-vt = CityMap(city, "boneyard_vt", "Офис Vault-Tec", 44, 32, start=(16, 30), seed=144, interior=True, music="lab")
+# ================================================================ офис Safe-Tec
+vt = CityMap(city, "boneyard_vt", "Офис Safe-Tec", 44, 32, start=(16, 30), seed=144, interior=True, music="lab")
 vt.floor_code("F", *CARPET)
 vt.floor_code("T", *TILES)
 vt.floor_code("M", *CONCRETE)
@@ -380,7 +380,7 @@ vt.room(1, 1, 22, 18, "W", "F")                       # кабинеты отд�
 vt.room(22, 1, 33, 18, "W", "M")                      # серверная
 vt.room(33, 1, 43, 18, "W", "F")                      # кабинет директора
 vt.opening(16, 31, 17, 31, "T")
-by.portal([(16, 38), (17, 38)], "boneyard_vt", (16, 29), "Офис Vault-Tec")
+by.portal([(16, 38), (17, 38)], "boneyard_vt", (16, 29), "Офис Safe-Tec")
 vt.portal([(16, 31), (17, 31)], "boneyard", (16, 36), "На улицу")
 vt.opening(10, 18, 11, 20, "F")
 vt.opening(27, 18, 28, 20, "M")
@@ -409,11 +409,11 @@ for x in (24, 27, 30):
     vt.put(SERVER, x, 4)
 vt.put(SERVER, 24, 10)
 vt.terminal(30, 12, "vt_server")
-# кабинет директора: стол, сейф, доска с планом убежищ — здесь сидит Купер
+# кабинет директора: стол, сейф, доска с планом убежищ — здесь сидит Бондарь
 vt.put(DESKS[2], 37, 7)
 vt.put(WHITEBOARD, 35, 4)
-vt.box(SAFE, 41, 4, "сейф директора", {"ключ-карта Vault-Tec": 1, "крышки": 90, "кинолента «Блестящие пистолеты Техаса»": 1},
-       requires={"flag": "cooper_card", "msg": "Сейф директора. Купер сидит на нём верхом и не собирается слезать."})
+vt.box(SAFE, 41, 4, "сейф директора", {"ключ-карта Safe-Tec": 1, "крышки": 90, "кинолента «Блестящие пистолеты Техаса»": 1},
+       requires={"flag": "cooper_card", "msg": "Сейф директора. Бондарь сидит на нём верхом и не собирается слезать."})
 vt.put(PLANT, 34, 15)
 vt.npcs += [["cooper", 39, 11]]
 vt.enemies += [["feral", 6, 12], ["feral", 18, 7], ["robot_guard", 28, 14], ["feral", 30, 26], ["feral", 8, 26]]
@@ -431,5 +431,5 @@ print("обжито:", by.dress_empty([
 
 city.save(gap_exempt=("cooper", "adytum_guard", "adytum_guard_b", "adytum_farmer"))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["boneyard"].update({"world_name": "Боунъярд", "discover": True})
+L["boneyard"].update({"world_name": "Костница", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

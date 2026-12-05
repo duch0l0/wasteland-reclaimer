@@ -1,6 +1,6 @@
 """
-Нидлс: «Жёлтые треугольники» (залить течь на барже: защита, на одном вдохе или руками стражи Морроу),
-«Беглянка в церкви» (Ноа из конвоя культа: паром Кейт, взятка, убежище у Эли или сдать Морроу).
+Нидлс: «Жёлтые треугольники» (залить течь на барже: защита, на одном вдохе или руками стражи Эрли),
+«Беглянка в церкви» (Ноа из конвоя культа: паром Кейт, взятка, убежище у Эли или сдать Эрли).
 
     .venv/bin/python tests/test_ndquests.py
 """
@@ -121,7 +121,7 @@ talk(g, "kate"); say(g, "рыба светится"); say(g, "баржа"); say(
 go(g, "needles_bridge")
 g.player.skills["speech"] = 70
 talk(g, "captain_morrow"); say(g, "Баржа ниже моста"); say(g, "Красноречие"); say(g, "...")
-ok(g.flags.get("barge_morrow") and g.stage("sq_barge") == 100, "Красноречие: стража Морроу залила баржу")
+ok(g.flags.get("barge_morrow") and g.stage("sq_barge") == 100, "Красноречие: стража Эрли залила баржу")
 
 # ===================================================== Беглянка в церкви
 g = fresh()
@@ -129,7 +129,7 @@ talk(g, "preacher_eli"); say(g, "особенно"); say(g, "Поговорю")
 ok(g.stage("sq_noa") == 10, "Эли прячет беглянку")
 go(g, "needles_church")
 talk(g, "noa_runaway"); say(g, "Что ты видела"); say(g, "в безопасности")
-ok(g.stage("sq_noa") == 50 and g.flags.get("know_cult_convoys"), "Ноа: три фургона в неделю через мост Морроу")
+ok(g.stage("sq_noa") == 50 and g.flags.get("know_cult_convoys"), "Ноа: три фургона в неделю через мост Эрли")
 opts = [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
 ok(not any("Кейт" in o for o in opts), "паром Кейт — только если ей помог с переправой")
 g.flags["ferry_done"] = True
@@ -145,7 +145,7 @@ go(g, "needles_church")
 ok(g.flags.get("noa_stays") and any(n.npc_id == "noa_runaway" for n in g.npcs), "Ноа осталась у Эли — поёт по воскресеньям")
 
 g = fresh("needles_church")
-talk(g, "noa_runaway"); say(g, "вытащу"); say(g, "Морроу, где она"); say(g, "...")
+talk(g, "noa_runaway"); say(g, "вытащу"); say(g, "Эрли, где она"); say(g, "...")
 go(g, "needles")
 talk(g, "preacher_eli")
 ok(g.flags.get("noa_sold") and g.karma <= -50 and g.dialogue.active_node == "no_eli_sold", "сдал Ноа — Эли не может за тебя молиться")

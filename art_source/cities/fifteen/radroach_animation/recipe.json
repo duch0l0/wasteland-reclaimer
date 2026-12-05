@@ -1,0 +1,22 @@
+{
+  "profile": "arthropod",
+  "body_area": 470,
+  "cell": 88,
+  "drawn_views": [
+    "down",
+    "se",
+    "right",
+    "ne",
+    "up"
+  ],
+  "playback_views": [
+    "down",
+    "se",
+    "right",
+    "ne",
+    "up",
+    "-ne",
+    "-right",
+    "-se"
+  ]
+}

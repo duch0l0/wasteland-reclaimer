@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 FILTER = Image.Resampling.BICUBIC
@@ -36,9 +36,64 @@ def step(image, phase, rig, side):
     return image.transform(image.size,Image.Transform.MESH,mesh,FILTER)
 
 
+def matte_views(source):
+    """Extract the three poses from the original grey-background paintings."""
+    rgb = source.convert("RGB")
+    background = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
+    r, g, b = ImageChops.difference(rgb, background).split()
+    distance = ImageChops.lighter(r, ImageChops.lighter(g, b))
+    alpha = distance.point(lambda value: max(0, min(255, (value - 10) * 16)))
+    source.putalpha(alpha)
+    occupied, _ = alpha.getprojection()
+    cuts = [0]
+    for column in (1, 2):
+        center = round(source.width * column / 3)
+        margin = source.width // 8
+        gaps = [x for x in range(center - margin, center + margin) if not occupied[x]]
+        if not gaps:
+            raise ValueError("No clear gutter between painted poses")
+        cuts.append(min(gaps, key=lambda x: abs(x - center)))
+    cuts.append(source.width)
+    return [source.crop((left, 0, right, source.height)) for left, right in zip(cuts, cuts[1:])]
+
+
 def build(city, key, path):
     actor = json.loads((ROOT/'data/city_art'/f'{city}.json').read_text())['cast'][key]
+    if actor.get("format") == "painted_clips":
+        from build_painted_actor import build as build_painted
+        return build_painted(city,key)
     source = Image.open(path).convert('RGBA')
+    if actor.get("format") == "turnaround8":
+        target = ROOT/"assets/cities"/city/"actors"
+        target.mkdir(parents=True,exist_ok=True)
+        poses=[]
+        for i in range(8):
+            x,y=i%4,i//4
+            region=(round(x*source.width/4),round(y*source.height/2),
+                    round((x+1)*source.width/4),round((y+1)*source.height/2))
+            pose=source.crop(region)
+            bounds=pose.getchannel("A").point(lambda a: 255 if a>35 else 0).getbbox()
+            if not bounds:
+                raise ValueError(f"{key}: empty direction {i}")
+            poses.append(pose.crop(bounds))
+        heights=sorted(p.height for p in poses)
+        ratio=min(actor["height"]/((heights[3]+heights[4])/2), 160/max(p.width for p in poses))
+        atlas=Image.new("RGBA",(4*179,2*179))
+        gait=Image.new("RGBA",(32*179,8*179))
+        for i,pose in enumerate(poses):
+            pose=pose.resize(tuple(max(1,round(n*ratio)) for n in pose.size),Image.Resampling.LANCZOS)
+            cell=Image.new("RGBA",(179,179))
+            cell.alpha_composite(pose,(89-pose.width//2,141-pose.height))
+            atlas.paste(cell,(i%4*179,i//4*179))
+            # Warp a close-fitting padded pose so the knee/hip bands scale with the creature.
+            pad=max(3,round(pose.height*.12))
+            body=ImageOps.expand(pose,border=(pad,2,pad,0),fill=(0,0,0,0))
+            for j in range(32):
+                moved=step(body,j*math.tau/32,actor["rig"],i not in (0,4))
+                gait.paste(moved,(j*179+89-body.width//2,i*179+141-body.height))
+        atlas.save(target/f"{key}.png")
+        gait.save(target/f"{key}_walk.png")
+        return
     if actor["kind"] == "archive":
         portrait = source.crop((0, 0, source.width//3, source.height))
         portrait = portrait.crop(portrait.getbbox())
@@ -53,8 +108,12 @@ def build(city, key, path):
         return
     height = actor['height']
     views = []
-    for i in range(3):
-        part = source.crop((round(i*source.width/3),0,round((i+1)*source.width/3),source.height))
+    if actor.get('format') == 'matted_turnaround':
+        parts = matte_views(source)
+    else:
+        parts = [source.crop((round(i*source.width/3),0,round((i+1)*source.width/3),source.height))
+                 for i in range(3)]
+    for part in parts:
         bounds = part.getchannel('A').point(lambda a: 255 if a>28 else 0).getbbox()
         if not bounds:
             raise ValueError(f'{key}: empty view {i}')

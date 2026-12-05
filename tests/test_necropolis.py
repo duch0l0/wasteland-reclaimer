@@ -1,6 +1,6 @@
 """
-Некрополь (tools/build_necropolis.py) — без окна: руины Бейкерсфилда, Зал Мёртвых, Водораздел, квартира Коббса,
-подземка гулей, Убежище 12. Насос чинится платой из Убежища — и Сет отказывается отдать Коббса культу.
+Мертвоград (tools/build_necropolis.py) — без окна: руины Бейкерсфилда, Зал Покоя, Водораздел, квартира Коббса,
+подземка гулей, Убежище 24. Насос чинится платой из Убежища — и Тифон отказывается отдать Коббса культу.
 
   - по трассе на восток — двор старой школы, через дверь — здание; мисс Лейн и терминал директора;
   - люк в подвал деда закрыт, пока не прочитана записка в его терминале; в подвале — сундук и терминал;
@@ -85,16 +85,16 @@ def talk(nid):
 
 
 
-# Некрополь открывается после Джанктауна
+# Мертвоград открывается после Хламтауна
 g.enter_location("junktown")
 fr(g)
 g.sync_story()
-ok("necropolis" in g.worldmap.known, "после Джанктауна на карте — Некрополь")
+ok("necropolis" in g.worldmap.known, "после Хламтауна на карте — Мертвоград")
 g.enter_location("necropolis")
 fr(g)
 for e in g.enemies:
     e.hostile = False
-ok(g.loc.id == "necropolis" and len(g.npcs) >= 10, "Некрополь: бульвар, жители-гули")
+ok(g.loc.id == "necropolis" and len(g.npcs) >= 10, "Мертвоград: бульвар, жители-гули")
 for to in ("necropolis_hall", "necropolis_cobbs"):
     goto(g, sorted(portal(g, to)["tiles"])[0])
     ok(g.loc.id == to, f"вход: {g.loc.name}")
@@ -122,22 +122,22 @@ g.dialogue.active_node = None
 talk("harry_mech")
 say("Где взять")
 say("Схожу")
-ok(g.flags.get("v12_way"), "Гарри: запасные платы — в Убежище 12")
+ok(g.flags.get("v12_way"), "Гарри: запасные платы — в Убежище 24")
 
-# подземка -> канализация -> Убежище 12 -> плата
+# подземка -> канализация -> Убежище 24 -> плата
 g.dialogue.active_node = None
 goto(g, sorted(portal(g, "necropolis_under")["tiles"])[0])
 ok(g.loc.id == "necropolis_under", "через люк — в подземку")
 for e in g.enemies:
     e.alive = False
 goto(g, sorted(portal(g, "vault12")["tiles"])[0])
-ok(g.loc.id == "vault12", "через приоткрытую дверь — в Убежище 12")
+ok(g.loc.id == "vault12", "через приоткрытую дверь — в Убежище 24")
 for e in g.enemies:
     e.alive = False
 g.open_terminal("v12_overseer")
 g.term_open_entry(0)
 g.close_terminal()
-ok(g.flags.get("know_v12_truth"), "смотритель: дверь не закрылась по приказу Vault-Tec")
+ok(g.flags.get("know_v12_truth"), "смотритель: дверь не закрылась по приказу Safe-Tec")
 g.inventory.add("плата водоочистки", 1)
 goto(g, sorted(portal(g, "necropolis_under")["tiles"])[0])
 goto(g, sorted(portal(g, "necropolis")["tiles"])[0])
@@ -152,7 +152,7 @@ talk("set")
 say("сделка")
 say("уже починен")
 say("удовольствием")
-ok(g.flags.get("set_refuses"), "Сет отказывается отдать Коббса культу")
+ok(g.flags.get("set_refuses"), "Тифон отказывается отдать Коббса культу")
 
 print()
 print("ИТОГ:", "всё прошло" if not failed else f"провалов: {len(failed)}")

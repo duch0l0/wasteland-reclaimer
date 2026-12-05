@@ -1,13 +1,13 @@
 """
-Лагерь Арадеша — переселенцы из Убежища 15 (будущий Шейди-Сэндс Fallout 1, за двадцать лет до основания).
+Лагерь Назара — переселенцы из Убежища 30 (будущий Тенистая Отмель Fallout 1, за двадцать лет до основания).
 Второй акт. Сценарий — docs/story.md, раздел 13.
 
-  aradesh         «Лагерь Арадеша» (70×50): палатки переселенцев, дом собраний, теплица и грядки
+  aradesh         «Лагерь Назара» (70×50): палатки переселенцев, дом собраний, теплица и грядки
                   из покрышек и бочек, поле, высохший колодец, мастерская; у въезда — шатёр «Детей
                   Единства» с бочками воды. Выход на восток — в каньон.
-  aradesh_hall    дом собраний: стол совета, койки семьи Арадеша, терминал переселенцев.
+  aradesh_hall    дом собраний: стол совета, койки семьи Назара, терминал переселенцев.
   aradesh_canyon  каньон: сожжённый фургон культа (груз забрали — следы винтов на песке),
-                  стоянка Ханов, вход в пещеру радскорпионов.
+                  стоянка Ордынцев, вход в пещеру радскорпионов.
   aradesh_cave    пещера: радскорпионы, их матка — и подземный родник, из которого ушла вода колодца.
 
 Наборы: post-apocalyptic-wasteland-survival-farm (wfarm), goblin-cave (gcave), underground-survivor-camp
@@ -18,7 +18,7 @@ import json
 
 from citykit import City, CityMap
 
-city = City("aradesh", "Лагерь Арадеша")
+city = City("aradesh", "Лагерь Назара")
 
 
 def P(name, img, **kw):
@@ -84,7 +84,7 @@ TEEPEE = P("ar_khan_hut", "pk:gcave/p1/0,10,2,4", foot=[2, 1], sight=True)
 SPIKES = P("ar_spikes", "pk:gcave/p1/12,8,2,2", foot=[2, 1])
 WEAPON_RACK = P("ar_weapon_rack", "pk:gcave/p1/14,8,2,2", foot=[2, 1], search="military", title="стойка с оружием")
 HIDE = P("ar_hide", "pk:gcave/p1/10,8,2,2", block=False, layer="floor")
-LOOT_PILE = P("ar_loot_pile", "pk:gcave/p1/10,10,2,2", search="military", title="добыча Ханов")
+LOOT_PILE = P("ar_loot_pile", "pk:gcave/p1/10,10,2,2", search="military", title="добыча Ордынцев")
 CAMP_FIRE_C = P("ar_cave_fire", "pk:gcave/p1/14,5,1,1",
                 light={"r": 110, "color": [255, 150, 70], "at": [0.5, 0.5], "flicker": 0.4})
 MUSHROOMS = [P("ar_mush", "pk:gcave/p1/2,4,1,1", light={"r": 60, "color": [140, 255, 170], "at": [0.5, 0.5]}),
@@ -121,7 +121,7 @@ SPRING = cells("sewer/p1", [(10, 1), (11, 1)])
 
 # ================================================================ лагерь
 W, H = 70, 50
-ar = CityMap(city, "aradesh", "Лагерь Арадеша", W, H, start=(1, 24), seed=131, music="desert", world_pos=(960, 930))
+ar = CityMap(city, "aradesh", "Лагерь Назара", W, H, start=(1, 24), seed=131, music="desert", world_pos=(960, 930))
 ar.floor_code("s", *SAND)
 ar.floor_code("g", *GRAVEL)
 ar.floor_code("k", *CRACK)
@@ -160,7 +160,7 @@ for x in (12, 13, 14):
     ar.put(WATER_BARREL, x, 20)
 ar.npcs += [["unity_sister", 11, 21], ["settler_kai", 15, 21]]
 
-# север: дом собраний Арадеша; перед ним — костёр и скамьи: здесь решают всё
+# север: дом собраний Назара; перед ним — костёр и скамьи: здесь решают всё
 ar.building(30, 6, 10, 8, "planks", south=(4,))        # дом собраний — компактнее: большая крыша давила на лагерь
 ar.reserve(34, 14, 35, 16)
 # пристройки дома собраний: навес-склад слева, сторожка справа, знамёна и лавки у крыльца — дом больше не одинокая плита
@@ -270,9 +270,9 @@ hl.put(CHAIR, 8, 9)
 hl.put(CHAIR, 13, 9)
 hl.put(SHELF, 3, 4)
 hl.terminal(14, 4, "aradesh_log")
-# угол семьи Арадеша: кровать, сундук
+# угол семьи Назара: кровать, сундук
 hl.put(BED, 19, 4)
-hl.box(CHEST, 21, 8, "сундук Арадеша", {"флаг Убежища 15": 1, "крышки": 40}, owner="aradesh")
+hl.box(CHEST, 21, 8, "сундук Назара", {"флаг Убежища 30": 1, "крышки": 40}, owner="aradesh")
 hl.put(GOODS[1], 3, 13)
 hl.put(GOODS[0], 6, 13)                                  # припасы общины — на виду, делят поровну
 hl.put(COT, 15, 13)                                      # койка для гостей и больных
@@ -292,7 +292,7 @@ cn.paint("s", 0, 0, W - 1, H - 1)
 FLOOR = set()
 for x0, y0, x1, y1 in ((0, 18, 30, 25),                # горло каньона с запада
                        (22, 6, 44, 30),                # широкая чаша посередине
-                       (40, 26, 58, 40),               # юго-восточный отрог — стоянка Ханов
+                       (40, 26, 58, 40),               # юго-восточный отрог — стоянка Ордынцев
                        (44, 3, 56, 12)):               # северный отрог — к пещере
     FLOOR |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 cn.paint("g", 0, 20, 28, 23)
@@ -307,7 +307,7 @@ for x, y in ((28, 16), (33, 12), (35, 15)):                   # обломки �
 cn.box("hb_crate", 34, 17, "разбитый ящик с печатью круга", {"накладная культа": 1})
 cn.terminal(27, 18, "convoy_wreck")
 
-# стоянка Ханов: хижины из шкур, тотемы с черепами, стойка с оружием, костёр
+# стоянка Ордынцев: хижины из шкур, тотемы с черепами, стойка с оружием, костёр
 cn.put(TEEPEE, 46, 29)
 cn.put(TEEPEE, 52, 29)
 cn.put(BONE_TOTEM, 43, 28)
@@ -315,8 +315,8 @@ cn.put(SKULL_POLE, 56, 34)
 cn.put(SPIKES, 41, 33)
 cn.put(CAMP_FIRE_C, 49, 35)
 cn.put(HIDE, 47, 37)
-cn.box(WEAPON_RACK, 54, 37, "стойка с оружием Ханов", {"патроны": 15, "охотничий нож": 1}, owner="khan_chief")
-cn.box(LOOT_PILE, 44, 38, "добыча Ханов", {"крышки": 70, "консервы": 2}, owner="khan_chief")
+cn.box(WEAPON_RACK, 54, 37, "стойка с оружием Ордынцев", {"патроны": 15, "охотничий нож": 1}, owner="khan_chief")
+cn.box(LOOT_PILE, 44, 38, "добыча Ордынцев", {"крышки": 70, "консервы": 2}, owner="khan_chief")
 cn.npcs += [["khan_chief", 50, 33], ["khan_a", 45, 34], ["khan_b", 55, 31]]
 
 # вход в пещеру — в северном отроге
@@ -415,6 +415,6 @@ cv.erode_cave(keep=[(3, 33, 12, 38)])
 cv.scatter(["stones_12", "stones_19"], 1, 1, 46, 38, 12)
 city.save(gap_exempt=("unity_sister", "settler_kai"))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["aradesh"].update({"world_name": "Лагерь Арадеша", "discover": True})
+L["aradesh"].update({"world_name": "Лагерь Назара", "discover": True})
 L["aradesh_cave"]["clear_flag"] = "aradesh_spring_cleared"     # пещера чиста — вода возвращается в колодец
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

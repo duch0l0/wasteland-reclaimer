@@ -1,13 +1,13 @@
 """
-Убежище 22 (Fallout: New Vegas) — убежище-оранжерея: «растения и еда будущего». В 2121 году ещё живое;
-канон: в 2130-х его погубят споры. Третий акт. Сценарий — docs/story.md, раздел «Убежище 22 — „Сад будущего“».
+Убежище 36 (Fallout: New Vegas) — убежище-оранжерея: «растения и еда будущего». В 2121 году ещё живое;
+канон: в 2130-х его погубят споры. Третий акт. Сценарий — docs/story.md, раздел «Убежище 36 — „Сад будущего“».
 
-  vault22         «Убежище 22» (46×34): лесистый склон над Гудспрингсом, дверь-шестерня в скале, огороды снаружи.
-  vault22_living  «Убежище 22: жилой ярус»: входной зал, столовая, жилой блок, пост охраны Хьюго Ли,
+  vault22         «Убежище 36» (46×34): лесистый склон над Гудспрингсом, дверь-шестерня в скале, огороды снаружи.
+  vault22_living  «Убежище 36: жилой ярус»: входной зал, столовая, жилой блок, пост охраны Хьюго Ли,
                   кабинет смотрителя Кин.
-  vault22_garden  «Убежище 22: оранжереи»: три зала грядок под лампами — томаты, капуста, огурцы на шпалерах;
+  vault22_garden  «Убежище 36: оранжереи»: три зала грядок под лампами — томаты, капуста, огурцы на шпалерах;
                   гидропоника, склад семян.
-  vault22_lab     «Убежище 22: лаборатория и нижняя ферма»: лаборатория пестицидов, грибная ферма —
+  vault22_lab     «Убежище 36: лаборатория и нижняя ферма»: лаборатория пестицидов, грибная ферма —
                   споры уже ползут по стенам; споровики.
 
 Наборы: modern-greenhouse (ghouse), nuclear-bunker (nbunk), wasteland-laboratory (wlab), abandoned-rural-village
@@ -19,7 +19,7 @@ import json
 from citykit import City, CityMap
 from vaultkit import Lamps
 
-city = City("vault22", "Убежище 22")
+city = City("vault22", "Убежище 36")
 LM = Lamps(city)
 
 
@@ -87,7 +87,7 @@ POTS_S = [f'v22_pot{i}' for i in range(5)]
 
 # ================================================================ поверхность
 W, H = 46, 34
-sf = CityMap(city, "vault22", "Убежище 22", W, H, start=(1, 26), seed=191, music="desert", world_pos=(2390, 470), night=[150, 142, 145])
+sf = CityMap(city, "vault22", "Убежище 36", W, H, start=(1, 26), seed=191, music="desert", world_pos=(2390, 470), night=[150, 142, 145])
 sf.floor_code("g", *GRASS_FL)
 sf.floor_code("s", *SAND)
 sf.floor_code("o", *SOIL)
@@ -102,7 +102,7 @@ sf.exits = [(0, y) for y in range(24, 29)]
 sf.reserve(0, 24, 6, 28)
 sf.put("x_vault_door22", 22, 6, check=False, allow_reserved=True)
 sf.put("x_vault_sign22", 26, 9)
-sf.portal([(23, 8), (24, 8)], "vault22_living", (20, 6), "Убежище 22")
+sf.portal([(23, 8), (24, 8)], "vault22_living", (20, 6), "Убежище 36")
 sf.reserve(21, 9, 24, 13)
 # огороды снаружи: грядки и плодовые кусты — жители выходят работать днём
 for i, (x, y) in enumerate(((12, 14), (12, 18), (28, 14), (28, 18))):
@@ -145,7 +145,7 @@ print("обжито sf:", sf.dress_empty([
 
 # ================================================================ жилой ярус
 W, H = 44, 32
-lv = CityMap(city, "vault22_living", "Убежище 22: жилой ярус", W, H, start=(20, 6), seed=192, interior=True, music="lab", night=[118, 118, 108])
+lv = CityMap(city, "vault22_living", "Убежище 36: жилой ярус", W, H, start=(20, 6), seed=192, interior=True, music="lab", night=[118, 118, 108])
 lv.floor_code("F", *PLATES)
 lv.floor_code("T", *TILE_W)
 lv.wall_code("W", VWALL)
@@ -202,7 +202,7 @@ lv.npcs += [["overseer_keene", 36, 28]]
 
 # ================================================================ оранжереи
 W, H = 48, 34
-gd = CityMap(city, "vault22_garden", "Убежище 22: оранжереи", W, H, start=(4, 5), seed=193, interior=True, music="lab", night=[78, 70, 96])
+gd = CityMap(city, "vault22_garden", "Убежище 36: оранжереи", W, H, start=(4, 5), seed=193, interior=True, music="lab", night=[78, 70, 96])
 gd.floor_code("F", *GRATE)
 gd.floor_code("o", *SOIL)
 gd.wall_code("W", GWALL)
@@ -245,7 +245,7 @@ gd.npcs += [["v22_scientist", 32, 24]]
 
 # ================================================================ лаборатория и грибная ферма
 W, H = 46, 32
-lb = CityMap(city, "vault22_lab", "Убежище 22: лаборатория", W, H, start=(5, 5), seed=194, interior=True, music="vats", night=[72, 80, 74])
+lb = CityMap(city, "vault22_lab", "Убежище 36: лаборатория", W, H, start=(5, 5), seed=194, interior=True, music="vats", night=[72, 80, 74])
 lb.floor_code("T", *TILE_W)
 lb.floor_code("o", *MOLD)
 lb.wall_code("W", "pk:pmall/pmall_w3_10")
@@ -302,5 +302,5 @@ LM.doors(gd)
 LM.doors(lb)
 city.save(gap_exempt=("hugo_lee",))
 L = json.load(open("data/locations.json", encoding="utf-8"))
-L["vault22"].update({"world_name": "Убежище 22", "discover": True})
+L["vault22"].update({"world_name": "Убежище 36", "discover": True})
 json.dump(L, open("data/locations.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)

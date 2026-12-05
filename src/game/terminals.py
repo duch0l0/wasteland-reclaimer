@@ -1,5 +1,5 @@
 """
-Терминалы RobCo и читаемые документы (data/terminals.json).
+Терминалы AutoCo и читаемые документы (data/terminals.json).
 
 Терминал — меню записей. Запись может быть закрыта (lock): её открывает
 пароль (если герой его узнал — флаг know_flag) или взлом — мини-игра из
@@ -38,7 +38,7 @@ class TerminalMixin:
         t = TERMINALS[tid]
         self.term = {"id": tid, "view": "menu", "sel": 0, "entry": None, "scroll": 0, "hack": None}
         self.autowalk = None
-        self.log("Терминал RobCo оживает с сухим щелчком.")
+        self.log("Терминал AutoCo оживает с сухим щелчком.")
         for eff in t.get("on_open", []):
             self.apply_effect(eff)
 

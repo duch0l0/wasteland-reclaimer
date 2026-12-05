@@ -172,7 +172,7 @@ def tidy_lamps(m):
 
     moved = replaced = 0
     drop = []
-    for e in list(m.props):                       # настенный декор (вывески, схемы, «15», счёты) не висит в проёме
+    for e in list(m.props):                       # настенный декор (вывески, схемы, «30», счёты) не висит в проёме
         if e[0].startswith(("x_vd_plaque", "x_vd_num", "x_vd_map", "x_vd_sheet", "x_vd_tally", "x_vd_drawing", "x_vd_nine",
                             "x_vd_exit", "x_vd_wl_")) and (e[1], e[2]) in near_door:
             drop.append(next(i for i, q in enumerate(m.props) if q is e))

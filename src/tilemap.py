@@ -10,7 +10,7 @@
   'X'  контейнер (ящик/сейф/заначка; содержимое — в data/locations.json)
   'D'  запертая дверь (открывается отмычкой или выламывается ломом)
   '>'  выход на карту мира
-  '%'  терминал RobCo (какой — список terminals в data/locations.json)
+  '%'  терминал AutoCo (какой — список terminals в data/locations.json)
 """
 import pygame
 
@@ -110,6 +110,14 @@ class MapBase:
                "fall": {"src": src, "left": getattr(enemy, "facing_left", False), "t0": pygame.time.get_ticks()},
                "loot": dict(loot),
                "owner": None, "requires": None, "opened": False, "corpse": {"img": img, "rect": rect}}
+        fall_frames = fb.get(getattr(enemy,"death_action","die") + "_" + enemy.anim.direction)
+        if fall_frames and getattr(enemy.anim, "foot", None):
+            anchor = enemy.anim.foot
+            body = fall_frames[-1]
+            box["corpse"] = {"img": body, "rect": body.get_rect(topleft=(
+                enemy.rect.centerx-anchor[0], enemy.rect.bottom-anchor[1]))}
+            box["fall"]["t0"] += getattr(enemy, "death_delay", 0)
+            box["fall"]["frames"] = fall_frames
         self.corpses.append(box)
         self.containers.append(box)
         return box
@@ -130,6 +138,10 @@ class MapBase:
             r = c["corpse"]["rect"]
             fall = c.get("fall")
             el = now - fall["t0"] if fall else self.FALL_MS
+            if fall and fall.get("frames"):
+                seq = fall["frames"]
+                surf.blit(seq[min(len(seq)-1, max(0,el//getattr(seq, "frame_ms", 55)))], (r.x-int(cam.x), r.y-int(cam.y)))
+                continue
             if el < self.FALL_MS:     # падает: стоячий кадр заваливается на бок и темнеет
                 k = el / self.FALL_MS
                 img = pygame.transform.rotate(fall["src"], (90 if fall["left"] else -90) * k * k)

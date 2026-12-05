@@ -86,7 +86,7 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
         self.journal_tab = "quests"   # задания | репутация
         self.journal_scroll = 0
         self.ctx_menu = None          # меню действий по ПКМ (src/game/ctxmenu.py)
-        self.ring = None              # бой на ринге «Скам-Питта» (src/game/ring.py)
+        self.ring = None              # бой на ринге «Пенной Ямы» (src/game/ring.py)
         self.caravan = None           # рейс охранником Красного каравана (src/game/caravan.py)
         self.fishing = None           # рыбалка у причала Нидлса (src/game/fishing.py)
 
@@ -142,8 +142,7 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
         self.speech = None         # реплика над головой: {"ent", "text", "t"}
         self.bark_ms = 4000        # до следующей реплики жителя
         self._portal_refused = None
-        from .. import fallout2
-        self.audio = Audio(os.getcwd(), fallout2.CACHE_DIR)
+        self.audio = Audio(os.getcwd())
         self.audio.play_music(LOCATION_DEFS.get(self.loc.id, {}).get("music", "desert"))
         self.refresh_ambient()     # фон локации (в главном меню — тишина, см. ambient_now)
         self.autowalk = None       # путь по клику мыши вне боя
@@ -185,7 +184,7 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
     def refresh_hero_look(self):
         """Переоделся или сменил оружие — спрайт героя собирается заново (кэш — в hero_look)."""
         from .. import hero_look
-        if self.merc_mode or not hero_look.available():
+        if self.merc_mode or not hero_look.available() or getattr(self, "hero3d", False):
             return
         key = (self.cam.iso, *hero_look.look_key(self.player))
         if key != getattr(self, "_hero_key", None):

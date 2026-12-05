@@ -25,8 +25,19 @@ def _packs():
 def animations(location, actor):
     locations, packs = _packs()
     city = locations.get(location)
+    if city is None or actor not in packs[city]:
+        from .creature_battle import BLOOD
+        if actor in BLOOD and actor in packs.get("fifteen", {}):
+            city = "fifteen"
     if city and actor in packs[city] and packs[city][actor]["kind"] != "archive":
-        return _load(city, actor)
+        # актёр заявлен, но лист ещё не нарисован — берём старые спрайты
+        actors = Path("assets/cities") / city / "actors"
+        if packs[city][actor].get("format") == "painted_clips":
+            ready = (actors / "combat" / (actor + ".json")).exists()   # 3D-конвейер: только боевой набор
+        else:
+            ready = (actors / (actor + ".png")).exists()
+        if ready:
+            return _load(city, actor)
     return None
 
 
@@ -34,7 +45,18 @@ def animations(location, actor):
 def _load(city, actor):
     # Three authored views. The builder mirrors the profile and uses a shared gait.
     path = Path("assets/cities") / city / "actors" / (actor + ".png")
+    if _packs()[1][city][actor].get("format") == "painted_clips":
+        from .creature_battle import load
+        from .creature_motion import DIRECTIONS
+        frames = {}
+        load(frames, actor, DIRECTIONS)
+        frames["idle"] = frames["idle_down"]
+        return frames
     sheet = pygame.image.load(str(path)).convert_alpha()
+    if _packs()[1][city][actor].get("format") == "turnaround8":
+        from .creature_motion import clips
+        gait = pygame.image.load(str(path.with_name(actor + "_walk.png"))).convert_alpha()
+        return clips(sheet, gait, actor)
     w, h = sheet.get_width() // 10, sheet.get_height() // 4
     frames = {}
     for row, direction in enumerate(("down", "right", "up", "left")):

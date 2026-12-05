@@ -116,7 +116,7 @@ for _ in range(2000):
     if g.mode == "local":
         break
 dist = wm.start.distance_to(wm.dest)
-ok(g.loc.id == "junktown" and g.time_min - t0 >= dist * 1.2, f"дорога в Джанктаун: {dist:.0f} единиц — {(g.time_min - t0) // 60} ч")
+ok(g.loc.id == "junktown" and g.time_min - t0 >= dist * 1.2, f"дорога в Хламтаун: {dist:.0f} единиц — {(g.time_min - t0) // 60} ч")
 
 # ---- срок: Мило продадут через три дня
 g = Game(intro=False)

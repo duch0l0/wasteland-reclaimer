@@ -26,6 +26,24 @@ def available():
     return os.path.isdir(os.path.join(ROOT, "base"))
 
 
+def _legacy_skin(img, layer):
+    # The older flat combat kit has one small face on the base and a flat
+    # hand swatch on the weapon layer. Tint before armour and helmets cover it.
+    if layer.startswith("weapon_"):
+        with pygame.PixelArray(img) as pixels:
+            pixels.replace((236, 190, 150), (225, 175, 151))
+    elif layer == "base":
+        rect = img.get_bounding_rect()
+        for y in range(rect.top, rect.bottom):
+            for x in range(rect.left, rect.right):
+                r,g,b,a = img.get_at((x,y))
+                if a and r > 170 and g > 120 and r > g > b and r-b > 40:
+                    light = .299*r + .587*g + .114*b
+                    k = min(1.15, light/123)
+                    img.set_at((x,y), (*[min(255,round(light+6+(v-138.3)*k))
+                                         for v in (179,125,100)],a))
+
+
 def _layer(name, action, d, i):
     key = (name, action, d, i)
     if key not in _LAYERS:
@@ -35,6 +53,7 @@ def _layer(name, action, d, i):
             img = pygame.image.load(path)
             if pygame.display.get_surface() is not None:
                 img = img.convert_alpha()
+            _legacy_skin(img, name)
         _LAYERS[key] = img
     return _LAYERS[key]
 
@@ -48,8 +67,9 @@ def look_key(player):
 # Columns contain walk, breathing, looking around and scratching, in order.
 ROWS = ("s", "se", "e", "ne", "n", "nw", "w", "sw")
 FLAT = {"s": "down", "w": "left", "e": "right", "n": "up"}
-SPRITE_SCALE = motion.SPRITE_SCALE
-CELL = motion.FRAME_SIZE
+LOOK_SCALE = 1.06
+SPRITE_SCALE = motion.SPRITE_SCALE * LOOK_SCALE
+CELL = tuple(round(n * LOOK_SCALE) for n in motion.FRAME_SIZE)
 FOOT = tuple(round(n * SPRITE_SCALE) for n in motion.ANCHOR)
 
 
@@ -150,7 +170,7 @@ def _tiles(layer):
     if not os.path.isfile(path):
         return None
     sheet = pygame.image.load(path)
-    w, h = CELL
+    w, h = motion.FRAME_SIZE
     tiles = []
     for row in range(len(ROWS)):
         for col in range(motion.COLUMNS):
@@ -162,12 +182,12 @@ def _tiles(layer):
 
 @lru_cache(maxsize=256)
 def _composite(layers, cell_index):
-    frame = pygame.Surface(CELL, pygame.SRCALPHA)
+    frame = pygame.Surface(motion.FRAME_SIZE, pygame.SRCALPHA)
     for layer in layers:
         tiles = _tiles(layer)
         if tiles and tiles[cell_index]:
             frame.blit(*tiles[cell_index])
-    return frame
+    return pygame.transform.smoothscale(frame, CELL)
 
 
 class FrameStrip:
@@ -235,7 +255,7 @@ def animations(body=None, head=None, weapon="melee"):
                     lay = _layer(name, action, d, i) if name else None
                     if lay is not None:
                         img.blit(lay, (0, 0))
-                frames.append(img)
+                frames.append(pygame.transform.smoothscale(img, tuple(round(n*LOOK_SCALE) for n in img.get_size())))
             if frames:
                 out[f"{action}_{d}"] = frames
         walk = out[f"walk_{d}"]

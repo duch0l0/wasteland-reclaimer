@@ -1450,7 +1450,7 @@ class Bot:
             want += ["стимулятор", "бинт", "аптечка армейская"]
         if g.inventory.count("импульсная граната") < 2:
             want.append("импульсная граната")
-        want += ["изолента", "пружина", "отмычка"]   # на ремонт: антенна REPCONN, самоделки; отмычки — путь Тени
+        want += ["изолента", "пружина", "отмычка"]   # на ремонт: антенна STELCONN, самоделки; отмычки — путь Тени
         mine = {sid for sid, _ in self.build}
         want += [n for n, d in ITEMS.ITEMS.items() if d.get("use", {}).get("skill") in mine]
         want.insert(0, "антирадин")           # пара антирадинов всегда с собой
@@ -1694,7 +1694,7 @@ def act1(b):
                     raise Stuck("не добыл голозапись деда: сейф деда пуст или не открылся "
                                 f"(safe_code={bool(g.flags.get('safe_code'))})")
             if b.path == "steel":
-                # Лира: запись уходит Братству (если ещё у героя — отдаём), посвящённая ведёт в Бейкер
+                # Лира: запись уходит Рыцарству (если ещё у героя — отдаём), посвящённая ведёт в Бейкер
                 b.pursue("blondie", "quest:sq_lira", required=False)
                 if g.inventory.has("голозапись деда"):
                     b.chat("blondie", "голозапись деда", "Держи")
@@ -1852,7 +1852,7 @@ def act1(b):
 
 
 def act1b(b):
-    """Зайзикс и Нидлс — хвост первого акта, дорога к Хабу."""
+    """Зайзикс и Нидлс — хвост первого акта, дорога к Узлу."""
     g = b.g
 
     def postman():
@@ -1951,10 +1951,10 @@ def act2(b):
             b.pursue("hub_kid", "runaway_job", required=False)
             b.pursue("crimson_boss", "runaway_done", required=False)
             SQ.hub_start(b)
-            SQ.caravans_take(b)                       # Маргарет: неделя на правду, а не Ханы
-            SQ.mail(b, "harold", "письмо: Р. Грею, Хаб", "mail_done_grey", "Хаб")
-            SQ.harold_story(b)                        # Гарольд: Грей и грузовой въезд Марипозы
-    b.step("Хаб: шлюз и Долорес Вега", hub)
+            SQ.caravans_take(b)                       # Маргарет: неделя на правду, а не Ордынцы
+            SQ.mail(b, "harold", "письмо: Р. Грею, Узел", "mail_done_grey", "Узел")
+            SQ.harold_story(b)                        # Хорас: Грей и грузовой въезд Марипозы
+    b.step("Узел: шлюз и Долорес Вега", hub)
 
     def junktown():
         g.go_world_map()
@@ -1966,7 +1966,7 @@ def act2(b):
         b.pursue("gizmo", "know_gizmo_cult", required=False)
         b.pursue("hunter_rourke", "know_rourke_cult", required=False)
         if not b.pursue("hunter_rourke", "rourke_paid", required=False):
-            if b.steal("junktown_casino", "сейф Гизмо"):      # книга долгов Гизмо — мэру
+            if b.steal("junktown_casino", "сейф Брико"):      # книга долгов Брико — мэру
                 b.pursue("mayor_darkwater", "rourke_paid", required=False)
         if g.inventory.has("расписка Анны Шоу"):
             b.pursue("anna_shaw", "anna_debt_cleared", required=False)
@@ -1977,10 +1977,10 @@ def act2(b):
             b.pursue("scrapper", "truck_job", required=False)
             b.take_item("junktown_dump", "обрывок карты (юг)")
             SQ.junktown(b)
-            SQ.mail(b, "mayor_darkwater", "письмо: Дарквотеру, Джанктаун", "mail_done_darkwater", "Джанктаун")
-            SQ.mail(b, "anna_shaw", "письмо: доктору Шоу, Бейкерсфилд", "mail_done_shaw", "Джанктаун")
-            b.side("Цена воды", lambda: SQ.water_war(b))    # Сэл → артель Веги → сейф Декера → мэр
-    b.step("Джанктаун: Анна Шоу и Рурк", junktown)
+            SQ.mail(b, "mayor_darkwater", "письмо: Блэквеллу, Хламтаун", "mail_done_darkwater", "Хламтаун")
+            SQ.mail(b, "anna_shaw", "письмо: доктору Шоу, Бейкерсфилд", "mail_done_shaw", "Хламтаун")
+            b.side("Цена воды", lambda: SQ.water_war(b))    # Сэл → артель Веги → сейф Шаффла → мэр
+    b.step("Хламтаун: Анна Шоу и Рурк", junktown)
 
     def necropolis():
         g.go_world_map()
@@ -2005,7 +2005,7 @@ def act2(b):
             SQ.necropolis(b)
         b.walk_to_map("necropolis")
         b.shop_here()
-    b.step("Некрополь: Водораздел, Сет, Коббс", necropolis)
+    b.step("Мертвоград: Водораздел, Тифон, Коббс", necropolis)
 
     def aradesh():
         g.go_world_map()
@@ -2014,7 +2014,7 @@ def act2(b):
         b.pursue("aradesh", "aradesh_job", required=False)
         if b.sides:
             # пещера (бой) или насос Вика из каньона; провал — в side_fails с причиной, а не тишиной
-            b.side("Вода для Арадеша", lambda: SQ.aradesh(b))
+            b.side("Вода для Назара", lambda: SQ.aradesh(b))
         else:
             b.visit("aradesh_cave")
             b.pursue("aradesh", "aradesh_free_water", required=False)
@@ -2023,7 +2023,7 @@ def act2(b):
         b.terminal("convoy_wreck", "Груз", "Последняя запись")
         b.walk_to_map("aradesh")
         b.shop_here()
-    b.step("Лагерь Арадеша: пещера и фургон", aradesh)
+    b.step("Лагерь Назара: пещера и фургон", aradesh)
 
     def boneyard():
         g.go_world_map()
@@ -2037,7 +2037,7 @@ def act2(b):
         b.pursue("blade_nika", "blades_job", required=False)
         b.pursue("morpheus", "know_morpheus_deal", required=False)
         b.visit("boneyard_vt")
-        b.terminal("vt_server", "[Поставки «ВРЭ / разв.»]")
+        b.terminal("vt_server", "[Поставки «ВНЭ / разв.»]")
         b.pursue("cooper", "cooper_card", required=False)
         if b.sides:
             SQ.boneyard_before(b)
@@ -2048,7 +2048,7 @@ def act2(b):
             SQ.boneyard(b)
         b.walk_to_map("boneyard")
         b.shop_here()
-    b.step("Боунъярд: серверная Vault-Tec", boneyard)
+    b.step("Костница: серверная Safe-Tec", boneyard)
 
     def vault15():
         g.go_world_map()
@@ -2061,8 +2061,8 @@ def act2(b):
         b.terminal("v15_generator", "Состояние", "[Заменить предохранитель F-3 и запустить]")
         b.terminal("v15_mainframe", "Сеть убежищ округа")
         if b.sides:
-            SQ.mail(b, "beatrice", "письмо: смотрителю Убежища 15", "mail_done_vault15", "Убежище 15")
-    b.step("Убежище 15: Мира и генератор", vault15)
+            SQ.mail(b, "beatrice", "письмо: смотрителю Убежища 30", "mail_done_vault15", "Убежище 30")
+    b.step("Убежище 30: Мира и генератор", vault15)
 
     def vault4():
         g.go_world_map()
@@ -2075,7 +2075,7 @@ def act2(b):
             pass
         b.pursue("overseer_sim", "know_v4_science", required=False)
         b.pursue("overseer_sim", "v4_deal_off", required=False)
-    b.step("Убежище 4: Сим и сделка", vault4)
+    b.step("Убежище 44: Сим и сделка", vault4)
 
     def rounds():
         if not b.sides:
@@ -2083,16 +2083,16 @@ def act2(b):
         SQ.hub_finish(b)
         SQ.ferals_finish(b)
         SQ.needles_finish(b)
-    b.step("Обход: Хаб, Некрополь, Нидлс", rounds)
+    b.step("Обход: Узел, Мертвоград, Нидлс", rounds)
 
     def rounds_tour():
         """Хвост акта: улики караванов разбросаны по трассе (застава I-15, мост в Нидлсе) — это
-        обход, а не отдельный круг: бот всё равно возвращается в Хаб сдать дела. Там же письмо
-        Убежища 15 отыгрывается в Арадеше — Лейла мирится с Беатрис."""
+        обход, а не отдельный круг: бот всё равно возвращается в Узел сдать дела. Там же письмо
+        Убежища 30 отыгрывается в Назаре — Лейла мирится с Беатрис."""
         if not b.sides:
             return
         SQ.caravans_rounds(b)
-        b.side("Письма: сёстры Арадеша", lambda: SQ.mail_sisters(b))
+        b.side("Письма: сёстры Назара", lambda: SQ.mail_sisters(b))
     b.step("Обход: караваны и сёстры", rounds_tour)
 
 
@@ -2153,7 +2153,7 @@ def act3(b):
         b.terminal("v22_lab", "Журнал Б-12")
         b.pursue("hugo_lee", "hugo_joins", required=False)
         b.pursue("overseer_keene", "v22_decided", required=False)
-    b.step("Убежище 22: споры и Хьюго", vault22)
+    b.step("Убежище 36: споры и Хьюго", vault22)
 
     def nipton():
         city("nipton")
@@ -2166,7 +2166,7 @@ def act3(b):
         b.walk_to_map("nipton")
         b.pursue("mayor_carroll", "nipton_decided", required=False, avoid=("take",))
         if b.sides:
-            b.side("Кровь Убежища 11", lambda: SQ.vault11(b))    # устав → протокол → мэр Кэрролл
+            b.side("Кровь Убежища 17", lambda: SQ.vault11(b))    # устав → протокол → мэр Кэрролл
             b.side("Беглый субъект", lambda: SQ.subject(b))      # Тед → клетка № 12 → Ниптон
             SQ.nipton(b)
             SQ.luis_home(b)
@@ -2193,14 +2193,14 @@ def act3(b):
         city("vegas_strip")
         b.pursue("judge_sol", "know_crowns", required=False)
         if b.sides:
-            b.side("Письма: Лаки 38", lambda: SQ.mail_house(b))     # письмо Хаусу — в щель терминала
+            b.side("Письма: Фортуна-83", lambda: SQ.mail_house(b))     # письмо Домину — в щель терминала
             b.pursue("boots_rider", "bike_job", required=False)
             b.pursue("snake_trader", "bike_done", required=False)
         b.terminal("agatha_salon", "[Зашифрованное]")      # тайна Ладоней: Агата — из Ордена
         b.pursue("mother_agatha", "palms_codes", required=False)
         if not g.flags.get("palms_codes") and b.steal("vegas_boots", "ящик с книгами"):   # книги Ладоней — Агате
             b.pursue("mother_agatha", "palms_codes", required=False)
-        b.terminal("snakes_ledger", "[Отдельный список]")   # тайна Змей: продают «лишних» белым
+        b.terminal("snakes_ledger", "[Отдельный список]")   # тайна Лис: продают «лишних» белым
         b.pursue("mother_snake", "snakes_passage", required=False)
         if not g.flags.get("snakes_passage"):          # книгу не взломал — путь родни: гость, чертёж, пропуск
             b.pursue("mother_snake", "snakes_job1_taken", required=False)
@@ -2218,7 +2218,7 @@ def act3(b):
                 print("   чертёж:", g.inventory.has("чертёж электростанции"), "отмычка:", g.inventory.has("отмычка"), flush=True)
             b.visit("vegas_snakes", clear=False)
             b.pursue("mother_snake", "snakes_passage", required=False)
-        b.terminal("boots_power", "[Дать ток в башню Vault-Tec]", "[Перебросить линию самому]")
+        b.terminal("boots_power", "[Дать ток в башню Safe-Tec]", "[Перебросить линию самому]")
         b.visit("vegas_tunnels")                    # «Мамочка» поёт колыбельные
         b.visit("vegas_tower")
         b.terminal("tower_archive", "Хранилище «Ноль»")
@@ -2230,10 +2230,10 @@ def act3(b):
                 k for k in ("zero_power", "zero_codes", "zero_retina", "zero_voice", "zero_code") if not g.flags.get(k)) + " — нет")
         b.visit("vegas_vault")
         b.pursue("cooper_zero", "zero_fate", required=False)
-        b.terminal("zero_vault", "[Уничтожить — стерилизация]", "[Опечатать для Братства Стали]", "[Передать Анклаву]")
+        b.terminal("zero_vault", "[Уничтожить — стерилизация]", "[Опечатать для Рыцарства Железа]", "[Передать Эксклаву]")
     b.step("Вегас: «Ноль»", vegas)
 
-    def vegas_sides():                 # побочки Вегаса — после «Ноля»: разговоры с Матерью-Змеёй не мешают пропуску в ходы
+    def vegas_sides():                 # побочки Вегаса — после «Ноля»: разговоры с Матерью-Лисой не мешают пропуску в ходы
         if b.sides:
             b.side("Последний банк Вегаса", lambda: SQ.heist(b))   # крупье → команда → пульт → хранилище
             SQ.vegas(b)
@@ -2242,7 +2242,7 @@ def act3(b):
 
 
 def secrets(b):
-    """Тайные места: ложа Ордена, «Посейдон-7», Каталина, «Нова», REPCONN и «Арес» — и легенды в них."""
+    """Тайные места: ложа Ордена, «Тритон-7», Каталина, «Нова», STELCONN и «Арес» — и легенды в них."""
     g = b.g
 
     def city(cid):
@@ -2258,7 +2258,7 @@ def secrets(b):
             b.go("junktown")
             b.pursue("scrapper", "truck_done", required=False)
         SQ.bell_finish(b)
-    b.step("Джанктаун: динамит для грузовика", errands)
+    b.step("Хламтаун: динамит для грузовика", errands)
 
     def order():
         g.go_world_map()
@@ -2282,12 +2282,12 @@ def secrets(b):
             b.read_books()
             b.gear_up()
         b.pursue("darnell", "darnell_home", required=False)
-    b.step("«Посейдон-7»: станция Анклава", poseidon)
+    b.step("«Тритон-7»: станция Эксклава", poseidon)
 
     def catalina():
         city("catalina")
         b.pursue("quarantine_nurse", "know_ct_lie", required=False)
-        b.terminal("catalina_radio", "Последняя передача 2077", "Эфир Анклава")
+        b.terminal("catalina_radio", "Последняя передача 2077", "Эфир Эксклава")
         b.pursue("elder_mora", "ct_tribute_stop_ask", required=False)
         b.pursue("keeper_silas", "ct_signal_ready", required=False)
         b.terminal("catalina_radio", "[Сигнал: «вспышка чумы")
@@ -2314,7 +2314,7 @@ def secrets(b):
         b.take_from("стенд прототипа «Арес»")
         b.terminal("ares_project", "Стерилизовать")
         b.pursue("cmdr_hale", "ares_decided", required=False)
-    b.step("REPCONN и «Арес»: винтовка Гаусса", ares)
+    b.step("STELCONN и «Арес»: винтовка Гаусса", ares)
 
 
 def final(b):
@@ -2330,7 +2330,7 @@ def final(b):
         b.pursue("brother_t_mp", "mariposa_code", required=False)
         b.visit("mariposa_vats")
         if b.sides:
-            b.side("Экспедиция Гарольда: журнал «Купели»", lambda: SQ.harold_finish(b))
+            b.side("Экспедиция Хораса: журнал «Купели»", lambda: SQ.harold_finish(b))
         b.terminal("mariposa_core", "[Код от Тобиаса", "[Ввести код взвода охраны]",
                    "[«Пепел»", "[«Сталь»", "[«Чужие руки»")
         b.fr(5)

@@ -101,7 +101,7 @@ def opts(g):
     return [g.dialogue.option_label(o) for o in g.dialogue.visible_options()]
 
 
-# ---- рейс в Джанктаун: всё по навыкам — груз цел, плата полная
+# ---- рейс в Хламтаун: всё по навыкам — груз цел, плата полная
 g = fresh()
 g.player.skills.update({"guns": 80, "science": 60, "survival": 60, "medicine": 50})
 talk(g, "crimson_boss"); say(g, "охранником")
@@ -116,7 +116,7 @@ c0 = g.inventory.count("крышки")
 say(g, "Сдать груз")
 fr(g)
 ok(g.loc.id == "junktown" and g.inventory.count("крышки") - c0 == 90 and g.flags.get("caravan_runs") == 1,
-   "караван в Джанктауне: три вьюка из трёх, 90 крышек")
+   "караван в Хламтауне: три вьюка из трёх, 90 крышек")
 
 # ---- без навыков: груз теряется, плата меньше
 g = fresh()

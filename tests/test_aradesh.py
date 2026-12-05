@@ -1,6 +1,6 @@
 """
-Лагерь Арадеша (tools/build_aradesh.py) — без окна: лагерь переселенцев из Убежища 15, дом собраний, каньон
-со сгоревшим фургоном культа и стоянкой Ханов, пещера радскорпионов с подземным родником.
+Лагерь Назара (tools/build_aradesh.py) — без окна: лагерь переселенцев из Убежища 30, дом собраний, каньон
+со сгоревшим фургоном культа и стоянкой Ордынцев, пещера радскорпионов с подземным родником.
 
     .venv/bin/python tests/test_aradesh.py
 """
@@ -85,7 +85,7 @@ def talk(nid):
 g.enter_location("necropolis")
 fr(g)
 g.sync_story()
-ok("aradesh" in g.worldmap.known, "после Некрополя на карте — лагерь Арадеша")
+ok("aradesh" in g.worldmap.known, "после Мертвограда на карте — лагерь Назара")
 g.enter_location("aradesh")
 fr(g)
 ok(g.loc.id == "aradesh" and len(g.npcs) >= 9, "лагерь: палатки, поле, колодец, жители")
@@ -97,9 +97,9 @@ talk("aradesh")
 say("колодцем")
 say("очищу")
 say("Найду")
-ok(g.flags.get("aradesh_job"), "Арадеш просит очистить пещеру с родником")
+ok(g.flags.get("aradesh_job"), "Назар просит очистить пещеру с родником")
 
-# каньон: фургон культа, Ханы
+# каньон: фургон культа, Ордынцы
 g.dialogue.active_node = None
 goto(g, sorted(portal(g, "aradesh_canyon")["tiles"])[0])
 ok(g.loc.id == "aradesh_canyon", "на восток — каньон")
@@ -109,11 +109,11 @@ g.open_terminal("convoy_wreck")
 g.term_open_entry(0)
 g.term_open_entry(1)
 g.close_terminal()
-ok(g.flags.get("know_convoy_cargo") and g.flags.get("know_enclave_hint"), "фургон: груз ВРЭ, огни в небе — первый след Анклава")
+ok(g.flags.get("know_convoy_cargo") and g.flags.get("know_enclave_hint"), "фургон: груз ВНЭ, огни в небе — первый след Эксклава")
 talk("khan_chief")
 say("фургона")
 say("Понятно")
-ok(True, "Хан Тагар рассказал про людей в чёрной броне")
+ok(True, "Ордынец Тагар рассказал про людей в чёрной броне")
 
 # пещера: перебить радскорпионов — родник свободен
 g.dialogue.active_node = None

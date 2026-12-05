@@ -156,7 +156,7 @@ ok(g.loc.id == "barstow_depot", "дорога на север ведёт в де
 g.open_terminal("barstow_depot")
 g.term_open_entry(0)
 g.close_terminal()
-ok(g.flags.get("know_depot_rail"), "журнал депо: состав West Tek на «Бейкер-7»")
+ok(g.flags.get("know_depot_rail"), "журнал депо: состав East Forge на «Бейкер-7»")
 wipe_out(g)
 ok(g.flags.get("barstow_depot_cleared") and g.stage("sq_barstow") == 50, "депо зачищено — журнал: один район")
 step_on_portal(g, "barstow")

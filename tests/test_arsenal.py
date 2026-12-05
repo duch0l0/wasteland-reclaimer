@@ -211,7 +211,7 @@ uniq = {w["item"] for w in WEAPONS.values() if w.get("unique")}
 ok(not (sold & uniq), "легенды не продаются в лавках")
 random.seed(5)
 drops = sum(1 for _ in range(400) if "плазменная винтовка" in roll_loot(E["enclave_soldier"]["loot"]))
-ok(60 < drops < 140, f"плазма падает с солдата Анклава не всегда (~25%: {drops}/400)")
+ok(60 < drops < 140, f"плазма падает с солдата Эксклава не всегда (~25%: {drops}/400)")
 B = json.load(open("data/barks.json", encoding="utf-8"))
 text = json.dumps(B, ensure_ascii=False)
 for word in ("Гаусс", "Мамочка", "Красотк", "Звездочёт", "кувалд", "курса оператора"):

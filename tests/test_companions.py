@@ -141,7 +141,7 @@ go(g, "necropolis")
 g.join_ally("cobbs")
 fr(g)
 ally_talk(g)
-ok(not any("последний пост" in g.dialogue.option_label(o) for o in g.dialogue.visible_options()), "в Некрополе — не к месту")
+ok(not any("последний пост" in g.dialogue.option_label(o) for o in g.dialogue.visible_options()), "в Мертвограде — не к месту")
 g.dialogue.active_node = None
 go(g, "baker")
 g.join_ally("cobbs") if g.ally is None else None

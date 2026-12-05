@@ -160,19 +160,8 @@ ok(g.latest_save() == "quick", "«Продолжить» — самое свеж
 # ---------------------------------------------------------------- звук
 print("— звук")
 a = g.audio
-ok(a.ok and {"shot", "melee", "hit"} <= set(a.sounds), f"звуки загружены: {len(a.sounds)} (свои + Fallout 2, если найден)")
-if a.f2 is not None and (a.f2.install or a.f2.status == "done"):   # есть папка звуков или Fallout 2
-    import time as _t
-    for _ in range(600):
-        if a.f2.status == "done":
-            break
-        _t.sleep(0.1)
-    a.poll()
-    ok({"ghoul_hurt", "human_death", "levelup", "combat_start"} <= set(a.sounds), "звуки Fallout 2 подключены")
-    ok(a._music_file("desert").endswith("desert_1.ogg"), "музыка Пятнадцатой — свой трек, а не Fallout 2")
-    ok(a._music_fallback("desert").endswith("07desert.ogg"), "без своего трека — «Desert» из Fallout 2")
-else:
-    print("     (папки fallout2_sounds нет — играют свои звуки)")
+ok(a.ok and {"shot", "melee", "hit"} <= set(a.sounds), f"звуки загружены: {len(a.sounds)} (только свои)")
+ok(not hasattr(a, "f2"), "внешних звуков нет — только свои")
 g.menu = None
 g.handle_key(pygame.K_ESCAPE)
 labels = [lbl for lbl, _, _ in g.menu_items()]

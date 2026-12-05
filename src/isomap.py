@@ -407,13 +407,14 @@ class IsoMap(MapBase):
             fx, fy = cam.p(*cc["foot"])
             img = cc["img"]
             if cc.get("frames"):   # только что убит: падает и отлетает по направлению выстрела
-                el = now - cc["born"]
-                img = cc["frames"][min(len(cc["frames"]) - 1, el // self.DIE_FRAME_MS)]
+                el = max(0, now - cc["born"])
+                ms = getattr(cc["frames"], "frame_ms", self.DIE_FRAME_MS)
+                img = cc["frames"][min(len(cc["frames"]) - 1, el // ms)]
                 k = min(1.0, el / self.SLIDE_MS)
                 k = 1 - (1 - k) ** 2
                 px, py = cam.p(cc["foot"][0] + cc["push"][0] * k, cc["foot"][1] + cc["push"][1] * k)
                 fx, fy = px, py
-                if el >= self.DIE_FRAME_MS * len(cc["frames"]) and k >= 1:
+                if el >= ms * len(cc["frames"]) and k >= 1:
                     cc["foot"] = (cc["foot"][0] + cc["push"][0], cc["foot"][1] + cc["push"][1])
                     cc["frames"] = None
             surf.blit(img, (fx - cc["anchor"][0], fy - cc["anchor"][1]))
@@ -425,12 +426,12 @@ class IsoMap(MapBase):
         cc = box["corpse"]
         cc["foot"] = (enemy.rect.centerx, enemy.rect.bottom - T // 2 + 2)
         if foot:   # изометрический персонаж: последний кадр смерти, стоит там же, где стоял
-            frames = anim.frames_by_action.get(f"die_{anim.direction}")
+            frames = anim.frames_by_action.get(getattr(enemy,"death_action","die")+"_"+anim.direction)
             if frames:
                 cc["img"] = frames[-1]
                 push = getattr(enemy, "death_push", None)
                 if push is not None:   # убит только что (не загрузка сохранения) — падение проигрывается
-                    cc["frames"], cc["born"], cc["push"] = list(frames), pygame.time.get_ticks(), push
+                    cc["frames"], cc["born"], cc["push"] = frames, pygame.time.get_ticks()+getattr(enemy,"death_delay",0), push
             cc["anchor"] = foot
         else:
             cc["anchor"] = (cc["img"].get_width() // 2, cc["img"].get_height() // 2 + 6)

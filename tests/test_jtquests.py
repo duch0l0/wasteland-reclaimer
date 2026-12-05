@@ -1,5 +1,5 @@
 """
-Джанктаун: «Гизмо и стена» (заказ на мэра: диктофон, яд в кармане, мир), «Кровь на балахонах» (дети и культ),
+Хламтаун: «Брико и стена» (заказ на мэра: диктофон, яд в кармане, мир), «Кровь на балахонах» (дети и культ),
 «Последняя стена» (кости со свинцом) — улики, карманы, Красноречие, выборы и их цена.
 
     .venv/bin/python tests/test_jtquests.py
@@ -105,23 +105,23 @@ def offer(g):
     talk(g, "gizmo"); say(g, "работа"); say(g, "Давай флягу")
 
 
-# ===================================================== Гизмо и стена
+# ===================================================== Брико и стена
 # 1. диктофон
 g = fresh()
 offer(g)
-ok(g.stage("sq_gizmo") == 10 and g.inventory.has("фляга с ядом"), "Гизмо дал флягу с ядом")
+ok(g.stage("sq_gizmo") == 10 and g.inventory.has("фляга с ядом"), "Брико дал флягу с ядом")
 go(g, "junktown_hall")
-talk(g, "mayor_darkwater"); say(g, "Гизмо заказал"); say(g, "Пойду")
+talk(g, "mayor_darkwater"); say(g, "Брико заказал"); say(g, "Пойду")
 go(g, "junktown_store")
 talk(g, "marsha"); say(g, "диктофон"); say(g, "ничего не случится")
 go(g, "junktown_casino")
 talk(g, "gizmo"); say(g, "Повтори"); say(g, "Всё")
-ok(g.inventory.has("запись: признание Гизмо"), "голос Гизмо на плёнке")
+ok(g.inventory.has("запись: признание Брико"), "голос Брико на плёнке")
 go(g, "junktown_hall")
-talk(g, "mayor_darkwater"); say(g, "голос Гизмо"); say(g, "...")
+talk(g, "mayor_darkwater"); say(g, "голос Брико"); say(g, "...")
 go(g, "junktown_casino")
 ok(g.stage("sq_gizmo") == 100 and g.flags.get("gizmo_exiled") and not any(n.npc_id == "gizmo" for n in g.npcs),
-   "Гизмо выставлен за ворота — в казино его больше нет")
+   "Брико выставлен за ворота — в казино его больше нет")
 
 # 2. яд в кармане мэра
 g = fresh()
@@ -147,7 +147,7 @@ ok(g.flags.get("mayor_poisoned") and not any(n.npc_id == "mayor_darkwater" for n
 go(g, "junktown_casino")
 c0 = g.inventory.count("крышки")
 talk(g, "gizmo"); say(g, "Мэр мёртв"); say(g, "...")
-ok(g.inventory.count("крышки") - c0 == 500 and g.stage("sq_gizmo") == 100, "Гизмо заплатил пятьсот")
+ok(g.inventory.count("крышки") - c0 == 500 and g.stage("sq_gizmo") == 100, "Брико заплатил пятьсот")
 go(g, "junktown_hall")
 ok(not any(n.npc_id == "mayor_darkwater" for n in g.npcs), "мэра нет и после возвращения")
 
@@ -158,14 +158,14 @@ g.player.skills["speech"] = 80
 talk(g, "gizmo"); say(g, "Красноречие"); say(g, "Передам")
 go(g, "junktown_hall")
 talk(g, "mayor_darkwater"); say(g, "мир"); say(g, "...")
-ok(g.flags.get("gizmo_treaty") and g.stage("sq_gizmo") == 100, "Красноречие: мэр и Гизмо договорились")
+ok(g.flags.get("gizmo_treaty") and g.stage("sq_gizmo") == 100, "Красноречие: мэр и Брико договорились")
 
 # ===================================================== Кровь на балахонах
 g = fresh("junktown")
 talk(g, "jt_woman"); say(g, "бледная"); say(g, "Дай сюда")
 ok(g.stage("sq_robes") == 10 and g.inventory.has("записка из балахона"), "Дина отдала записку из балахона")
 go(g, "junktown_hall")
-talk(g, "mayor_darkwater"); say(g, "детей Джанктауна"); say(g, "...")
+talk(g, "mayor_darkwater"); say(g, "детей Хламтауна"); say(g, "...")
 go(g, "junktown")
 ok(g.flags.get("robes_mayor") and not any(n.npc_id == "cult_recruiter" for n in g.npcs) and any(n.npc_id == "jt_kid" for n in g.npcs),
    "мэр устроил засаду у южных ворот: Офира выгнали, Пип дома")
@@ -191,16 +191,16 @@ ok(g.stage("sq_fred") == 10, "Фред ставит стены")
 g.player.skills["speech"] = 70
 talk(g, "croupier"); say(g, "Кости"); say(g, "Отдай"); say(g, "Спасибо")
 fr(g)
-ok(g.inventory.has("кости Гизмо") and "кости Гизмо" not in g.pocket("croupier") and g.stage("sq_fred") == 50,
+ok(g.inventory.has("кости Брико") and "кости Брико" not in g.pocket("croupier") and g.stage("sq_fred") == 50,
    "Вера отдала кости — в её кармане их больше нет")
 talk(g, "gizmo"); say(g, "Твои кости"); say(g, "Купчая"); say(g, "...")
 talk(g, "gambler_jt_b"); say(g, "Купчая"); say(g, "Удачи")
-ok(g.stage("sq_fred") == 100 and g.flags.get("fred_home"), "Гизмо вернул купчую — Фред идёт к жене")
+ok(g.stage("sq_fred") == 100 and g.flags.get("fred_home"), "Брико вернул купчую — Фред идёт к жене")
 
 g = fresh()
 talk(g, "gambler_jt_b"); say(g, "Сколько ты должен"); say(g, "разберусь")
-ok("кости Гизмо" in g.pocket("croupier"), "кости — в кармане у Веры (можно стащить)")
-g.inventory.add("кости Гизмо", 1)
+ok("кости Брико" in g.pocket("croupier"), "кости — в кармане у Веры (можно стащить)")
+g.inventory.add("кости Брико", 1)
 go(g, "junktown_hall")
 talk(g, "mayor_darkwater"); say(g, "со свинцом"); say(g, "...")
 ok(g.flags.get("dice_exposed") and g.stage("sq_fred") == 100, "мэр списал долги по костям")
@@ -210,16 +210,16 @@ g = fresh()
 g.player.skills["speech"] = 20
 talk(g, "gambler_jt_b"); say(g, "Сколько ты должен"); say(g, "разберусь")
 talk(g, "croupier"); say(g, "Кости"); say(g, "Понял")
-ok(g.flags.get("fred_vera") and not g.inventory.has("кости Гизмо"), "Вера: кости днём носит Изо, на ночь — она")
+ok(g.flags.get("fred_vera") and not g.inventory.has("кости Брико"), "Вера: кости днём носит Изо, на ночь — она")
 go(g, "junktown_skum")
 g.inventory.add("крышки", 30)
 for _ in range(3):
     talk(g, "neal"); say(g, "Самогон")
 g.dialogue.active_node = None
-ok(g.inventory.count("самогон") == 3, "три бутыли у Нила — по восемь крышек")
+ok(g.inventory.count("самогон") == 3, "три бутыли у Бойла — по восемь крышек")
 go(g, "junktown_casino")
 talk(g, "gizmo_thug"); say(g, "Изо"); say(g, "Держи бутыли")
-ok(g.inventory.has("кости Гизмо") and g.flags.get("izo_lost_dice") and g.stage("sq_fred") == 50,
+ok(g.inventory.has("кости Брико") and g.flags.get("izo_lost_dice") and g.stage("sq_fred") == 50,
    "Изо «потерял» кости босса до утра — карма −5")
 talk(g, "gizmo"); say(g, "Твои кости"); say(g, "Купчая"); say(g, "...")
 talk(g, "gambler_jt_b"); say(g, "Купчая"); say(g, "Удачи")

@@ -1,0 +1,87 @@
+{
+  "sheets": {
+    "motion": [
+      "left",
+      "pass_left",
+      "right",
+      "pass_right",
+      "crouch",
+      "push",
+      "bite",
+      "land"
+    ],
+    "reactions": [
+      "rest",
+      "alert",
+      "groom",
+      "flinch",
+      "dodge",
+      "skid",
+      "roll",
+      "belly"
+    ],
+    "critical": [
+      "head",
+      "riddled",
+      "laser",
+      "plasma",
+      "fire",
+      "explosion",
+      "half",
+      "squash"
+    ],
+    "remains": [
+      "head",
+      "riddled",
+      "laser",
+      "plasma",
+      "fire",
+      "explosion",
+      "half",
+      "squash"
+    ]
+  },
+  "lateral_dodge": true,
+  "scale_columns": {
+    "motion": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "reactions": [
+      0,
+      1,
+      2
+    ],
+    "critical": [
+      0,
+      1,
+      6
+    ],
+    "remains": [
+      0,
+      1,
+      4
+    ]
+  },
+  "actions": {
+    "idle": "reactions.rest*5 reactions.alert*4 reactions.rest*3 reactions.groom*4 reactions.alert*2 reactions.rest*2",
+    "walk": "motion.left*6 motion.pass_left*3 motion.right*4 motion.pass_right*3 motion.left*5 motion.pass_left*3 motion.right*5 motion.pass_right*3",
+    "run": "motion.left*2 motion.pass_left*2 motion.right*2 motion.pass_right*2 motion.push*2 motion.land*2 motion.left*2 motion.pass_left*2 motion.right*2 motion.pass_right*2",
+    "attack_melee": "motion.crouch*2 motion.push*2 motion.bite*3 motion.land*3 reactions.skid*2 motion.pass_right*2 reactions.rest*2",
+    "miss": "motion.crouch*2 motion.push*2 motion.bite*2 reactions.skid*3 motion.land*2 reactions.rest",
+    "hit": "reactions.rest reactions.flinch*3 motion.crouch*2 reactions.alert reactions.rest",
+    "hit_heavy": "reactions.flinch*2 reactions.roll*2 reactions.belly*2 reactions.roll reactions.belly reactions.roll*2 motion.land reactions.rest",
+    "dodge": "reactions.alert motion.crouch motion.push reactions.dodge*3 motion.land*2 reactions.skid reactions.rest",
+    "die": "reactions.rest reactions.flinch*3 reactions.roll*4 reactions.belly*2 reactions.roll reactions.belly*2 reactions.roll reactions.belly*6",
+    "die_head": "reactions.rest reactions.flinch*2 critical.head*3 reactions.roll*2 critical.head*4 remains.head*10",
+    "die_riddled": "reactions.rest reactions.flinch*2 critical.riddled*3 reactions.flinch*2 critical.riddled*4 remains.riddled*10",
+    "die_laser": "reactions.rest reactions.flinch*2 critical.laser*3 reactions.roll*2 critical.laser*4 remains.laser*10",
+    "die_plasma": "reactions.rest reactions.flinch*2 critical.plasma*3 reactions.roll*2 critical.plasma*4 remains.plasma*10",
+    "die_fire": "reactions.rest reactions.flinch*2 critical.fire*3 motion.push*2 critical.fire*4 remains.fire*10",
+    "die_explosion": "reactions.rest reactions.flinch*2 critical.explosion*3 motion.push*2 critical.explosion*4 remains.explosion*10",
+    "die_half": "reactions.rest reactions.flinch*2 critical.half*3 reactions.roll*2 critical.half*4 remains.half*10",
+    "die_squash": "reactions.rest reactions.flinch*2 critical.squash*3 reactions.roll*2 critical.squash*4 remains.squash*10"
+  }
+}
