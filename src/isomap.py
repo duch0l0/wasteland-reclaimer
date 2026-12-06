@@ -267,9 +267,43 @@ class IsoMap(MapBase):
             self._rim_level[d] = lvl
         return lvl
 
+    GROUND_CHUNK = 512      # пол и кайма запекаются кусками (экранные px изометрии): кадр — ~9 blit вместо ~1300
+    GROUND_CACHE = 48       # кусков в памяти (≈50 МБ), дальние вытесняются
+
     def draw(self, surf, cam):
-        """Кайма и пол сзади вперёд (по диагоналям u+v), плоские объекты, предметы на земле."""
+        """Кайма и пол (из запечённых кусков), плоские объекты, предметы на земле."""
         sw, sh = surf.get_size()
+        view = pygame.Rect(cam.x - 130, cam.y - 260, sw + 260, sh + 520)
+        C = self.GROUND_CHUNK
+        for j in range(math.floor(cam.y / C), math.floor((cam.y + sh) / C) + 1):
+            for i in range(math.floor(cam.x / C), math.floor((cam.x + sw) / C) + 1):
+                surf.blit(self._ground_chunk(i, j), (i * C - cam.x, j * C - cam.y))
+        if not hasattr(self, "_floor_objs"):
+            self._floor_objs = [o for o in self.objects if o["floor"]]
+        for o in self._floor_objs:
+            if not o.get("hidden") and o["rect"].colliderect(view):
+                surf.blit(o["img"], (o["rect"].x - cam.x, o["rect"].y - cam.y))
+        self._draw_ways(surf, cam)
+        self.draw_pickups(surf, cam)
+
+    def _ground_chunk(self, i, j):
+        cache = self.__dict__.setdefault("_ground", {})
+        img = cache.pop((i, j), None)
+        if img is None:
+            C = self.GROUND_CHUNK
+            img = pygame.Surface((C, C), pygame.SRCALPHA)
+            self._draw_ground(img, pygame.Rect(i * C, j * C, C, C))
+            if len(cache) >= self.GROUND_CACHE:
+                cache.pop(next(iter(cache)))
+        cache[(i, j)] = img          # в конец: недавно нужный
+        return img
+
+    def _draw_ground(self, surf, area):
+        """Пол и кайма сзади вперёд (по диагоналям u+v) в кусок surf, area — его место в экранных px изометрии."""
+        class _Cam:
+            x, y = area.x, area.y
+        cam = _Cam
+        sw, sh = area.size
         view = pygame.Rect(cam.x - 130, cam.y - 260, sw + 260, sh + 520)
         # какие клетки (u, v) попадают в кадр: четыре угла области -> обратно в мир, с запасом в клетку
         us, vs = [], []
@@ -296,11 +330,6 @@ class IsoMap(MapBase):
                 else:               # кайма: пол края карты, гаснущий к фону
                     img = tile_image_dark(self._rim_tile(u, v), self._rim_shade(u, v))
                 surf.blit(img, (cx - TILE_ANCHOR[0] - cam.x, cy - TILE_ANCHOR[1] - cam.y))
-        for o in self.objects:
-            if o["floor"] and not o.get("hidden") and o["rect"].colliderect(view):
-                surf.blit(o["img"], (o["rect"].x - cam.x, o["rect"].y - cam.y))
-        self._draw_ways(surf, cam)
-        self.draw_pickups(surf, cam)
 
     def draw_arrows(self, surf, cam):
         """Ночью ромбы выходов рисуются поверх темноты, чтобы не терялись."""

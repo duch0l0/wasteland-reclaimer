@@ -1,32 +1,43 @@
-"""Подсказка у курсора: клетка под мышью, путь с ценой в ОД (в бою), что будет по клику."""
+"""Подсказка у курсора, как в Fallout: путь не рисуется — только клетка под мышью.
+В бою рамка клетки янтарная, если до неё хватает ОД, и красная с крестиком, если нет;
+цена в ОД — в плашке у курсора (src/ui/overlay.py)."""
 import pygame
 
 from .. import settings as S
 from .common import fonts
 
 T = S.TILE
+OK = (240, 190, 90)          # дойдёт в этот ход
+FAR = (215, 80, 60)          # не хватит ОД
 
 
-def draw_cursor_hint(surf, hint, cam, text_surf=None):
-    """Путь и клетка — на холсте мира (surf), подпись — у курсора на экране (text_surf)."""
+def _tile_poly(cam, x, y, inset=0):
+    return [cam.p(x * T + a, y * T + b) for a, b in ((inset, inset), (T - inset, inset), (T - inset, T - inset), (inset, T - inset))]
+
+
+def draw_cursor_hint(surf, hint, cam, text_surf=None, reach=None):
+    """Клетка — на холсте мира (surf), подпись — у курсора на экране (text_surf).
+    reach — на сколько шагов хватает ОД (в бою), иначе None."""
     if not hint:
         return
     text, color, path, tile = hint
     surf_world, surf = surf, text_surf or surf
-    if path:
-        for i, (tx, ty) in enumerate(path):
-            center = tuple(int(c) for c in cam.p(tx * T + T // 2, ty * T + T // 2))
-            pygame.draw.circle(surf_world, (20, 16, 12), center, 5)
-            pygame.draw.circle(surf_world, color, center, 3)
-    if tile and getattr(cam, "iso", False):   # клетка — ромб
-        x, y = tile
-        pts = [cam.p(x * T, y * T), cam.p((x + 1) * T, y * T), cam.p((x + 1) * T, (y + 1) * T), cam.p(x * T, (y + 1) * T)]
-        pygame.draw.polygon(surf_world, color or (230, 220, 190), pts, 1)
-    elif tile:
-        r = pygame.Rect(tile[0] * T - int(cam.x), tile[1] * T - int(cam.y), T, T)
-        frame = pygame.Surface(r.size, pygame.SRCALPHA)
-        pygame.draw.rect(frame, (*(color or (230, 220, 190)), 150), frame.get_rect(), 1, border_radius=4)
-        surf_world.blit(frame, r)
+    if tile:
+        if path is not None and reach is not None:
+            color = OK if len(path) <= reach else FAR
+        col = color or (230, 220, 190)
+        layer = pygame.Surface(surf_world.get_size(), pygame.SRCALPHA)
+        poly = _tile_poly(cam, *tile, inset=2)
+        pygame.draw.polygon(layer, (*col, 38), poly)
+        pygame.draw.polygon(layer, (0, 0, 0, 110), [(x + 1, y + 1) for x, y in poly], 3)
+        pygame.draw.polygon(layer, (*col, 230), poly, 2)
+        if col == FAR:                         # не дойти — крестик в клетке
+            a, b = _tile_poly(cam, *tile, inset=10)[0], _tile_poly(cam, *tile, inset=10)[2]
+            c, d = _tile_poly(cam, *tile, inset=10)[1], _tile_poly(cam, *tile, inset=10)[3]
+            for p0, p1 in ((a, b), (c, d)):
+                pygame.draw.line(layer, (0, 0, 0, 120), (p0[0] + 1, p0[1] + 1), (p1[0] + 1, p1[1] + 1), 4)
+                pygame.draw.line(layer, (*FAR, 235), p0, p1, 2)
+        surf_world.blit(layer, (0, 0))
     if text:
         _, font_small = fonts()
         mx, my = pygame.mouse.get_pos()

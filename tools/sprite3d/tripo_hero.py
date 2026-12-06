@@ -91,6 +91,9 @@ def first_glb(folder):
     return got[0] if got else None
 
 
+LOWPOLY_MODEL = "v3.0"   # v2.0 срезал верх головы у 6 из 53 (06.12): модель целая, голову теряло облегчение
+
+
 def hero(city, key, views=None, anims=(), dry=False, force=()):
     home = ROOT / "art_source/3d" / city / key
     (home / "views").mkdir(parents=True, exist_ok=True)
@@ -125,7 +128,7 @@ def hero(city, key, views=None, anims=(), dry=False, force=()):
         m["model"] = task_ids(res)[-1]
         save()
     if "lowpoly" not in m:
-        res = run(["mesh", "decimate", m["model"], "--model", "v2.0", "--face-limit", "20000"])
+        res = run(["mesh", "decimate", m["model"], "--model", LOWPOLY_MODEL, "--face-limit", "20000"])
         m["lowpoly"] = task_ids(res)[-1]
         save()
     if "rig" not in m:

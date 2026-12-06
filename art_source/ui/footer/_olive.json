@@ -1,0 +1,10 @@
+task created 1382dc70-a5ab-4787-b7a5-5158266a6e9e (@hand-painted-2d-game-ui-asset-in-3)
+text_to_image · queued
+text_to_image · running · 1382dc70
+text_to_image · running · 1382dc70
+text_to_image · running · 1382dc70
+text_to_image · success 100% · 1382dc70
+✓ text_to_image · 1382dc70-a5ab-4787-b7a5-5158266a6e9e · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/footer/_olive/tripo-out/hand-painted-2d-game-ui-asset-in-3-1382dc70
+{"task_id":"1382dc70-a5ab-4787-b7a5-5158266a6e9e","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/footer/_olive/tripo-out/hand-painted-2d-game-ui-asset-in-3-1382dc70","files":["generated_image.png","preview.png"],"preview":"art_source/ui/footer/_olive/tripo-out/hand-painted-2d-game-ui-asset-in-3-1382dc70/preview.png"}

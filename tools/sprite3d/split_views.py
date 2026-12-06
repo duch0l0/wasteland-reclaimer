@@ -22,10 +22,22 @@ FILL = .86          # фигура по высоте — такая доля к�
 
 
 def mask(im):
-    """Где фигура: по альфе, а если фон непрозрачный — всё, что темнее почти белого."""
+    """Где фигура: по альфе, а если фон непрозрачный — всё, что не залито от краёв листа."""
     if im.mode == "RGBA" and im.getchannel("A").getextrema()[0] < 250:
         return im.getchannel("A").point(lambda v: 255 if v > 24 else 0)
-    return im.convert("L").point(lambda v: 255 if v < 242 else 0)
+    # непрозрачный фон (сгенерированные листы — серые): заливка от краёв листа, а не порог по яркости —
+    # иначе седина и светлая ткань, близкие к фону, выпадали бы дырами
+    from PIL import ImageDraw
+    rgb = im.convert("RGB")
+    w, h = rgb.size
+    key = (255, 0, 255)
+    seeds = [(x, y) for x in range(0, w, max(1, w // 40)) for y in (1, h - 2)] + \
+            [(x, y) for y in range(0, h, max(1, h // 40)) for x in (1, w - 2)]
+    for p in seeds:
+        if rgb.getpixel(p) != key:
+            ImageDraw.floodfill(rgb, p, key, thresh=24)
+    from PIL import ImageChops
+    return ImageChops.difference(rgb, Image.new("RGB", rgb.size, key)).convert("L").point(lambda v: 255 if v else 0)
 
 
 def columns(m, min_gap=6):
@@ -51,7 +63,7 @@ def split(sheet, group, key):
     src = Image.open(sheet).convert("RGBA")
     g = mask(src)
     im = Image.new("RGB", src.size, (255, 255, 255))
-    im.paste(src, mask=src.getchannel("A"))               # на белое поле, как у Мо
+    im.paste(src, mask=g)                                  # на белое поле, как у Мо (фон — по маске)
     runs = columns(g)
     if len(runs) not in (3, 4):
         return f"{sheet.name}: фигур {len(runs)}, а не 3 или 4 — пропущен"

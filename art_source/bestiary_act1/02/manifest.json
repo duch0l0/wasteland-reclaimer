@@ -1,0 +1,362 @@
+{
+  "turret": {
+    "name": "Турель Safe-Tec",
+    "boss": false,
+    "cell": [
+      542,
+      588
+    ],
+    "anchor": [
+      271,
+      576
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "sentinel_b7": {
+    "name": "Привратник «Бейкер-7»",
+    "boss": true,
+    "cell": [
+      496,
+      590
+    ],
+    "anchor": [
+      248,
+      578
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "feral": {
+    "name": "Дикий гуль",
+    "boss": false,
+    "cell": [
+      246,
+      603
+    ],
+    "anchor": [
+      123,
+      591
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "ghoul_runner": {
+    "name": "Гуль-бегун",
+    "boss": false,
+    "cell": [
+      465,
+      650
+    ],
+    "anchor": [
+      232,
+      638
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "rad_mutant": {
+    "name": "Светящийся мутант",
+    "boss": false,
+    "cell": [
+      647,
+      593
+    ],
+    "anchor": [
+      323,
+      581
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "feral_marine": {
+    "name": "Гуль-морпех",
+    "boss": false,
+    "cell": [
+      336,
+      598
+    ],
+    "anchor": [
+      168,
+      586
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "feral_conductor": {
+    "name": "Гуль-кондуктор",
+    "boss": false,
+    "cell": [
+      301,
+      614
+    ],
+    "anchor": [
+      150,
+      602
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "holt_glowing": {
+    "name": "Сержант Холт",
+    "boss": true,
+    "cell": [
+      586,
+      613
+    ],
+    "anchor": [
+      293,
+      601
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "robot_skel": {
+    "name": "Робот-скелет",
+    "boss": false,
+    "cell": [
+      285,
+      589
+    ],
+    "anchor": [
+      142,
+      577
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "salt_fly": {
+    "name": "Солевая мошка",
+    "boss": false,
+    "cell": [
+      497,
+      572
+    ],
+    "anchor": [
+      248,
+      560
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "spa_bot": {
+    "name": "Робот-банщик",
+    "boss": false,
+    "cell": [
+      640,
+      612
+    ],
+    "anchor": [
+      320,
+      600
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "sand_golem": {
+    "name": "Солевой голем",
+    "boss": true,
+    "cell": [
+      641,
+      616
+    ],
+    "anchor": [
+      320,
+      604
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "river_lizard": {
+    "name": "Речной ящер",
+    "boss": false,
+    "cell": [
+      757,
+      574
+    ],
+    "anchor": [
+      378,
+      562
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "glow_catfish": {
+    "name": "Светящийся сом",
+    "boss": false,
+    "cell": [
+      742,
+      483
+    ],
+    "anchor": [
+      371,
+      471
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "lizard_mother": {
+    "name": "Мать ящеров",
+    "boss": true,
+    "cell": [
+      790,
+      495
+    ],
+    "anchor": [
+      395,
+      483
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "raider_elite": {
+    "name": "Рейдер в визоре",
+    "boss": false,
+    "cell": [
+      479,
+      608
+    ],
+    "anchor": [
+      239,
+      596
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "sniper": {
+    "name": "Снайпер в капюшоне",
+    "boss": false,
+    "cell": [
+      276,
+      618
+    ],
+    "anchor": [
+      138,
+      606
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "river_guard_e": {
+    "name": "Речной стражник",
+    "boss": false,
+    "cell": [
+      237,
+      606
+    ],
+    "anchor": [
+      118,
+      594
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "arizona_chief": {
+    "name": "Три костра",
+    "boss": true,
+    "cell": [
+      435,
+      598
+    ],
+    "anchor": [
+      217,
+      586
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "morrow_boss": {
+    "name": "Капитан Эрли",
+    "boss": true,
+    "cell": [
+      357,
+      685
+    ],
+    "anchor": [
+      178,
+      673
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  }
+}

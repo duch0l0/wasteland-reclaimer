@@ -20,6 +20,7 @@ import pygame
 from . import settings as S
 from . import creature_battle as battle
 from .weapons import WEAPONS, RANGE_PENALTY_PER_TILE, shortfall, skill_of
+from . import magazine as MAG
 from . import ai_roles as ROLES
 
 T = S.TILE
@@ -219,6 +220,7 @@ class Combat:
                 g.make_hostile(e.faction)
             enemies += [m for m in self._pack_of(e) if m not in enemies]
         enemies += [e for e in g.enemies if e not in enemies and self.hears_fight(e)]
+        MAG.reload(g)                 # до боя успели дозарядиться
         self.active = True
         self.round = 1
         self.tweens.clear()
@@ -265,6 +267,7 @@ class Combat:
         self.aim_menu = False
         self.tweens.clear()
         self.game.player.ap = self.game.player.max_ap
+        MAG.reload(self.game)         # бой кончился — перезарядиться можно не спеша
         self.game.log(reason)
         self.game.audio.play("combat_end")
         self.game.audio.end_combat_music()   # обратно музыка локации (тот ключ, что был)
@@ -457,13 +460,14 @@ class Combat:
             short = shortfall(p, p.weapon)        # не дорос до ствола — он не слушается
             skill = skill_of(p, p.weapon) - 2 * short
             if w["ranged"]:
-                drill = p.perk_rank("burst_master") if w.get("burst", 1) > 1 else 0   # перк автоматчика
+                single = (MAG.mode(p) == "single" or (short and len(MAG.modes(p.weapon)) > 1)) and w.get("burst", 1) > 1   # автомат одиночным (не по руке — только им)
+                drill = p.perk_rank("burst_master") if w.get("burst", 1) > 1 and not single else 0   # перк автоматчика
                 heavy_pen = 1 if short and w.get("skill") == "heavy" else 0
-                return {"ranged": True, "range": w["range"], "ap": w["ap"] - drill + heavy_pen,
-                        "skill": skill, "damage": w["damage"], "ammo": w["ammo"],
-                        "burst": 1 if short else w.get("burst", 1),
+                return {"ranged": True, "range": w["range"], "ap": w["ap"] - drill + heavy_pen - (1 if single else 0),
+                        "skill": skill, "damage": w["damage"], "ammo": w["ammo"], "mag": MAG.size(p.weapon),
+                        "burst": 1 if short or single else w.get("burst", 1),
                         "recoil": max(0, w.get("recoil", 0) - 6 * drill),
-                        "aim": w.get("aim", True), "pierce": w.get("pierce", 0), "blast": w.get("blast"),
+                        "aim": True if single else w.get("aim", True), "pierce": w.get("pierce", 0), "blast": w.get("blast"),
                         "fire": w.get("fire", 0),
                         "falloff": w.get("falloff", 0), "close_bonus": w.get("close_bonus", 0)}
             return {"ranged": False, "range": 1, "ap": w["ap"], "skill": skill,
@@ -477,14 +481,57 @@ class Combat:
     def attack_cost(self, ent, part_idx=0):
         return self.profile(ent)["ap"] + (1 if part_idx else 0)
 
+    def _has_round(self, ent, prof):
+        """Есть чем выстрелить: патрон в магазине (игрок) или в рюкзаке (метательное)."""
+        if not prof.get("ammo"):
+            return True
+        if prof.get("mag") and ent is self.game.player:
+            return MAG.loaded(ent) > 0
+        return self.game.inventory.has(prof["ammo"])
+
+    def _spend_round(self, ent, prof):
+        if not prof.get("ammo"):
+            return
+        if prof.get("mag") and ent is self.game.player:
+            MAG.take(ent)
+        else:
+            self.game.inventory.remove(prof["ammo"], 1)
+
+    def player_reload(self):
+        """Перезарядка в бою: S.AP_RELOAD ОД. True — перезарядились."""
+        g, p = self.game, self.game.player
+        if not self.player_can_act():
+            return False
+        cap = MAG.size(p.weapon)
+        if not cap:
+            g.log("Это оружие не перезаряжают.")
+            return False
+        if MAG.loaded(p) >= cap:
+            g.log("Магазин и так полон.")
+            return False
+        if not MAG.spare(g):
+            g.log(f"Патронов нет: {WEAPONS[p.weapon]['ammo']} кончились.")
+            return False
+        if p.ap < S.AP_RELOAD:
+            g.log(f"Не хватает ОД: перезарядка стоит {S.AP_RELOAD}.")
+            return False
+        p.ap -= S.AP_RELOAD
+        n = MAG.reload(g)
+        g.log(f"Перезарядка: +{n}, в магазине {MAG.loaded(p)}/{cap}.")
+        snd = "sg_reload" if WEAPONS[p.weapon]["ammo"] == "дробь" else \
+            "ar_reload" if WEAPONS[p.weapon].get("burst", 1) > 1 or WEAPONS[p.weapon]["skill"] == "heavy" else "pistol_reload"
+        g.audio.play(snd, g.cam.p(*p.rect.center)[0])
+        self.busy_ms = S.COMBAT_ATTACK_MS
+        return True
+
     def can_attack(self, attacker, defender):
         """(можно ли, причина — если нельзя)."""
         prof = self.profile(attacker)
         dist = chebyshev(tile_of(attacker), tile_of(defender))
         if not prof["ranged"]:
             return (dist == 1, "подойдите вплотную")
-        if prof["ammo"] and not self.game.inventory.has(prof["ammo"]):
-            return (False, "нет патронов")
+        if not self._has_round(attacker, prof):
+            return (False, "магазин пуст" if prof.get("mag") and MAG.spare(self.game) else "нет патронов")
         if dist > prof["range"]:
             return (False, "далеко")
         if dist > 1 and not self.los(attacker, defender):   # в упор (соседняя клетка) — всегда: кто бьёт, того и стреляют
@@ -579,8 +626,7 @@ class Combat:
             if attacker is not self.game.player and audio.has(growl):
                 audio.play(growl, sx, volume=0.8)
             audio.play("melee", sx, delay_ms=battle.contact_ms(attacker) if battle.actor_id(attacker) else 100, volume=1.0 if attacker is self.game.player else 0.7)
-        if prof["ammo"]:
-            self.game.inventory.remove(prof["ammo"], 1)
+        self._spend_round(attacker, prof)
         if prof.get("blast"):   # ракета: летит к цели и рвётся (промах — рядом с ней)
             tile = tile_of(defender)
             if random.randint(1, 100) > self.hit_chance(attacker, defender):
@@ -601,10 +647,9 @@ class Combat:
             impact_ms = self._fire_bullet(attacker, defender)
         self._resolve_hit(attacker, defender, part_idx, prof, impact_ms)
         for i in range(1, prof.get("burst", 1)):   # очередь: каждая пуля — свой бросок, отдача копится
-            if not defender.alive or (prof["ammo"] and not self.game.inventory.has(prof["ammo"])):
+            if not defender.alive or not self._has_round(attacker, prof):
                 break
-            if prof["ammo"]:
-                self.game.inventory.remove(prof["ammo"], 1)
+            self._spend_round(attacker, prof)
             impact = self._fire_bullet(attacker, defender, extra_delay=i * 110)
             self.game.audio.play(self._shot_sound(attacker), sx, delay_ms=i * 110)
             self._resolve_hit(attacker, defender, part_idx, prof, impact, penalty=i * prof.get("recoil", 0))
@@ -815,6 +860,10 @@ class Combat:
         p, t = self.game.player, self.target
         if t is None:
             self.game.log("Некого бить.")
+            return
+        prof = self.profile(p)
+        if prof.get("mag") and not MAG.loaded(p) and MAG.spare(self.game):
+            self.player_reload()          # пустой магазин: спуск — и руки сами меняют магазин
             return
         cost = self.attack_cost(p, part_idx)
         ok, reason = self.can_attack(p, t)
@@ -1247,8 +1296,8 @@ class Combat:
                                not has_los(g.level, p.rect.center, tile_center(tile))):
             g.log("Не достать: далеко или нет линии огня.")
             return
-        if prof["ammo"] and not g.inventory.has(prof["ammo"]):
-            g.log("Нет патронов.")
+        if not self._has_round(p, prof):
+            g.log("Магазин пуст — E, перезарядка." if prof.get("mag") and MAG.spare(g) else "Нет патронов.")
             return
         if p.ap < prof["ap"]:
             g.log(f"Не хватает ОД: выстрел стоит {prof['ap']}.")
@@ -1256,8 +1305,7 @@ class Combat:
         p.ap -= prof["ap"]
         p.play_attack("shoot" if prof["ranged"] else "melee")
         self.busy_ms = S.COMBAT_ATTACK_MS
-        if prof["ammo"]:
-            g.inventory.remove(prof["ammo"], 1)
+        self._spend_round(p, prof)
         chance = max(S.HIT_CHANCE_MIN, 95 - RANGE_PENALTY_PER_TILE * max(0, dist - 1))
         if prof["ranged"]:
             g.audio.play("shot", g.cam.p(*p.rect.center)[0])

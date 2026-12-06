@@ -1,0 +1,10 @@
+task created 3a804138-1800-4731-a28f-9b21de1a16a1 (@hand-painted-2d-game-ui-asset-in)
+text_to_image · queued
+text_to_image · running · 3a804138
+text_to_image · running · 3a804138
+text_to_image · running · 3a804138
+text_to_image · success 100% · 3a804138
+✓ text_to_image · 3a804138-1800-4731-a28f-9b21de1a16a1 · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/footer/_leather/tripo-out/hand-painted-2d-game-ui-asset-in-3a804138
+{"task_id":"3a804138-1800-4731-a28f-9b21de1a16a1","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/footer/_leather/tripo-out/hand-painted-2d-game-ui-asset-in-3a804138","files":["generated_image.png","preview.png"],"preview":"art_source/ui/footer/_leather/tripo-out/hand-painted-2d-game-ui-asset-in-3a804138/preview.png"}

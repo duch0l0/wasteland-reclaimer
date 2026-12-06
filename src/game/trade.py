@@ -79,13 +79,28 @@ class TradeMixin:
                 rows.append((name, qty, max(1, int(base * qty * mult)), have))
         return rows
 
+    PAGE = 10   # строк на экране: цифры 1–0 — видимые строки, колесо и стрелки — прокрутка
+
+    def trade_scroll(self, d):
+        n = len(self.trade_rows())
+        self.trade["off"] = max(0, min(max(0, n - self.PAGE), self.trade.get("off", 0) + d))
+
     def trade_key(self, key):
         if key == pygame.K_TAB:
             self.trade["tab"] = "sell" if self.trade["tab"] == "buy" else "buy"
+            self.trade["off"] = 0
+            return
+        if key in (pygame.K_UP, pygame.K_DOWN, pygame.K_PAGEUP, pygame.K_PAGEDOWN):
+            step = {pygame.K_UP: -1, pygame.K_DOWN: 1, pygame.K_PAGEUP: -self.PAGE, pygame.K_PAGEDOWN: self.PAGE}[key]
+            self.trade_scroll(step)
             return
         idx = number_key(key)
         rows = self.trade_rows()
-        if idx is None or idx >= len(rows):
+        self.trade_scroll(0)                       # список стал короче (продали последнее) — сдвиг в пределах
+        if idx is None:
+            return
+        idx += self.trade.get("off", 0)
+        if idx >= len(rows):
             return
         name, qty, price, _ = rows[idx]
         if self.trade["tab"] == "buy":

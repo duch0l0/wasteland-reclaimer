@@ -215,12 +215,15 @@ class InteractionMixin:
         guns = available(self.inventory)
         if to is None:
             if len(guns) == 1:
-                self.log("Огнестрела нет. Шериф Брэддок, говорят, платит оружием за работу.")
+                self.log("Оружия нет — только кулаки. Шериф Брэддок, говорят, платит оружием за работу.")
                 return
             to = guns[(guns.index(self.player.weapon) + 1) % len(guns)] if self.player.weapon in guns else "melee"
         if to not in guns:
             return
         self.player.weapon = to
+        from .. import magazine
+        if not self.combat.active:
+            magazine.reload(self)        # вне боя — перезарядка без спешки
         from ..weapons import shortfall, SKILL_NAMES
         short = shortfall(self.player, to)
         if short:
@@ -230,10 +233,19 @@ class InteractionMixin:
         else:
             self.log(f"В руках: {self.weapon_name()}.")
 
+    def cycle_fire_mode(self):
+        """B — одиночный / очередь у автоматического оружия."""
+        from .. import magazine
+        if len(magazine.modes(self.player.weapon)) < 2:
+            self.log("У этого оружия один режим огня.")
+            return
+        m = magazine.cycle_mode(self.player)
+        self.log("Режим огня: одиночный (можно целиться)." if m == "single" else "Режим огня: очередь.")
+
     def weapon_name(self):
         if getattr(self, "ring", None):     # на ринге — только кулаки
             return "кулаки"
-        if self.player.weapon == "melee" and self.inventory.has("заточенный лом"):
+        if self.player.weapon == "crowbar" and self.inventory.has("заточенный лом"):
             return "Заточенный лом"
         return WEAPONS[self.player.weapon]["name"]
 

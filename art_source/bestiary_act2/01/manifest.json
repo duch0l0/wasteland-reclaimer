@@ -1,0 +1,362 @@
+{
+  "decker_bruiser": {
+    "name": "Громила Шаффла",
+    "boss": false,
+    "cell": [
+      388,
+      612
+    ],
+    "anchor": [
+      194,
+      600
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "decker_knife": {
+    "name": "Нож Шаффла",
+    "boss": false,
+    "cell": [
+      445,
+      607
+    ],
+    "anchor": [
+      222,
+      595
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "ratman_king": {
+    "name": "Король акведука",
+    "boss": true,
+    "cell": [
+      604,
+      588
+    ],
+    "anchor": [
+      302,
+      576
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "water_thief": {
+    "name": "Водяной вор культа",
+    "boss": false,
+    "cell": [
+      296,
+      618
+    ],
+    "anchor": [
+      148,
+      606
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "casino_guard": {
+    "name": "Охрана казино",
+    "boss": false,
+    "cell": [
+      324,
+      627
+    ],
+    "anchor": [
+      162,
+      615
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "rourke_merc": {
+    "name": "Наёмник Рурка",
+    "boss": false,
+    "cell": [
+      239,
+      614
+    ],
+    "anchor": [
+      119,
+      602
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "rourke": {
+    "name": "Охотник Рурк",
+    "boss": true,
+    "cell": [
+      459,
+      645
+    ],
+    "anchor": [
+      229,
+      633
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "junk_crawler": {
+    "name": "Мусорный ползун",
+    "boss": false,
+    "cell": [
+      604,
+      536
+    ],
+    "anchor": [
+      302,
+      524
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "sewer_ghoul": {
+    "name": "Слепой гуль канализации",
+    "boss": false,
+    "cell": [
+      460,
+      599
+    ],
+    "anchor": [
+      230,
+      587
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "vault12_dweller": {
+    "name": "Жилец Убежища 24",
+    "boss": false,
+    "cell": [
+      378,
+      610
+    ],
+    "anchor": [
+      189,
+      598
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "overseer_12": {
+    "name": "Смотритель Убежища 24",
+    "boss": true,
+    "cell": [
+      569,
+      606
+    ],
+    "anchor": [
+      284,
+      594
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "set_guard": {
+    "name": "Страж Тифона",
+    "boss": false,
+    "cell": [
+      362,
+      616
+    ],
+    "anchor": [
+      181,
+      604
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "radscorpion": {
+    "name": "Радскорпион",
+    "boss": false,
+    "cell": [
+      592,
+      580
+    ],
+    "anchor": [
+      296,
+      568
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "radscorpion_queen": {
+    "name": "Матка радскорпионов",
+    "boss": true,
+    "cell": [
+      742,
+      517
+    ],
+    "anchor": [
+      371,
+      505
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "khan": {
+    "name": "Ордынец",
+    "boss": false,
+    "cell": [
+      600,
+      615
+    ],
+    "anchor": [
+      300,
+      603
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "khan_spear": {
+    "name": "Ордынец-копейщик",
+    "boss": false,
+    "cell": [
+      277,
+      607
+    ],
+    "anchor": [
+      138,
+      595
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "tagar": {
+    "name": "Тагар",
+    "boss": true,
+    "cell": [
+      318,
+      611
+    ],
+    "anchor": [
+      159,
+      599
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "jackal": {
+    "name": "Шакал",
+    "boss": false,
+    "cell": [
+      418,
+      591
+    ],
+    "anchor": [
+      209,
+      579
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "jackal_roper": {
+    "name": "Шакал-арканщик",
+    "boss": false,
+    "cell": [
+      311,
+      605
+    ],
+    "anchor": [
+      155,
+      593
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "griz": {
+    "name": "Гриз",
+    "boss": true,
+    "cell": [
+      360,
+      627
+    ],
+    "anchor": [
+      180,
+      615
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  }
+}

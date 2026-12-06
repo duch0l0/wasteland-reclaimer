@@ -432,7 +432,7 @@ class MouseMixin:
                 path = self.combat_path_to(tile)
                 if path:
                     can = p.ap + p.free_steps
-                    color = (130, 230, 120) if len(path) <= can else (230, 90, 70)
+                    color = (240, 190, 90) if len(path) <= can else (215, 80, 60)   # как рамка клетки (src/ui/cursor.py)
                     return (f"{len(path)} ОД", color, path, tile)
             return None
         if target in self.npcs and pygame.key.get_mods() & pygame.KMOD_SHIFT:

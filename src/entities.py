@@ -95,6 +95,8 @@ class Player(CombatStats):
         self.alive = True
         self.init_combat_stats(S.PLAYER_AP, S.PLAYER_AC, S.PLAYER_SEQUENCE)
         self.weapon = "melee"   # ключ из src/weapons.py
+        self.mags = {}          # патроны в магазинах: ключ оружия → сколько (src/magazine.py)
+        self.fire_mode = "burst"  # режим огня автоматического оружия: single / burst
         self.perks = {}         # id перка -> ранг
         self.free_steps = 0     # перк «Бонус движения»: бесплатные шаги в этом ходу
         self.pending_perks = 0  # сколько перков ждут выбора (перк — на чётных уровнях)
@@ -167,11 +169,12 @@ class Player(CombatStats):
     @property
     def damage(self):
         """Урон в ближнем бою (у самопала свой — см. src/weapons.py).
-        Заточенный лом даёт +3, пока лежит в рюкзаке."""
-        sharp = 3 if self.inventory is not None and self.inventory.has("заточенный лом") else 0
-        if self.weapon != "melee":   # с ножом, топором, кувалдой — их прибавка вместо заточки лома
-            from .weapons import WEAPONS
-            sharp = WEAPONS.get(self.weapon, {}).get("damage", 0) if not WEAPONS.get(self.weapon, {}).get("ranged") else sharp
+        Голые руки — без прибавки; лом +1, заточенный +3; нож, топор, кувалда — своя прибавка."""
+        from .weapons import WEAPONS
+        w = WEAPONS.get(self.weapon, {})
+        sharp = 0 if w.get("ranged") else w.get("damage", 0)
+        if self.weapon == "crowbar" and self.inventory is not None and self.inventory.has("заточенный лом"):
+            sharp += 2
         return (self.base_damage + max(0, (self.melee_skill - 60) // 10) + 3 * self.perk_rank("heavy_hand")
                 + sharp)
 

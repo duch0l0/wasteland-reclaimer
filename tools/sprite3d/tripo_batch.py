@@ -51,6 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cities", nargs="+")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--limit", type=int, default=0, help="купить не больше стольких моделей и остановиться")
     a = ap.parse_args()
     jobs, lost = plan(a.cities)
     todo = {n: g for n, g in jobs.items() if not any((home(c, k) / "rig.glb").exists() for c, k, _ in g)}
@@ -62,17 +63,26 @@ def main():
             print(" ", n, "→", ", ".join(f"{c}/{k}" for c, k, _ in g))
         return
     py = sys.executable
+    bought = 0
     for n, g in jobs.items():
         done = next(((c, k) for c, k, _ in g if (home(c, k) / "rig.glb").exists()), None)
+        if not done and a.limit and bought >= a.limit:
+            left = sum(1 for m, gg in jobs.items() if not any((home(c, k) / "rig.glb").exists() for c, k, _ in gg))
+            print(f"ПАУЗА: куплено {bought}, осталось {left} моделей ≈ {left * 85} кредитов", flush=True)
+            break
         if not done:
             c, k, sheet = g[0]
             if not (home(c, k) / "views" / "front.png").exists():
-                subprocess.run([py, str(ROOT / "tools/sprite3d/split_views.py"), str(sheet), c, k], check=True)
+                subprocess.run([py, str(ROOT / "tools/sprite3d/split_views.py"), str(sheet), c, k])
+                if not (home(c, k) / "views" / "front.png").exists():
+                    print("НЕ ВЫШЛО (лист не разрезался):", n, c, k, flush=True)
+                    continue
             r = subprocess.run([py, str(ROOT / "tools/sprite3d/tripo_hero.py"), c, k])
             if r.returncode or not (home(c, k) / "rig.glb").exists():
                 print("НЕ ВЫШЛО:", n, c, k, flush=True)
                 continue
             done = (c, k)
+            bought += 1
             print("готово:", n, f"{c}/{k}", flush=True)
         src = home(*done)
         for c, k, _ in g:

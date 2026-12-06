@@ -1,0 +1,10 @@
+task created f7995694-04e1-4a6d-b02f-a0810affdbe0 (@a-large-empty-rectangular-window)
+text_to_image · queued
+text_to_image · running · f7995694
+text_to_image · running · f7995694
+text_to_image · running · f7995694
+text_to_image · success 100% · f7995694
+✓ text_to_image · f7995694-04e1-4a6d-b02f-a0810affdbe0 · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/windows/_window/tripo-out/a-large-empty-rectangular-window-f7995694
+{"task_id":"f7995694-04e1-4a6d-b02f-a0810affdbe0","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/windows/_window/tripo-out/a-large-empty-rectangular-window-f7995694","files":["generated_image.png","preview.png"],"preview":"art_source/ui/windows/_window/tripo-out/a-large-empty-rectangular-window-f7995694/preview.png"}

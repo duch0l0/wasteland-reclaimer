@@ -14,7 +14,7 @@ COLOR_OK = (140, 220, 140)
 COLOR_BAD = (150, 130, 110)
 COLOR_HOVER = (255, 240, 170)
 
-PANEL_H = 104  # нижняя панель интерфейса (лог, HP, ОД, кнопки) — всегда на экране
+PANEL_H = 116  # нижняя панель интерфейса (лог, оружие, HP, кнопки) — всегда на экране; шкура — assets/ui/footer_*.png
 
 # ------------------------------------------------------------ мышь
 # Окна при отрисовке отмечают кликабельные зоны и клавишу, которой равен клик
@@ -25,6 +25,78 @@ _hotspots = []
 
 def begin_frame():
     _hotspots.clear()
+    _drag_sources.clear()
+    _drop_targets.clear()
+
+
+# ------------------------------------------------------------ перетаскивание
+# Окно при отрисовке отмечает, что можно тащить (drag_source) и куда бросать (drop_target).
+# Нажал на источник и сдвинул мышь больше чем на DRAG_PX — тащим; отпустил над целью,
+# которая принимает груз, — она срабатывает. Обычный клик при этом работает как раньше.
+_drag_sources, _drop_targets = [], []
+DRAG = {"pending": None, "active": False, "start": (0, 0)}
+DRAG_PX = 6
+
+
+def drag_source(rect, payload, icon):
+    """payload — что тащим (кортеж), icon — имя предмета для картинки под курсором."""
+    _drag_sources.append((pygame.Rect(rect), payload, icon))
+
+
+def drop_target(rect, accept, on_drop):
+    """accept(payload) → можно ли сюда бросить; on_drop(payload) — что сделать."""
+    _drop_targets.append((pygame.Rect(rect), accept, on_drop))
+
+
+def drag_begin(pos):
+    for rect, payload, icon in reversed(_drag_sources):
+        if rect.collidepoint(pos):
+            DRAG.update(pending=(payload, icon), active=False, start=pos)
+            return
+
+
+def drag_motion(pos):
+    if DRAG["pending"] and not DRAG["active"]:
+        sx, sy = DRAG["start"]
+        if abs(pos[0] - sx) + abs(pos[1] - sy) > DRAG_PX:
+            DRAG["active"] = True
+
+
+def drag_end(pos):
+    """Отпустили кнопку. True — это было перетаскивание (и клик обрабатывать не надо)."""
+    was, pending = DRAG["active"], DRAG["pending"]
+    DRAG.update(pending=None, active=False)
+    if not (was and pending):
+        return False
+    for rect, accept, on_drop in reversed(_drop_targets):
+        if rect.collidepoint(pos) and accept(pending[0]):
+            on_drop(pending[0])
+            break
+    return True
+
+
+def dragging():
+    return DRAG["pending"][0] if DRAG["active"] and DRAG["pending"] else None
+
+
+def draw_drag(surf):
+    """Подсветить цели, которые примут груз, и нарисовать груз под курсором."""
+    if not (DRAG["active"] and DRAG["pending"]):
+        return
+    payload, icon = DRAG["pending"]
+    pos = mouse_pos()
+    for rect, accept, _ in _drop_targets:
+        if accept(payload):
+            over = rect.collidepoint(pos)
+            g = pygame.Surface(rect.size, pygame.SRCALPHA)
+            g.fill((240, 190, 90, 55 if over else 18))
+            surf.blit(g, rect.topleft)
+            pygame.draw.rect(surf, (240, 190, 90), rect, 2 if over else 1, border_radius=6)
+    if icon:
+        from .. import loader
+        img = loader.item_icon(icon, (48, 48), halo=False).copy()
+        img.set_alpha(210)
+        surf.blit(img, (pos[0] - 24, pos[1] - 24))
 
 
 def mouse_pos():
@@ -56,10 +128,12 @@ def button(surf, rect, label, key, enabled=True):
     """Кнопка в стиле панели Fallout. Кликабельна, подсвечивается под курсором."""
     rect = pygame.Rect(rect)
     hover = hotspot(rect, key) if enabled else False
-    fill = (70, 60, 40) if hover else (45, 38, 30)
-    pygame.draw.rect(surf, fill, rect, border_radius=3)
-    pygame.draw.rect(surf, S.COLOR_PANEL_BORDER if enabled else (70, 62, 45), rect, 1, border_radius=3)
-    color = COLOR_HOVER if hover else ((220, 205, 160) if enabled else (110, 100, 85))
+    g = pygame.Surface(rect.size, pygame.SRCALPHA)       # тёмное стекло, как кнопки нижней панели
+    pygame.draw.rect(g, (70, 55, 25, 230) if hover else (34, 31, 28, 225), g.get_rect(), border_radius=4)
+    pygame.draw.rect(g, (240, 190, 90) if hover else ((255, 255, 255, 60) if enabled else (255, 255, 255, 25)),
+                     g.get_rect(), 1, border_radius=4)
+    surf.blit(g, rect.topleft)
+    color = (240, 190, 90) if hover else ((232, 224, 208) if enabled else (110, 104, 96))
     while font_tiny().size(label)[0] > rect.w - 6 and len(label) > 4:
         label = label[:-2].rstrip() + "…"  # длинная подпись — обрезаем с многоточием
     txt = font_tiny().render(label, True, color)
@@ -120,7 +194,11 @@ def wrap_text(font, text, max_w):
 
 
 def panel(surf, rect, alpha=240):
-    """Полупрозрачная тёмная подложка окна с рамкой."""
+    """Окно в нарисованной стальной рамке (src/ui/skin.py); нет картинки — тёмная подложка с рамкой."""
+    from . import skin
+    rect = pygame.Rect(rect)
+    if skin.frame(surf, rect):
+        return
     p = pygame.Surface(rect.size, pygame.SRCALPHA)
     p.fill((*S.COLOR_PANEL, alpha))
     pygame.draw.rect(p, S.COLOR_PANEL_BORDER, p.get_rect(), 2)

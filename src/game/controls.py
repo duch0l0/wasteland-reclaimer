@@ -1,6 +1,8 @@
 """Клавиатура: какие клавиши что делают в каждом режиме игры."""
 import pygame
 
+from ..ui.common import drag_begin, drag_motion, drag_end
+
 from ..combat import BODY_PARTS
 
 # Буквенные клавиши определяем по физическому положению (scancode), а не по
@@ -49,12 +51,20 @@ class ControlsMixin:
             elif event.type == pygame.MOUSEWHEEL:
                 if self.journal_open:
                     self.journal_scroll = max(0, self.journal_scroll - event.y)
+                elif self.trade:
+                    self.trade_scroll(-event.y)
                 elif self.mode == "local" and not (self.menu or self.term or self.slides or self.inv_open
                                                  or self.loot or self.trade or self.journal_open
                                                  or self.dialogue.is_active()):
                     self.set_zoom(1 if event.y > 0 else -1)
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button in (1, 3):
+                if event.button == 1:
+                    drag_begin(event.pos)        # может оказаться началом перетаскивания
                 self.handle_click(event.pos, event.button)
+            elif event.type == pygame.MOUSEMOTION:
+                drag_motion(event.pos)
+            elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                drag_end(event.pos)
 
     def handle_key(self, key):
         """Одно нажатие. Открытое окно перехватывает ввод — как модальное."""
@@ -128,6 +138,11 @@ class ControlsMixin:
             self.craft_key(key)
         elif key == pygame.K_f:
             self.switch_weapon()
+        elif key == pygame.K_h and not self.action.active:
+            if self.player.weapon != "melee":
+                self.switch_weapon("melee")      # убрать оружие — голые руки
+        elif key == pygame.K_b and not self.action.active:
+            self.cycle_fire_mode()
         elif key == pygame.K_i:
             if not self.combat.active or self.combat.player_can_act():
                 self.open_inventory()
@@ -217,7 +232,7 @@ class ControlsMixin:
             if c.player_can_act():
                 self.craft_open = True
         elif key == pygame.K_e:
-            self.log("Не время болтать — тут дерутся.")
+            c.player_reload()
 
     def _dialogue_key(self, key):
         options = self.dialogue.visible_options()

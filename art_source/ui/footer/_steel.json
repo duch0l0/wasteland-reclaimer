@@ -1,0 +1,10 @@
+task created 047511ab-2d66-42fe-82bc-e002c21d17d1 (@hand-painted-2d-game-ui-asset-in-2)
+text_to_image · queued
+text_to_image · running · 047511ab
+text_to_image · running · 047511ab
+text_to_image · running · 047511ab
+text_to_image · success 100% · 047511ab
+✓ text_to_image · 047511ab-2d66-42fe-82bc-e002c21d17d1 · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/footer/_steel/tripo-out/hand-painted-2d-game-ui-asset-in-2-047511ab
+{"task_id":"047511ab-2d66-42fe-82bc-e002c21d17d1","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/footer/_steel/tripo-out/hand-painted-2d-game-ui-asset-in-2-047511ab","files":["generated_image.png","preview.png"],"preview":"art_source/ui/footer/_steel/tripo-out/hand-painted-2d-game-ui-asset-in-2-047511ab/preview.png"}

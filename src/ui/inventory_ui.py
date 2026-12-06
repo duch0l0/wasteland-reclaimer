@@ -16,7 +16,7 @@ from .. import loader
 from ..perks import PERKS_BY_ID
 from .. import skills
 from ..weapons import WEAPONS
-from .common import (fonts, font_tiny, wrap_text, panel, button, close_button, hotspot,
+from .common import (drag_source, drop_target, fonts, font_tiny, wrap_text, panel, button, close_button, hotspot,
                      COLOR_TITLE, COLOR_DIM, COLOR_OK, COLOR_HOVER, PANEL_H)
 
 # сетка под размер экрана: на широком — 8×5, на маленьком — 6×4
@@ -31,9 +31,18 @@ CAT_COLORS = {"weapon": (225, 150, 90), "ammo": (220, 190, 100), "armor": (140, 
 
 
 def _cell(surf, rect, name, count, selected, hover, worn=False):
-    pygame.draw.rect(surf, (70, 60, 40) if hover else CELL_BG, rect, border_radius=4)
-    border = COLOR_HOVER if selected else CAT_COLORS.get(items.category(name), CELL_BORDER) if name else CELL_BORDER
-    pygame.draw.rect(surf, border, rect, 2 if selected else 1, border_radius=4)
+    from . import skin
+    if not skin.slot(surf, rect, dim=True):
+        pygame.draw.rect(surf, CELL_BG, rect, border_radius=4)
+    if hover:
+        g = pygame.Surface(rect.size, pygame.SRCALPHA)
+        g.fill((240, 190, 90, 40))
+        surf.blit(g, rect.topleft)
+    if selected:
+        pygame.draw.rect(surf, (240, 190, 90), rect.inflate(2, 2), 2, border_radius=5)
+    elif name:                                   # категория — тонкая цветная черта снизу
+        col = CAT_COLORS.get(items.category(name), CELL_BORDER)
+        pygame.draw.line(surf, col, (rect.x + 9, rect.bottom - 6), (rect.right - 9, rect.bottom - 6), 2)
     if not name:
         return
     icon = loader.item_icon(name, (40, 40), halo=False)
@@ -51,11 +60,13 @@ def _cell(surf, rect, name, count, selected, hover, worn=False):
 
 def _slot(surf, rect, label, name, caption, on_click=None):
     font, font_small = fonts()
+    from . import skin
     if on_click and name:
         if hotspot(rect, on_click):
-            pygame.draw.rect(surf, (70, 60, 40), rect.inflate(4, 4), border_radius=7)
-    pygame.draw.rect(surf, SLOT_BG, rect, border_radius=6)
-    pygame.draw.rect(surf, CELL_BORDER, rect, 1, border_radius=6)
+            pygame.draw.rect(surf, (240, 190, 90), rect.inflate(4, 4), 2, border_radius=7)
+    if not skin.slot(surf, rect):
+        pygame.draw.rect(surf, SLOT_BG, rect, border_radius=6)
+        pygame.draw.rect(surf, CELL_BORDER, rect, 1, border_radius=6)
     if name:
         icon = loader.item_icon(name, (48, 48), halo=False)
         surf.blit(icon, icon.get_rect(center=rect.center))
@@ -149,70 +160,115 @@ def _item_facts(game, name):
     return facts
 
 
+_SHOW = {}
+
+
+def _card_bg(surf, rect):
+    """Подложка карточки: тёмное стекло с тонкой бронзовой кромкой."""
+    g = pygame.Surface(rect.size, pygame.SRCALPHA)
+    pygame.draw.rect(g, (16, 14, 12, 215), g.get_rect(), border_radius=6)
+    pygame.draw.rect(g, (120, 98, 66, 255), g.get_rect(), 1, border_radius=6)
+    surf.blit(g, rect.topleft)
+
+
+def _showcase(size):
+    """Витрина под предмет: тёмная ниша с тёплым пятном света посередине (кэш по размеру)."""
+    if size not in _SHOW:
+        w, h = size
+        img = pygame.Surface(size, pygame.SRCALPHA)
+        img.fill((18, 15, 12, 255))
+        for r in range(int(w * 0.55), 0, -4):
+            k = 1 - r / (w * 0.55)
+            pygame.draw.ellipse(img, (int(18 + 62 * k), int(15 + 42 * k), int(12 + 20 * k)),
+                                pygame.Rect(0, 0, r * 2, int(r * 2 * h / w * 1.3)).move(w // 2 - r, h // 2 - int(r * h / w * 1.3)))
+        _SHOW[size] = img
+    return _SHOW[size]
+
+
+def _item_art(game, name, box):
+    """Крупная картинка предмета: у оружия — рендер 3D-модели, иначе увеличенная иконка."""
+    from ..weapons import weapon_for_item
+    from .hud import weapon_art, MODEL_ART
+    key = weapon_for_item(name)
+    if key and MODEL_ART.get(key):
+        img = weapon_art(game, key, box)
+        if img is not None:
+            return img
+    side = min(box[0], box[1])
+    return loader.item_icon(name, (side, side), halo=False)
+
+
 def _info_card(surf, rect, title, sub, desc):
     """Карточка навыка или перка — вместо предмета, пока курсор на строке слева."""
-    font, font_small = fonts()
-    pygame.draw.rect(surf, (26, 22, 18), rect, border_radius=6)
-    pygame.draw.rect(surf, CELL_BORDER, rect, 1, border_radius=6)
-    x, y, w = rect.x + 14, rect.y + 14, rect.w - 28
-    for line in wrap_text(font, title, w)[:2]:
-        surf.blit(font.render(line, True, COLOR_TITLE), (x, y))
-        y += 24
-    surf.blit(font_tiny().render(sub, True, COLOR_DIM), (x, y))
-    y += 26
-    for line in wrap_text(font_small, desc, w)[:12]:
-        surf.blit(font_small.render(line, True, (215, 205, 185)), (x, y))
+    from .hud import _f
+    _card_bg(surf, rect)
+    x, y, w = rect.x + 16, rect.y + 16, rect.w - 32
+    for line in wrap_text(_f(20, True), title, w)[:2]:
+        surf.blit(_f(20, True).render(line, True, COLOR_TITLE), (x, y))
+        y += 26
+    surf.blit(_f(12).render(sub, True, COLOR_DIM), (x, y))
+    y += 22
+    pygame.draw.line(surf, (110, 92, 66), (x, y), (x + w, y), 1)
+    y += 10
+    for line in wrap_text(_f(14), desc, w)[:14]:
+        surf.blit(_f(14).render(line, True, (215, 205, 185)), (x, y))
         y += 20
 
 
 def _card(surf, rect, game, name):
-    font, font_small = fonts()
-    pygame.draw.rect(surf, (26, 22, 18), rect, border_radius=6)
-    pygame.draw.rect(surf, CELL_BORDER, rect, 1, border_radius=6)
-    x, y, w = rect.x + 14, rect.y + 14, rect.w - 28
+    from .hud import _f
+    from . import skin
+    _card_bg(surf, rect)
+    x, w = rect.x + 12, rect.w - 24
     if not name:
-        msg = font_small.render("Выберите предмет", True, COLOR_DIM)
+        msg = _f(14).render("Наведите на предмет", True, COLOR_DIM)
         surf.blit(msg, msg.get_rect(center=rect.center))
         return
     cat = items.category(name)
-    icon_box = pygame.Rect(x, y, 72, 72)
-    pygame.draw.rect(surf, CELL_BG, icon_box, border_radius=6)
-    pygame.draw.rect(surf, CAT_COLORS.get(cat, CELL_BORDER), icon_box, 1, border_radius=6)
-    icon = loader.item_icon(name, (64, 64), halo=False)
-    surf.blit(icon, icon.get_rect(center=icon_box.center))
-    tx = x + 84
+    ccol = CAT_COLORS.get(cat, COLOR_DIM)
+    # витрина
+    show = pygame.Rect(x, rect.y + 12, w, 132)
+    surf.blit(_showcase(show.size), show)
+    img = _item_art(game, name, (show.w - 60, show.h - 24))
+    surf.blit(img, img.get_rect(center=show.center))
+    pygame.draw.rect(surf, (120, 98, 66), show, 1)
+    chip = _f(11, True).render(items.CATEGORY_NAMES.get(cat, "").upper(), True, ccol)
+    surf.blit(chip, (show.x + 8, show.y + 6))
+    cnt = game.inventory.count(name)
+    if cnt > 1:
+        ct = _f(14, True).render(f"× {cnt}", True, S.COLOR_TEXT)
+        surf.blit(ct, (show.right - 8 - ct.get_width(), show.bottom - 6 - ct.get_height()))
+    y = show.bottom + 10
     title = name[:1].upper() + name[1:]
-    tfont, th = font, 22
-    title_lines = wrap_text(tfont, title, w - 84)
-    if len(title_lines) > 2:  # длинное название — мельче, но целиком
-        tfont, th = font_small, 18
-        title_lines = wrap_text(tfont, title, w - 84)[:3]
-    for i, line in enumerate(title_lines):
-        surf.blit(tfont.render(line, True, COLOR_TITLE), (tx, y + i * th))
-    ty = y + len(title_lines) * th + 2
-    surf.blit(font_tiny().render(items.CATEGORY_NAMES.get(cat, ""), True, CAT_COLORS.get(cat, COLOR_DIM)), (tx, ty))
-    surf.blit(font_small.render(f"× {game.inventory.count(name)}", True, S.COLOR_TEXT), (tx, ty + 18))
-
-    y += 84
-    for line in wrap_text(font_small, items.ITEMS.get(name, {}).get("desc", ""), w)[:5]:
-        surf.blit(font_small.render(line, True, (215, 205, 185)), (x, y))
-        y += 19
+    tf = _f(19, True)
+    lines = wrap_text(tf, title, w)
+    if len(lines) > 2:
+        tf = _f(15, True)
+        lines = wrap_text(tf, title, w)[:3]
+    for line in lines:
+        surf.blit(tf.render(line, True, COLOR_TITLE), (x, y))
+        y += tf.get_linesize()
+    y += 4
+    for line in wrap_text(_f(13), items.ITEMS.get(name, {}).get("desc", ""), w)[:5]:
+        surf.blit(_f(13).render(line, True, (205, 195, 175)), (x, y))
+        y += 18
     y += 6
-    pygame.draw.line(surf, (70, 62, 45), (x, y), (x + w, y), 1)
+    pygame.draw.line(surf, (110, 92, 66), (x, y), (x + w, y), 1)
     y += 8
     for text, color in _item_facts(game, name):
-        for line in wrap_text(font_small, text, w):
-            if y > rect.bottom - 58:
+        for line in wrap_text(_f(13), text, w - 12):
+            if y > rect.bottom - 60:
                 break
-            surf.blit(font_small.render(line, True, color), (x, y))
+            pygame.draw.rect(surf, color, (x, y + 6, 4, 4))
+            surf.blit(_f(13).render(line, True, color), (x + 12, y))
             y += 19
 
     action = game.item_action(name)
-    brect = pygame.Rect(x, rect.bottom - 44, w, 30)
+    brect = pygame.Rect(x, rect.bottom - 44, w, 32)
     if action:
         button(surf, brect, f"{action[0]}  [E]", action[1])
     else:
-        note = font_tiny().render("Нельзя использовать напрямую", True, (110, 100, 85))
+        note = _f(11).render("Нельзя использовать напрямую", True, (130, 118, 100))
         surf.blit(note, note.get_rect(center=brect.center))
 
 
@@ -227,16 +283,28 @@ def draw_inventory(surf, game):
     # ---- слева: снаряжение и персонаж
     lx = box.x + 16
     surf.blit(font_small.render("Снаряжение", True, COLOR_TITLE), (lx, box.y + 44))
-    if WEAPONS[p.weapon].get("item"):
-        w_item = WEAPONS[p.weapon]["item"]
-    else:
-        w_item = "заточенный лом" if inv.has("заточенный лом") else "лом"
+    w_item = WEAPONS[p.weapon].get("item")      # голые руки — слот пуст
+    if p.weapon == "crowbar" and inv.has("заточенный лом"):
+        w_item = "заточенный лом"
     def select(n):
         return lambda: setattr(game, "inv_sel", n)
     slots = [("Голова", p.equipped("head")), ("Тело", p.equipped("body")), ("Оружие", w_item)]
+    from ..weapons import weapon_for_item
     for i, (label, name) in enumerate(slots):
         cap = (game.weapon_name() if label == "Оружие" else name[:1].upper() + name[1:] if name else "пусто")
-        _slot(surf, pygame.Rect(lx + 2 + i * 76, box.y + 84, 60, 60), label, name, cap, select(name))
+        r = pygame.Rect(lx + 2 + i * 76, box.y + 84, 60, 60)
+        _slot(surf, r, label, name, cap, select(name))
+        if label == "Оружие":
+            if name:
+                drag_source(r, ("weapon",), name)
+            drop_target(r.inflate(8, 8), lambda pl: pl[0] == "item" and weapon_for_item(pl[1]) is not None,
+                        lambda pl: game.switch_weapon(weapon_for_item(pl[1])))
+        else:
+            slot_id = "head" if label == "Голова" else "body"
+            if name:
+                drag_source(r, ("slot", slot_id), name)
+            drop_target(r.inflate(8, 8), lambda pl, s=slot_id: pl[0] == "item" and items.slot(pl[1]) == s,
+                        lambda pl: game.equip(pl[1]))
     lv = p.level_sys
     col_w = 196   # левая колонка до сетки: подпись слева, число справа — ничего не вылезает
     rows = [("Уровень", f"{lv.level}"), ("Опыт", f"{lv.xp}/{lv.xp_needed}"), ("HP", f"{p.hp}/{p.max_hp}"),
@@ -311,16 +379,21 @@ def draw_inventory(surf, game):
         r = pygame.Rect(gx + (i % COLS) * (CELL + GAP), gy + (i // COLS) * (CELL + GAP), CELL, CELL)
         name = visible[i] if i < len(visible) else None
         hover = hotspot(r, lambda n=name: game.inv_click(n)) if name else False
+        if name:
+            drag_source(r, ("item", name), name)
         if hover:
             hovered = name
         worn = bool(name) and items.slot(name) is not None and p.equipped(items.slot(name)) == name
         _cell(surf, r, name, inv.count(name) if name else 0, name == game.inv_sel, hover, worn)
     grid_bottom = gy + ROWS * (CELL + GAP)
+    # бросить надетое обратно в рюкзак — снять; оружие — убрать (голые руки)
+    drop_target(pygame.Rect(gx, gy, COLS * (CELL + GAP), ROWS * (CELL + GAP)), lambda pl: pl[0] in ("slot", "weapon"),
+                lambda pl: game.unequip(pl[1]) if pl[0] == "slot" else game.switch_weapon("melee"))
     info = f"Предметов: {len(visible)}" + (f" (показаны первые {COLS * ROWS})" if len(visible) > COLS * ROWS else "")
     surf.blit(font_tiny().render(info, True, COLOR_DIM), (gx, grid_bottom + 2))
     for i, hint in enumerate(("Клик — выбрать · двойной клик или E — использовать",
                               "Стрелки — выбор · Tab — вкладки · I или Esc — закрыть")):
-        surf.blit(font_tiny().render(hint, True, COLOR_DIM), (gx, box.bottom - 38 + i * 16))
+        surf.blit(font_tiny().render(hint, True, COLOR_DIM), (gx, box.bottom - 46 + i * 16))
 
     # ---- справа: карточка предмета (под курсором или выбранного)
     cx = gx + COLS * (CELL + GAP) + 10

@@ -1,0 +1,10 @@
+task created 42b7ed51-3c30-4e02-a1fc-5a37dbc7bb8d (@a-wide-empty-dialogue-box-frame)
+text_to_image · queued
+text_to_image · running · 42b7ed51
+text_to_image · running · 42b7ed51
+text_to_image · running · 42b7ed51
+text_to_image · success 100% · 42b7ed51
+✓ text_to_image · 42b7ed51-3c30-4e02-a1fc-5a37dbc7bb8d · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/windows/_dialog/tripo-out/a-wide-empty-dialogue-box-frame-42b7ed51
+{"task_id":"42b7ed51-3c30-4e02-a1fc-5a37dbc7bb8d","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/windows/_dialog/tripo-out/a-wide-empty-dialogue-box-frame-42b7ed51","files":["generated_image.png","preview.png"],"preview":"art_source/ui/windows/_dialog/tripo-out/a-wide-empty-dialogue-box-frame-42b7ed51/preview.png"}

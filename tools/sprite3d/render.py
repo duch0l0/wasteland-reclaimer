@@ -305,8 +305,9 @@ def load_model(path):
     # Импортёр glTF кладёт в сцену «форму кости» (шар) — служебная, в кадр и в замер не идёт.
     shapes = {pb.custom_shape for pb in arm.pose.bones if pb.custom_shape} if arm else set()
     for o in list(objs):
-        if o in shapes or (o.type == "MESH" and o.parent is None and arm and not o.modifiers
-                           and o.name.startswith("Icosphere")):
+        # служебные фигуры (шар, кубик у Черепана 06.12): простая сетка без скелета — не персонаж
+        if o in shapes or (o.type == "MESH" and arm and not o.modifiers and len(o.data.vertices) < 200
+                           and not any(m.type == "ARMATURE" for m in o.modifiers)):
             bpy.data.objects.remove(o, do_unlink=True)
             objs.remove(o)
     meshes = [o for o in objs if o.type == "MESH"]
@@ -320,7 +321,8 @@ def load_model(path):
     return objs, arm, meshes
 
 
-FIST_CLIPS = ("attack_melee", "punch")     # клипы, где кисть сжата (у скелета Tripo нет пальцев — 06.12)
+# кисть сжата, если движение — удар кулаком (у скелета Tripo нет пальцев — 06.12); пощёчина и толчок — ладонью
+FIST_MOVES = ("punch", "box")
 
 
 def fist_keys(ob, arm):
@@ -461,9 +463,11 @@ def main():
     if a.forward == "auto":
         a.forward = detect_forward(arm)
         print("перёд модели:", a.forward)
+    origin = {}                                # клип игры → имя исходного движения (кулак: FIST_MOVES)
     for spec in a.anim:
         name, path = spec.split("=", 1)
         path, _, clip = path.partition(":")   # донор.glb[:клип] — если в файле несколько движений
+        origin[name] = clip.split("@")[0] or name
         clip, _, span = clip.partition("@")    # клип@0.4-1.7 — только этот кусок (секунды от начала)
         span, _, target = span.partition(">")   # …~0.25,0.6>idle_armed — вход из стойки и возврат в неё
         span, _, blend = span.partition("~")
@@ -553,7 +557,8 @@ def main():
         if hand_prop:
             hand_prop.set(name)
         if arm:
-            set_fist(meshes, name in FIST_CLIPS)
+            src = origin.get(name, name)
+            set_fist(meshes, any(src.startswith(m) for m in FIST_MOVES))
         fx = gore.begin(name, tall) if gore else None
         armed = bool(prop and prop.match(name))
         if prop:

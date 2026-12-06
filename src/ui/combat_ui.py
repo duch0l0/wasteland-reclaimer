@@ -188,43 +188,58 @@ def speech_ms(text):
     return max(2400, min(7500, 1500 + 70 * len(text)))
 
 
-def draw_speech(surf, speech, cam, zoom=1, hint=False):
-    """Реплика облачком над головой персонажа: 2–3 строки, крупно, с тёмной каймой; hint — золотая кайма
-    (разговор, который стоит подслушать)."""
+def draw_speech(surf, speech, cam, zoom=1, hint=False, avoid=None):
+    """Реплика облачком над головой: тёмное стекло, имя говорящего сверху, 2–3 строки; хвостик
+    показывает на говорящего. hint — золотая кайма (разговор, который стоит подслушать).
+    avoid — прямоугольник (герой), который облачко старается не закрывать."""
     from .common import _font
-    font_small = _font(18)
+    from .hud import _f
+    font = _font(17)
     ent = speech["ent"]
     r = _z(visible_rect(ent, cam), zoom)
-    lines = wrap_text(font_small, speech["text"], 260)
-    rendered = [font_small.render(ln, True, (34, 26, 18)) for ln in lines]
-    lh = rendered[0].get_height() + 2
-    tw = max(t.get_width() for t in rendered)
-    box = pygame.Rect(0, 0, tw + 26, lh * len(rendered) + 14)
-    box.midbottom = (r.centerx, r.top - 16)
     sw, sh = surf.get_size()
     if r.right < 0 or r.left > sw or r.bottom < 0 or r.top > sh:
         return                       # говорящий вне экрана — облачко не «летит» за краем
+    lines = wrap_text(font, speech["text"], 270)
+    rendered = [font.render(ln, True, (238, 232, 220)) for ln in lines]
+    name = getattr(ent, "name", "") or ""
+    nt = _f(11, True).render(name[:1].upper() + name[1:], True, (240, 190, 90)) if name else None
+    lh = rendered[0].get_height() + 1
+    tw = max([t.get_width() for t in rendered] + [nt.get_width() if nt else 0])
+    head = 16 if nt else 0
+    box = pygame.Rect(0, 0, tw + 26, lh * len(rendered) + 14 + head)
+    box.midbottom = (r.centerx, r.top - 14)
     box.left = max(4, min(box.left, sw - box.w - 4))
-    below = box.top < 4              # над головой нет места (говорящий у верхнего края) — облачко под ним,
-    if below:                        # хвостик вверх: иначе его прижимает к краю и кажется, что говорит сосед
+    below = box.top < 4              # над головой нет места — облачко под говорящим, хвостик вверх
+    if below:
         box.top = r.bottom + 14
-    tx = max(16, min(box.w - 16, r.centerx - box.left))      # хвостик всегда показывает на говорящего
+    if avoid is not None and ent is not None and box.colliderect(avoid) and not avoid.colliderect(r):
+        for dx in (avoid.right + 8 - box.left, avoid.left - 8 - box.right):   # закрыло героя — в сторону
+            moved = box.move(dx, 0)
+            if 4 <= moved.left and moved.right <= sw - 4 and moved.left - 10 < r.centerx < moved.right + 10:
+                box = moved
+                break
+    tx = max(14, min(box.w - 14, r.centerx - box.left))      # хвостик всегда показывает на говорящего
     alpha = min(255, speech["t"] // 2)
     bubble = pygame.Surface((box.w, box.h + 11), pygame.SRCALPHA)
-    fill = (248, 240, 218, alpha)
-    border = (176, 128, 40, alpha) if hint or speech.get("hint") else (60, 45, 30, alpha)
-    oy = 11 if below else 0          # хвостик сверху — само облачко ниже на его высоту
-    pygame.draw.rect(bubble, fill, (0, oy, box.w, box.h), border_radius=10)
+    fill = (18, 16, 14, min(alpha, 230))
+    gold = hint or speech.get("hint")
+    border = (240, 190, 90, alpha) if gold else (255, 255, 255, min(alpha, 70))
+    oy = 11 if below else 0
+    pygame.draw.rect(bubble, fill, (0, oy, box.w, box.h), border_radius=9)
     if below:
-        tail = [(tx - 8, oy + 1), (tx, 0), (tx + 8, oy + 1)]
+        tail = [(tx - 7, oy + 1), (tx, 0), (tx + 7, oy + 1)]
     else:
-        tail = [(tx - 8, box.h - 1), (tx, box.h + 10), (tx + 8, box.h - 1)]
+        tail = [(tx - 7, box.h - 1), (tx, box.h + 10), (tx + 7, box.h - 1)]
     pygame.draw.polygon(bubble, fill, [tail[0], tail[2], tail[1]])
-    pygame.draw.rect(bubble, border, (0, oy, box.w, box.h), 2, border_radius=10)
-    pygame.draw.lines(bubble, border, False, tail, 2)
+    pygame.draw.rect(bubble, border, (0, oy, box.w, box.h), 1 + bool(gold), border_radius=9)
+    pygame.draw.lines(bubble, border, False, tail, 1 + bool(gold))
+    if nt:
+        nt.set_alpha(alpha)
+        bubble.blit(nt, (13, oy + 6))
     for i, t in enumerate(rendered):
         t.set_alpha(alpha)
-        bubble.blit(t, t.get_rect(midtop=(box.w // 2, oy + 7 + i * lh)))
+        bubble.blit(t, (13, oy + 6 + head + i * lh))
     surf.blit(bubble, (box.left, box.top - (oy and 11)))
 
 

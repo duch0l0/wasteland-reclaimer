@@ -3,6 +3,7 @@ import random
 
 import pygame
 
+
 from .. import settings as S
 from ..ui import hud, menus, combat_ui, cursor, inventory_ui, terminal_ui, journal_ui, slides_ui, loot_ui, menu_ui, ctx_ui, fishing_ui
 from ..ui.common import fonts, begin_frame, PANEL_H
@@ -148,26 +149,39 @@ class RenderMixin:
                 dk = min(int(dk), 78)         # ночной фон уже затемняет: виньетка поверх него — лёгкая
             combat_ui.draw_darkness(surf, (fx, fy - 30), dk)
         hint = self.cursor_hint()
-        cursor.draw_cursor_hint(surf, hint and (None, *hint[1:]), cam)
+        reach = (self.player.ap + self.player.free_steps) if combat.active else None
+        cursor.draw_cursor_hint(surf, hint and (None, *hint[1:]), cam, reach=reach)
         if surf is not screen:  # мир — на экран с масштабом; подписи дальше — в размер экрана
             view = pygame.Rect(0, 0, S.SCREEN_W, S.SCREEN_H - PANEL_H)
-            screen.blit(pygame.transform.smoothscale(surf, view.size), view)
+            dst = getattr(self, "_zoom_dst", None)
+            if dst is None or dst.get_size() != view.size:
+                dst = self._zoom_dst = pygame.Surface(view.size).convert()
+            pygame.transform.smoothscale(surf, view.size, dst)      # в готовый холст — без новой поверхности за кадр
+            screen.blit(dst, view)
         surf = screen
 
         if self.speech and (self.speech["ent"] in self.npcs or self.speech["ent"] is self.player
                             or self.speech["ent"] in party(self)
                             or (self.speech["ent"] in self.enemies and self.speech["ent"].alive)) \
                 and not self.hidden_by_roof(self.speech["ent"]):
-            combat_ui.draw_speech(surf, self.speech, cam, z)
+            from ..entities import visible_rect as _vr
+            combat_ui.draw_speech(surf, self.speech, cam, z,
+                                  avoid=None if self.speech["ent"] is self.player else combat_ui._z(_vr(self.player, cam), z))
         combat_ui.draw_health_bars(surf, self, cam, z)
         combat_ui.draw_role_badges(surf, self, cam, z)
-        if combat.active:
-            combat_ui.draw_combat_markers(surf, combat, cam, z)
         combat_ui.draw_floaters(surf, combat.floaters, cam, z)
         if self.action.active:
             self.action.draw_overlay(surf, cam, z)
+        from ..ui import overlay
+        from ..entities import visible_rect
+        hov = self.entity_at_screen(pygame.mouse.get_pos()) if not self.modal_open() else None
+        card = hov if hov in self.enemies and hov.alive and not getattr(hov, "hidden", False) else \
+            (combat.target if combat.active else None)
+        self._card_target = card
+        if card is not None and not self.modal_open():
+            overlay.target_card(surf, self, combat_ui._z(visible_rect(card, cam), z))
         if hint and hint[0]:
-            cursor.draw_cursor_hint(surf, (hint[0], hint[1], None, None), cam)
+            overlay.hint_card(surf, hint[0], hint[1], avoid=combat_ui._z(visible_rect(self.player, cam), z))
         self.minimap.draw(surf, self)
         hud.draw_panel(surf, self)
         if combat.active and combat.aim_menu:
@@ -185,13 +199,23 @@ class RenderMixin:
             frames = getattr(getattr(sp, "anim", None), "frames_by_action", {}) if sp is not None else {}
             if frames:
                 portrait = (frames.get("idle_down") or frames.get("walk_down") or [None])[0]
-            menus.draw_dialogue(surf, self.dialogue.current_node(), labels, name[:1].upper() + name[1:], portrait)
+            from ..ui import portraits
+            portrait = portraits.get(sp, self.loc.id) or portrait
+            hf = getattr(self.player.anim, "frames_by_action", {})
+            hero = portraits.hero() or ((hf.get("idle_down") or hf.get("walk_down") or [None])[0] if hf else None)
+            menus.draw_dialogue(surf, self.dialogue.current_node(), labels, name[:1].upper() + name[1:], portrait, hero)
         if self.craft_open:
             menus.draw_craft_menu(surf, self.inventory)
         if self.inv_open:
             inventory_ui.draw_inventory(surf, self)
+            from ..ui.common import draw_drag
+            draw_drag(surf)                       # перетаскиваемое — поверх окна и футера
         if self.trade:
-            menus.draw_trade(surf, self)
+            sp = next((n for n in getattr(self.loc, "npcs", []) if getattr(n, "npc_id", None) == self.trade["id"]),
+                      None) or self.dialogue_speaker
+            tf = getattr(getattr(sp, "anim", None), "frames_by_action", {}) if sp is not None else {}
+            from ..ui import portraits
+            menus.draw_trade(surf, self, portraits.get(sp, self.loc.id) or ((tf.get("idle_down") or tf.get("walk_down") or [None])[0] if tf else None))
         if self.loot:
             loot_ui.draw_loot(surf, self)
 

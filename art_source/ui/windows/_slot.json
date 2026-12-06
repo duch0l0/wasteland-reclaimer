@@ -1,0 +1,10 @@
+task created f216d7cf-c169-4173-ac6e-44b5badc7e4e (@a-single-small-square-empty-inve)
+text_to_image · queued
+text_to_image · running · f216d7cf
+text_to_image · running · f216d7cf
+text_to_image · running · f216d7cf
+text_to_image · success 100% · f216d7cf
+✓ text_to_image · f216d7cf-c169-4173-ac6e-44b5badc7e4e · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/windows/_slot/tripo-out/a-single-small-square-empty-inve-f216d7cf
+{"task_id":"f216d7cf-c169-4173-ac6e-44b5badc7e4e","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/windows/_slot/tripo-out/a-single-small-square-empty-inve-f216d7cf","files":["generated_image.png","preview.png"],"preview":"art_source/ui/windows/_slot/tripo-out/a-single-small-square-empty-inve-f216d7cf/preview.png"}

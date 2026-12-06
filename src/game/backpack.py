@@ -117,10 +117,8 @@ class BackpackMixin:
         gun = weapon_for_item(name)
         if gun:
             if self.player.weapon == gun:
-                return ("Убрать (взять лом)", lambda: self.switch_weapon("melee"))
+                return ("Убрать (голые руки)", lambda: self.switch_weapon("melee"))
             return ("Взять в руки", lambda: self.switch_weapon(gun))
-        if name in ("лом", "заточенный лом") and self.player.weapon != "melee":
-            return ("Взять в руки", lambda: self.switch_weapon("melee"))
         return None
 
     def inv_click(self, name):

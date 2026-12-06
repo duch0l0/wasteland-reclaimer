@@ -20,6 +20,7 @@ import pygame  # noqa: E402
 pygame.mouse.get_pos = lambda: (-50, -50)
 pygame.mouse.get_focused = lambda: True
 
+from src import settings as S  # noqa: E402
 from src.game import Game, saveload  # noqa: E402
 from src.combat import tile_of, rect_pos_for_tile  # noqa: E402
 
@@ -200,10 +201,30 @@ ok("melee" in played and "hit" in played and played.index("melee") < played.inde
 g.inventory.add("самопал")
 g.inventory.add("патроны", 3)
 g.switch_weapon("pistol")
+ok(g.player.mags.get("pistol", 0) == 0, "взятый в бою ствол не заряжен сам")
+g.player.ap, g.combat.busy_ms = 8, 0
+g.combat.turn_idx = g.combat.order.index(g.player)
+ok(g.combat.player_reload() and g.player.ap == 8 - S.AP_RELOAD and g.player.mags["pistol"] == 1
+   and g.inventory.count("патроны") == 2, f"перезарядка в бою: {S.AP_RELOAD} ОД, патрон из рюкзака в магазин")
 played.clear()
 g.player.ap = 8
 g.combat.attack(g.player, rat)
 ok(any(p in ("shot", "shot_pipe") for p in played), f"выстрел: {played[:2]}")
+ok(g.player.mags["pistol"] == 0 and g.inventory.count("патроны") == 2, "выстрел берёт патрон из магазина, не из рюкзака")
+g.combat.busy_ms = 0
+ok(not g.combat.can_attack(g.player, rat)[0] and "магазин пуст" in g.combat.can_attack(g.player, rat)[1], "пустой магазин — не выстрелить")
+ap0 = g.player.ap
+g.combat.player_attack(0)
+ok(g.player.mags["pistol"] == 1 and g.player.ap == ap0 - S.AP_RELOAD, "спуск с пустым магазином — перезарядка")
+from src import magazine as MAG
+g.inventory.add("автомат"); g.inventory.add("патроны", 50)
+g.player.weapon = "assault"; MAG.reload(g); g.player.skills["guns"] = 90
+full = g.combat.profile(g.player)
+g.player.fire_mode = "single"; one = g.combat.profile(g.player)
+from src.weapons import shortfall
+ok(full["burst"] == (1 if shortfall(g.player, "assault") else 3) and not full["aim"] and one["burst"] == 1 and one["aim"] and one["ap"] == full["ap"] - 1,
+   "автомат: одиночный на 1 ОД дешевле и с прицелом, очередь — 3 пули без прицела")
+ok(MAG.modes("minigun") == ("burst",) and MAG.modes("pistol10") == ("single",), "миниган только очередью, пистолет только одиночным")
 fr(g, 20)
 
 print(f"не прошло: {len(failed)}")

@@ -136,6 +136,7 @@ def workers(level, location):
         NPC_NAMES[nid] = card["name"]
         worker = NPC((tile[0]*T, tile[1]*T), npc_animations(nid, location, card.get("art_id", key)), nid, card["name"])
         worker.work_pose = image, anchor
+        worker.art_id = card.get("art_id", key)   # портрет окна диалога (ui/portraits.py)
         yield worker
 
 
@@ -231,6 +232,7 @@ def populate(loc, loc_id=None):
             art_id = "stray"
         npc = NPC((t[0] * T, t[1] * T), npc_animations(nid, loc_id, art_id), npc_id=nid, name=p["name"])
         npc.stroll = p["stroll"]
+        npc.art_id = art_id
         loc.npcs.append(npc)
         loc.npcs_all.append(npc)
         count += 1

@@ -5,6 +5,8 @@ import random
 
 import pygame
 
+from ..weapons import available
+
 MOVE_KEYS = (pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d,
              pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT)
 
@@ -233,6 +235,8 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
         if self.menu:  # пауза: мир стоит
             return
         self.play_ms += dt_ms
+        if self.player.weapon != "melee" and self.player.weapon not in available(self.inventory):
+            self.player.weapon = "melee"     # оружие ушло из рюкзака (лом сломан о дверь, продано) — кулаки
         if self.slides:
             self.update_slides(dt_ms)
             return

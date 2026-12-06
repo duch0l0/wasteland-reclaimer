@@ -17,65 +17,108 @@ def _clickable_block(surf, rect, key):
     return hover
 
 
-PORTRAIT = 132   # рамка портрета собеседника слева в окне диалога
+PORTRAIT = 176   # портрет собеседника слева в окне диалога
+HERO_PORTRAIT = 96
+_PORTRAITS = {}
 
 
-def _portrait(frame):
-    """Собеседник крупно, как «говорящая голова» Fallout: кадр стоя лицом к герою,
-    увеличенный без сглаживания, на тёмном фоне с тёплой подсветкой снизу."""
-    img = pygame.Surface((PORTRAIT, PORTRAIT))
-    img.fill((22, 18, 15))
-    for i in range(PORTRAIT // 2, 0, -6):   # тёплое пятно света за фигурой
-        k = 1 - i / (PORTRAIT / 2)
-        pygame.draw.circle(img, (int(22 + 50 * k), int(18 + 36 * k), int(15 + 20 * k)),
-                           (PORTRAIT // 2, PORTRAIT - 26), i)
-    r = frame.get_bounding_rect(min_alpha=10)
-    if r.w and r.h and r.h > r.w:   # человек — по пояс: верхние две трети фигуры
-        r.h = max(8, int(r.h * 0.66))
-    fig = frame.subsurface(r) if r.w and r.h else frame
-    k = min((PORTRAIT - 10) / fig.get_height(), (PORTRAIT - 10) / fig.get_width(), 4)
-    big = pygame.transform.scale(fig, (max(1, int(fig.get_width() * k)), max(1, int(fig.get_height() * k))))
-    img.blit(big, big.get_rect(midbottom=(PORTRAIT // 2, PORTRAIT)))
+def _portrait(frame, size=PORTRAIT, dim=False):
+    """Собеседник крупно, как «говорящая голова»: по пояс, на тёмном фоне с тёплым светом сзади."""
+    key = (id(frame), size, dim)
+    if key in _PORTRAITS:
+        return _PORTRAITS[key]
+    img = pygame.Surface((size, size), pygame.SRCALPHA)
+    img.fill((20, 17, 14, 255))
+    for i in range(size // 2 + 10, 0, -4):   # тёплое пятно света за фигурой
+        k = 1 - i / (size / 2 + 10)
+        pygame.draw.circle(img, (int(20 + 70 * k), int(17 + 46 * k), int(14 + 22 * k)), (size // 2, int(size * 0.62)), i)
+    from . import portraits
+    if portraits.is_full(frame):     # готовый портрет из 3D-модели — целиком
+        img.blit(pygame.transform.smoothscale(frame, (size, size)), (0, 0))
+    else:
+        r = frame.get_bounding_rect(min_alpha=10)
+        if r.w and r.h and r.h > r.w:   # человек — по пояс: верхние ~60% фигуры
+            r.h = max(8, int(r.h * 0.6))
+        fig = frame.subsurface(r) if r.w and r.h else frame
+        k = min((size - 8) / fig.get_width(), (size * 1.02) / fig.get_height(), 6)
+        big = pygame.transform.smoothscale(fig, (max(1, int(fig.get_width() * k)), max(1, int(fig.get_height() * k))))
+        img.blit(big, big.get_rect(midbottom=(size // 2, size)))
+    shade = pygame.Surface((size, size), pygame.SRCALPHA)     # виньетка по краям
+    for i in range(10):
+        pygame.draw.rect(shade, (0, 0, 0, 22 - 2 * i), shade.get_rect().inflate(-i * 2, -i * 2), 2)
+    img.blit(shade, (0, 0))
+    if dim:
+        img.fill((150, 150, 150, 255), special_flags=pygame.BLEND_RGBA_MULT)
+    if len(_PORTRAITS) > 40:
+        _PORTRAITS.clear()
+    _PORTRAITS[key] = img
     return img
 
 
-def draw_dialogue(surf, node, option_labels, speaker_name, portrait=None):
-    """portrait — кадр собеседника (стоя лицом вниз) или None."""
-    font, font_small = fonts()
-    line_h = 20
+def draw_dialogue(surf, node, option_labels, speaker_name, portrait=None, hero=None):
+    """portrait — кадр собеседника (стоя лицом вниз) или None; hero — кадр героя (портрет поменьше справа)."""
+    from . import skin
+    from .hud import _f, TXT, MUTE, ACC
+    from .overlay import keycap
+    body, opt_f, name_f = _f(16), _f(15), _f(18, True)
+    line_h = 21
     box_w = S.SCREEN_W - 80
-    pad = PORTRAIT + 28 if portrait is not None else 16     # текст — правее портрета
-    text_lines = wrap_text(font_small, node.get("text", ""), box_w - pad - 16)
-    opt_lines = [wrap_text(font_small, f"[{i + 1}] {label}", box_w - pad - 16) for i, label in enumerate(option_labels)]
-    n_opt_lines = sum(len(l) for l in opt_lines) if option_labels else 1
-    box_h = 44 + len(text_lines) * line_h + 8 + n_opt_lines * line_h + 12
+    pad = PORTRAIT + 36 if portrait is not None else 20
+    right = HERO_PORTRAIT + 30 if hero is not None else 16
+    text = node.get("text", "")
+    if text.startswith(speaker_name + ":"):       # имя и так в заголовке
+        text = text[len(speaker_name) + 1:].lstrip()
+    text_lines = wrap_text(body, text, box_w - pad - right - 10)
+    opt_lines = [wrap_text(opt_f, label, box_w - pad - right - 44) for label in option_labels]
+    n_opt = sum(len(l) for l in opt_lines) if option_labels else 1
+    box_h = 46 + len(text_lines) * line_h + 14 + n_opt * line_h + len(opt_lines) * 4 + 16
     if portrait is not None:
-        box_h = max(box_h, PORTRAIT + 28)
-
-    box = pygame.Rect(40, S.SCREEN_H - PANEL_H - box_h - 8, box_w, box_h)
+        box_h = max(box_h, PORTRAIT + 34)
+    box = pygame.Rect(40, S.SCREEN_H - PANEL_H - box_h - 14, box_w, box_h)
     panel(surf, box, 235)
     if portrait is not None:
         pr = pygame.Rect(box.x + 14, box.y + 14, PORTRAIT, PORTRAIT)
         surf.blit(_portrait(portrait), pr)
-        pygame.draw.rect(surf, (120, 100, 70), pr.inflate(4, 4), 2)
-    surf.blit(font.render(speaker_name, True, COLOR_TITLE), (box.x + pad, box.y + 10))
-
-    y = box.y + 40
+        _frame_portrait(surf, pr)
+    if hero is not None:
+        hr = pygame.Rect(box.right - HERO_PORTRAIT - 16, box.bottom - HERO_PORTRAIT - 16, HERO_PORTRAIT, HERO_PORTRAIT)
+        surf.blit(_portrait(hero, HERO_PORTRAIT, dim=True), hr)
+        _frame_portrait(surf, hr)
+    surf.blit(name_f.render(speaker_name, True, ACC), (box.x + pad, box.y + 10))
+    y = box.y + 42
     for line in text_lines:
-        surf.blit(font_small.render(line, True, S.COLOR_TEXT), (box.x + pad, y))
+        surf.blit(body.render(line, True, TXT), (box.x + pad, y))
         y += line_h
     y += 8
+    pygame.draw.line(surf, (120, 100, 70), (box.x + pad, y), (box.right - right - 10, y), 1)
+    y += 8
     for i, lines in enumerate(opt_lines):
-        hover = _clickable_block(surf, pygame.Rect(box.x + pad - 6, y - 1, box.w - pad - 4, len(lines) * line_h),
-                                 digit_key(i))
+        row = pygame.Rect(box.x + pad - 8, y - 2, box.w - pad - right - 2, len(lines) * line_h + 4)
+        hover = hotspot(row, digit_key(i))
+        if hover:
+            g = pygame.Surface(row.size, pygame.SRCALPHA)
+            pygame.draw.rect(g, (240, 190, 90, 45), g.get_rect(), border_radius=4)
+            surf.blit(g, row.topleft)
+        col = ACC if hover else (226, 216, 196)
+        keycap(surf, box.x + pad, y + 2, str(i + 1) if i < 9 else "0", ACC if hover else MUTE)
         for j, line in enumerate(lines):
-            color = COLOR_HOVER if hover else (220, 210, 190)
-            surf.blit(font_small.render(line, True, color), (box.x + pad + (0 if j == 0 else 24), y))
+            surf.blit(opt_f.render(line, True, col), (box.x + pad + 26, y))
             y += line_h
+        y += 4
     if not option_labels:
-        hover = _clickable_block(surf, pygame.Rect(box.x + pad - 6, y - 1, 260, line_h), pygame.K_SPACE)
-        surf.blit(font_small.render("[любая клавиша или клик — закрыть]", True,
-                                    COLOR_HOVER if hover else (160, 150, 130)), (box.x + pad, y))
+        row = pygame.Rect(box.x + pad - 8, y - 2, 300, line_h + 4)
+        hover = hotspot(row, pygame.K_SPACE)
+        surf.blit(opt_f.render("любая клавиша или клик — закрыть", True, ACC if hover else MUTE), (box.x + pad, y))
+
+
+def _frame_portrait(surf, r):
+    """Медная рамка вокруг портрета (кольцо из нарисованной ячейки)."""
+    from . import skin
+    img = skin.nine(skin.SLOT, r.inflate(14, 14).size, center=False)
+    if img is not None:
+        surf.blit(img, r.inflate(14, 14).topleft)
+    else:
+        pygame.draw.rect(surf, (120, 100, 70), r.inflate(4, 4), 2)
 
 
 def draw_craft_menu(surf, inventory):
@@ -108,38 +151,114 @@ def draw_craft_menu(surf, inventory):
         y += 6
 
 
-def draw_trade(surf, game):
-    font, font_small = fonts()
+def draw_trade(surf, game, portrait=None):
+    """Лавка: слева торговец (портрет, касса), справа товар строками — иконка, цена, наличие;
+    внизу — описание товара под курсором. portrait — кадр торговца (стоя лицом вниз) или None."""
+    from . import skin
+    from .. import loader
+    from .hud import _f, _fit, TXT, MUTE, ACC, BAD, GOOD
+    from .overlay import keycap
     tr = game.traders[game.trade["id"]]
     buying = game.trade["tab"] == "buy"
-    box = centered_box(640, 400)
-    panel(surf, box, 245)
-    surf.blit(font.render(f"Торговля: {tr['name']}", True, COLOR_TITLE), (box.x + 16, box.y + 12))
+    box = pygame.Rect(0, 0, 900, 470)
+    box.center = (S.SCREEN_W // 2, (S.SCREEN_H - PANEL_H) // 2)
+    panel(surf, box, 240)
     close_button(surf, box)
-    # вкладки: активная не кликается, соседняя — переключает (Tab)
-    for i, (label, tab) in enumerate((("Купить", "buy"), ("Продать", "sell"))):
-        button(surf, (box.right - 230 + i * 96, box.y + 10, 90, 24), label.upper() if tab == game.trade["tab"] else label,
-               pygame.K_TAB, enabled=tab != game.trade["tab"])
-    money = f"Ваши крышки: {game.inventory.count('крышки')}   ·   у торговца: {tr['cash']}"
+    caps = loader.item_icon("крышки", (18, 18), halo=False)
+    # ---- слева: торговец
+    lx = box.x + 18
+    pr = pygame.Rect(lx, box.y + 18, PORTRAIT, PORTRAIT)
+    if portrait is not None:
+        surf.blit(_portrait(portrait), pr)
+    else:
+        pygame.draw.rect(surf, (20, 17, 14), pr)
+    _frame_portrait(surf, pr)
+    y = pr.bottom + 14
+    surf.blit(_f(18, True).render(_fit(_f(18, True), tr["name"], PORTRAIT + 10), True, ACC), (lx, y))
+    y += 26
+    surf.blit(_f(12).render("касса торговца", True, MUTE), (lx, y))
+    surf.blit(caps, (lx, y + 18))
+    surf.blit(_f(16, True).render(str(tr["cash"]), True, TXT), (lx + 24, y + 17))
+    y += 50
+    surf.blit(_f(12).render("ваши крышки", True, MUTE), (lx, y))
+    surf.blit(caps, (lx, y + 18))
+    surf.blit(_f(16, True).render(str(game.inventory.count("крышки")), True, TXT), (lx + 24, y + 17))
+    y += 48
+    notes = []
     if game.player.perk_rank("silver_tongue"):
-        money += "   ·   [Красноречие] −20%"
-    surf.blit(font_small.render(money, True, S.COLOR_TEXT), (box.x + 16, box.y + 44))
-
-    y = box.y + 80
-    rows = game.trade_rows()[:10]
+        notes.append("Красноречие: −20%")
+    for n in notes:
+        surf.blit(_f(12).render(n, True, GOOD), (lx, y))
+        y += 18
+    # ---- справа: вкладки и товар
+    rx = lx + PORTRAIT + 26
+    rw = box.right - 30 - rx
+    pygame.draw.line(surf, (110, 92, 66), (rx - 13, box.y + 18), (rx - 13, box.bottom - 18), 1)
+    for i, (label, tab) in enumerate((("Купить", "buy"), ("Продать", "sell"))):
+        tr_rect = pygame.Rect(rx + i * 132, box.y + 16, 124, 30)
+        active = tab == game.trade["tab"]
+        hover = hotspot(tr_rect, pygame.K_TAB) if not active else False
+        g = pygame.Surface(tr_rect.size, pygame.SRCALPHA)
+        pygame.draw.rect(g, (240, 190, 90, 60 if active else 30 if hover else 0), g.get_rect(), border_radius=5)
+        surf.blit(g, tr_rect.topleft)
+        pygame.draw.rect(surf, ACC if active or hover else (110, 92, 66), tr_rect, 1, border_radius=5)
+        t = _f(15, True).render(label, True, ACC if active else TXT if hover else MUTE)
+        surf.blit(t, t.get_rect(center=tr_rect.center))
+    hint = _f(11).render("Tab — переключить", True, MUTE)
+    surf.blit(hint, (rx + 272, box.y + 24))
+    head_y = box.y + 58
+    hf = _f(11)
+    surf.blit(hf.render("ТОВАР" if buying else "ВАШЕ", True, MUTE), (rx + 66, head_y))
+    surf.blit(hf.render("в наличии", True, MUTE), (rx + rw - 210, head_y))
+    surf.blit(hf.render("цена" if buying else "дадут", True, MUTE), (rx + rw - 70, head_y))
+    y = head_y + 18
+    all_rows = game.trade_rows()
+    off = max(0, min(game.trade.get("off", 0), max(0, len(all_rows) - 10)))
+    rows = all_rows[off:off + 10]
+    row_h = 30
+    hovered = None
+    nf = _f(15)
     for i, (name, qty, price, have) in enumerate(rows):
         afford = game.inventory.has("крышки", price) if buying else tr["cash"] >= price
-        verb = "за" if buying else "получите"
-        lot = f" ×{qty}" if qty > 1 else ""
-        hover = _clickable_block(surf, pygame.Rect(box.x + 10, y - 2, box.w - 20, 22), digit_key(i))
-        text = f"[{(i + 1) % 10}] {name}{lot} — {verb} {price} кр.   (есть: {have})"
-        color = COLOR_HOVER if hover else COLOR_OK if afford else COLOR_BAD
-        surf.blit(font_small.render(text, True, color), (box.x + 16, y))
-        y += 24
+        row = pygame.Rect(rx, y, rw, row_h - 2)
+        hover = hotspot(row, digit_key(i))
+        if hover:
+            hovered = name
+        g = pygame.Surface(row.size, pygame.SRCALPHA)
+        g.fill((240, 190, 90, 40) if hover else (0, 0, 0, 45 if i % 2 else 0))
+        surf.blit(g, row.topleft)
+        keycap(surf, rx + 6, y + 6, str((i + 1) % 10), ACC if hover else MUTE)
+        cell = pygame.Rect(rx + 30, y, row_h - 2, row_h - 2)
+        skin.slot(surf, cell, dim=True)
+        ic = loader.item_icon(name, (22, 22), halo=False)
+        surf.blit(ic, ic.get_rect(center=cell.center))
+        label = name[:1].upper() + name[1:] + (f"  ×{qty}" if qty > 1 else "")
+        col = ACC if hover else TXT if afford else (150, 140, 125)
+        surf.blit(nf.render(_fit(nf, label, rw - 330), True, col), (rx + 66, y + 5))
+        surf.blit(_f(13).render(str(have), True, MUTE), (rx + rw - 210, y + 7))
+        pc = (GOOD if not buying else TXT) if afford else BAD
+        pt = _f(15, True).render(str(price), True, pc)
+        surf.blit(caps, (rx + rw - 70, y + 6))
+        surf.blit(pt, (rx + rw - 48, y + 5))
+        y += row_h
     if not rows:
-        surf.blit(font_small.render("Нечего " + ("купить." if buying else "продать."), True, COLOR_DIM), (box.x + 16, y))
-    surf.blit(font_small.render("Клик или цифра — сделка · Tab — купить/продать · Esc — выход", True, COLOR_DIM),
-              (box.x + 16, box.bottom - 28))
+        surf.blit(nf.render("Нечего " + ("купить." if buying else "продать."), True, MUTE), (rx + 66, y + 6))
+    if len(all_rows) > 10:              # полоса прокрутки справа от списка
+        track = pygame.Rect(rx + rw + 4, head_y + 18, 4, 10 * row_h - 2)
+        pygame.draw.rect(surf, (60, 52, 42), track, border_radius=2)
+        th = max(16, track.h * 10 // len(all_rows))
+        ty = track.y + (track.h - th) * off // max(1, len(all_rows) - 10)
+        pygame.draw.rect(surf, ACC, (track.x, ty, 4, th), border_radius=2)
+        more = f"{off + 1}–{off + len(rows)} из {len(all_rows)} · колесо или ↑↓ — листать"
+        surf.blit(_f(11).render(more, True, MUTE), (rx + rw - _f(11).size(more)[0], box.bottom - 30))
+    # ---- описание товара под курсором
+    desc_r = pygame.Rect(rx, box.bottom - 70, rw, 52)
+    pygame.draw.line(surf, (110, 92, 66), (rx, desc_r.y - 6), (rx + rw, desc_r.y - 6), 1)
+    if hovered:
+        d = items.ITEMS.get(hovered, {}).get("desc", "") or "—"
+        for k, line in enumerate(wrap_text(_f(13), d, rw)[:2]):
+            surf.blit(_f(13).render(line, True, (205, 195, 175)), (rx, desc_r.y + k * 18))
+    surf.blit(_f(11).render("Клик или цифра — сделка  ·  Esc — выход", True, MUTE), (rx, box.bottom - 30))
 
 
 def draw_perk_menu(surf, choices, player):

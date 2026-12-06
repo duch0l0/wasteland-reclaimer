@@ -77,7 +77,7 @@ OWN_ONLY = {"idle"}
 SPANS = {"slash": "1.0-2.3~0.25,0.6>{stance}",
          "idle": "0-3.5~0,0.6>idle",   # стойка Tripo 15 с: первые 3.5 с, конец сводится к началу — петля
          "box": "0.8-1.9~0.25,0.5>{stance}"}  # боксёрская связка: стойка → выпад прямым → назад
-CONTACT = {"slash": 2.05, "box": 1.45, "slap": .35, "shove": .32, "cane": .34}      # миг удара в клипе Tripo, с (движок отсчитывает попадание от начала куска)
+CONTACT = {"slash": 2.05, "box": 1.45, "punch": .31, "slap": .35, "shove": .32, "cane": .34}      # миг удара в клипе Tripo, с (движок отсчитывает попадание от начала куска)
 
 
 def glb_clips(path):
@@ -88,7 +88,7 @@ def glb_clips(path):
 # Телосложение жителя ("body" в cast, решение автора 05.12): от него донор движений Tripo
 # (_lib/donor/<body>/, кого нет — берут у худого мужчины Рида: donor/man) и удар без оружия.
 BODIES = ("man", "heavy", "woman", "old", "child")
-UNARMED = {"man": ["box"], "heavy": ["shove", "box"], "woman": ["slap", "shove"],     # первый — основной
+UNARMED = {"man": ["punch", "box"], "heavy": ["shove", "punch"], "woman": ["slap", "shove"],     # первый — основной
            "old": ["cane"], "child": ["shove"]}
 OLD_PROP = "cane"     # старик бьёт клюкой: она же у него в руке
 
@@ -144,7 +144,7 @@ def plan(city, key, spec):
     home = ROOT / "art_source" / "3d" / city / key
     own = home / "anim"
     lib = [(LIB / "deaths.glb", [d for d in DEATHS if not d.endswith("_burst")] +
-            ["attack_melee", "attack_ranged", "hit", "hit_heavy", "dodge", "slap", "shove", "cane"]),
+            ["attack_melee", "attack_ranged", "hit", "hit_heavy", "dodge", "punch", "slap", "shove", "cane"]),
            (LIB / "fidgets.glb",
            ["fidget_" + f for f in FIDGET_FRAMES] + ["fidget_" + f + "_l" for f in FIDGET_FRAMES]),
            (LIB / "mannequin.glb", ["idle", "walk"])]
@@ -174,7 +174,7 @@ def plan(city, key, spec):
 
     for clip, (count, loop, sources) in CLIPS.items():
         if clip == "attack_melee" and not weapon:
-            sources = (["cane"] if cane else UNARMED.get(body, ["box"])) + sources   # без оружия — по телосложению (не рубит сверху)
+            sources = (["cane"] if cane else UNARMED.get(body, ["punch"])) + sources   # без оружия — по телосложению (не рубит сверху)
         if (spec.get("unarmed") or simple) and clip == "attack_ranged":
             continue
         if spec.get("unarmed") and clip.startswith("attack"):

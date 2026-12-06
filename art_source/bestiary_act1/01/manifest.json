@@ -1,0 +1,362 @@
+{
+  "rat": {
+    "name": "Крысюк",
+    "boss": false,
+    "cell": [
+      654,
+      528
+    ],
+    "anchor": [
+      327,
+      516
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "radroach": {
+    "name": "Радтаракан",
+    "boss": false,
+    "cell": [
+      660,
+      500
+    ],
+    "anchor": [
+      330,
+      488
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "mutant": {
+    "name": "Мутант-падальщик",
+    "boss": false,
+    "cell": [
+      439,
+      698
+    ],
+    "anchor": [
+      219,
+      686
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "beetle": {
+    "name": "Панцирный жук",
+    "boss": false,
+    "cell": [
+      615,
+      522
+    ],
+    "anchor": [
+      307,
+      510
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "ratman": {
+    "name": "Крысолюд",
+    "boss": false,
+    "cell": [
+      544,
+      651
+    ],
+    "anchor": [
+      272,
+      639
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "ratman_spitter": {
+    "name": "Крысолюд-плевун",
+    "boss": false,
+    "cell": [
+      621,
+      636
+    ],
+    "anchor": [
+      310,
+      624
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "ratman_boss": {
+    "name": "Вожак крысолюдов",
+    "boss": true,
+    "cell": [
+      605,
+      654
+    ],
+    "anchor": [
+      302,
+      642
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "school_bot": {
+    "name": "Мисс Указка",
+    "boss": true,
+    "cell": [
+      487,
+      664
+    ],
+    "anchor": [
+      243,
+      652
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "raider": {
+    "name": "Рейдер",
+    "boss": false,
+    "cell": [
+      454,
+      665
+    ],
+    "anchor": [
+      227,
+      653
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "gang": {
+    "name": "Бандит",
+    "boss": false,
+    "cell": [
+      252,
+      672
+    ],
+    "anchor": [
+      126,
+      660
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "gas_firebug": {
+    "name": "Бензо-поджигатель",
+    "boss": false,
+    "cell": [
+      287,
+      686
+    ],
+    "anchor": [
+      143,
+      674
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "raider_dog": {
+    "name": "Цепной пёс",
+    "boss": false,
+    "cell": [
+      616,
+      637
+    ],
+    "anchor": [
+      308,
+      625
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "boss": {
+    "name": "Шрам",
+    "boss": true,
+    "cell": [
+      454,
+      669
+    ],
+    "anchor": [
+      227,
+      657
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "cultist": {
+    "name": "Послушник",
+    "boss": false,
+    "cell": [
+      316,
+      643
+    ],
+    "anchor": [
+      158,
+      631
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "cult_guard": {
+    "name": "Страж Единства",
+    "boss": false,
+    "cell": [
+      625,
+      691
+    ],
+    "anchor": [
+      312,
+      679
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "ascended": {
+    "name": "Вознесённый",
+    "boss": false,
+    "cell": [
+      478,
+      653
+    ],
+    "anchor": [
+      239,
+      641
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "grey_netter": {
+    "name": "Серый ловчий",
+    "boss": false,
+    "cell": [
+      492,
+      654
+    ],
+    "anchor": [
+      246,
+      642
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "grey_archer": {
+    "name": "Серый лучник",
+    "boss": false,
+    "cell": [
+      306,
+      668
+    ],
+    "anchor": [
+      153,
+      656
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "crypt_keeper": {
+    "name": "Смотритель купели",
+    "boss": true,
+    "cell": [
+      346,
+      675
+    ],
+    "anchor": [
+      173,
+      663
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "robot_guard": {
+    "name": "Охранный робот",
+    "boss": false,
+    "cell": [
+      618,
+      650
+    ],
+    "anchor": [
+      309,
+      638
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  }
+}

@@ -49,7 +49,8 @@
         "taste"
       ],
       "format": "painted_clips",
-      "body": "heavy"
+      "body": "heavy",
+      "tier": "full"
     },
     "lenny": {
       "name": "Лен",

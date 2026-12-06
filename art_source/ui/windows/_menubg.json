@@ -1,0 +1,10 @@
+task created 5ec5683e-e6fe-43ab-b323-b6b42c44b349 (@a-cinematic-wide-landscape-paint)
+text_to_image · queued
+text_to_image · running · 5ec5683e
+text_to_image · running · 5ec5683e
+text_to_image · running · 5ec5683e
+text_to_image · success 100% · 5ec5683e
+✓ text_to_image · 5ec5683e-e6fe-43ab-b323-b6b42c44b349 · 15 credits
+downloading artifacts…
+✓ artifacts saved to art_source/ui/windows/_menubg/tripo-out/a-cinematic-wide-landscape-paint-5ec5683e
+{"task_id":"5ec5683e-e6fe-43ab-b323-b6b42c44b349","type":"text_to_image","status":"success","credits_consumed":15,"output_dir":"art_source/ui/windows/_menubg/tripo-out/a-cinematic-wide-landscape-paint-5ec5683e","files":["generated_image.png","preview.png"],"preview":"art_source/ui/windows/_menubg/tripo-out/a-cinematic-wide-landscape-paint-5ec5683e/preview.png"}

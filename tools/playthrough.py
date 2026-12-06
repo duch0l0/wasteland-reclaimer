@@ -814,7 +814,7 @@ class Bot:
         if check_ammo and ammo and g.inventory.count(ammo) < 15 * burst:   # мало патронов — очередями не сорить
             burst = 1
         base = p.base_damage + max(0, (p.melee_skill - 60) // 10) + 3 * p.perk_rank("heavy_hand")
-        sharp = 3 if wid == "melee" and g.inventory.has("заточенный лом") else 0
+        sharp = 2 if wid == "crowbar" and g.inventory.has("заточенный лом") else 0
         dmg = (base + w.get("damage", 0) + sharp) if not w["ranged"] else (w.get("damage", 0) or 23)
         dmg = max(1, dmg - int(armor * (1 - w.get("pierce", 0))))
         hit = max(0.05, min(0.95, (skill_of(p, wid) - 2 * short - 25) / 100))
@@ -951,6 +951,13 @@ class Bot:
                     continue
                 if not c.can_attack(p, left[0])[0] and c.can_attack(p, left[0])[1] == "нет патронов":
                     self.best_weapon()            # кончились патроны — за лом
+                if not c.can_attack(p, left[0])[0] and c.can_attack(p, left[0])[1] == "магазин пуст":
+                    if p.ap >= S.AP_RELOAD and c.player_reload():   # как игрок: E — перезарядка
+                        self.fr(1)
+                        continue
+                    c.end_turn()                  # на перезарядку не хватает ОД — в следующий ход
+                    self.fr(1)
+                    continue
                 here = tile_of(p)
                 first = {"medic": 0, "sniper": 1, "commander": 2, "gunner": 3, "grenadier": 4}   # как игрок: сначала «мозги» отряда
                 t = min(left, key=lambda e: (not c.can_attack(p, e)[0], first.get(getattr(e, "role", None), 9),

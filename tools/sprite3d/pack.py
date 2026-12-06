@@ -13,6 +13,11 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from grade import grade  # noqa: E402  цветокоррекция под рисованный стиль
+
+GRADE_MTIME = (Path(__file__).resolve().parent / "grade.py").stat().st_mtime   # поменяли коррекцию — перепаковать
+
 CELL = 179
 DIRECTIONS = ("down", "se", "right", "ne", "up", "nw", "left", "sw")
 MIRROR = {"left": "right", "sw": "se", "nw": "ne"}  # если левые не рендерили — зеркалим
@@ -22,7 +27,7 @@ def load_cell(path):
     im = Image.open(path).convert("RGBA")
     if im.size != (CELL, CELL):
         im = im.resize((CELL, CELL), Image.LANCZOS)
-    return im
+    return grade(im)
 
 
 def pack(frames_dir, out_dir, actor, alpha_floor=6):
@@ -37,7 +42,7 @@ def pack(frames_dir, out_dir, actor, alpha_floor=6):
     for clip_dir in sorted(p for p in frames_dir.iterdir()
                            if p.is_dir() and not p.name.startswith("_")):  # meta.json, _pieces — не клипы
         sheet = out_dir / f"{actor}_{clip_dir.name}.webp"
-        newest = max((f.stat().st_mtime for f in clip_dir.rglob("*.png")), default=0)
+        newest = max([GRADE_MTIME] + [f.stat().st_mtime for f in clip_dir.rglob("*.png")])
         if clip_dir.name in old and sheet.exists() and sheet.stat().st_mtime > newest:
             layout[clip_dir.name] = old[clip_dir.name]
         else:

@@ -72,6 +72,7 @@ HP_REGEN_MS = 1500  # вне боя: +1 HP раз в столько мс (в Fal
 AP_MOVE = 1       # шаг на соседнюю клетку
 AP_ATTACK = 3     # обычный удар
 AP_AIMED = 4      # прицельный удар
+AP_RELOAD = 2     # перезарядка в бою
 AP_CRAFT = 4      # использовать/скрафтить предмет в бою
 BASE_CRIT_CHANCE = 5
 HIT_CHANCE_MIN, HIT_CHANCE_MAX = 5, 95

@@ -131,9 +131,11 @@ e = dummy(3)
 e.hp = 999
 c.active = True
 p.ap = 10
-before = g.inventory.count("патроны")
+from src import magazine as MAG
+MAG.reload(g)
+before, spare0 = MAG.loaded(p), g.inventory.count("патроны")
 c.attack(p, e, part_idx=1)
-ok(before - g.inventory.count("патроны") == 3, "очередь съела три патрона")
+ok(before - MAG.loaded(p) == 3 and g.inventory.count("патроны") == spare0, "очередь съела три патрона из магазина")
 c.active = False
 
 # ------------------------------------------------------------ баланс: голем

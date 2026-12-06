@@ -43,3 +43,8 @@ docs/previews/sprite3d_v2/
 .tripo/
 .hermes_tasks/
 art_source/3d/**/views_v1/*.glb
+
+# 3D: испорченные модели Tripo (06.12) и сырые рендеры портретов — пересоздаются portraits.py
+art_source/3d/*/*/_bad/
+art_source/3d/*/*/portrait.png
+art_source/ui/**/tripo-out/

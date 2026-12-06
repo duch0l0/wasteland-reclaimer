@@ -85,7 +85,7 @@ class SaveMixin:
             "player": {"pos": list(p.rect.topleft), "hp": p.hp, "max_hp": p.max_hp, "base_ap": p.base_ap,
                        "ac": p.ac, "base_damage": p.base_damage, "level": p.level_sys.level,
                        "xp": p.level_sys.xp, "perks": p.perks, "pending_perks": p.pending_perks,
-                       "weapon": p.weapon, "equipment": p.equipment, "dir": p.anim.direction,
+                       "weapon": p.weapon, "mags": p.mags, "fire_mode": p.fire_mode, "equipment": p.equipment, "dir": p.anim.direction,
                        "rads": p.rads, "skills": p.skills, "pending_skills": p.pending_skills},
             "inventory": dict(self.inventory.items),
             "flags": self.flags, "quests": self.quests, "traders": self.traders,
@@ -201,6 +201,7 @@ class SaveMixin:
         p.skills = dict(ps.get("skills") or skills.defaults(ps["level"]))   # старые сохранения — без навыков
         p.pending_skills = ps.get("pending_skills", 0)
         p.weapon, p.equipment = ps["weapon"], ps["equipment"]
+        p.mags, p.fire_mode = dict(ps.get("mags", {})), ps.get("fire_mode", "burst")
         p.alive = True
         p.ap = p.max_ap
         p.blinded = p.crippled_arms = p.crippled_legs = False
