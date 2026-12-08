@@ -19,8 +19,8 @@ def speech_mult(speech):
 
 
 def _packed(name):
-    """Мелочь продаётся пачками по 5: патроны, дробь, ячейки, топливо, метательные ножи."""
-    return (items.category(name) == "ammo" and items.price(name) <= 6) or name == "метательный нож"
+    """Мелочь продаётся пачками по 5: патроны, дробь, ячейки, топливо."""
+    return (items.category(name) == "ammo" and items.price(name) <= 6)
 
 
 class TradeMixin:
@@ -53,7 +53,7 @@ class TradeMixin:
             if cat == "meds":
                 tr["stock"][name] = max(tr["stock"].get(name, 0), max(1, qty // 2))
             elif cat == "ammo" or name in (
-                    "отмычка", "изолента", "пружина", "метательный нож", "граната"):
+                    "отмычка", "изолента", "пружина", "граната"):
                 tr["stock"][name] = max(tr["stock"].get(name, 0), qty)
 
     def trade_rows(self):

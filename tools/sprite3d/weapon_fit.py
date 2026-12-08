@@ -30,9 +30,34 @@ SPEC = {
     "sawedoff": ("gun", .48, .17, .32), "shotgun": ("gun", .98, .3, .35), "assault_rifle": ("gun", .88, .36, .35),
     "smg": ("gun", .55, .12, .32), "sniper": ("gun", 1.15, .33, .4), "flamer": ("gun", .62, .62, .55),
     "knife": ("blade", .3, .18, .5), "machete": ("blade", .6, .16, .5), "throw_knife": ("blade", .22, .2, .5),
-    "spear": ("blade", 1.5, .42, .5),
+    "spear": ("blade", 1.5, .42, .5), "hunting_rifle": ("gun", 1.1, .3, .38), "lmg": ("gun", 1.12, .35, .4),
+    "sledge": ("blade", .9, .25, .5), "sharp_scrap": ("blade", .5, .15, .5), "cane": ("gun", .9, .05, .8),
+    "boathook": ("blade", 1.6, .55, .5),  # 08.12: 2.2 м — бревно; бьёт как кувалда, хват у середины (крюк в кадре)
     "grenade": ("thrown", .11, .5, .5), "pulse_grenade": ("thrown", .12, .5, .5), "bottle": ("thrown", .27, .4, .5),
 }
+
+
+# поворот вокруг рукояти (+Z), градусы: у кувалды боёк смотрел вдоль предплечья — на махе вперёд шла рукоять
+# (автор, 08.12); боёк — поперёк руки, туда, куда идёт кулак
+TWIST = {"sledge": 90, "machete": 90, "boathook": 90}     # 08.12: мачете била «рукоятью» — кромка смотрела вдоль руки
+# наклон рукояти вперёд, к продолжению предплечья, градусы, — только в клипах по маске (render.py Prop читает
+# <id>.json рядом с моделью): на махе кувалда торчала вверх, как факел; в стойке — вдоль руки, висит у ноги
+TILT = {"sledge": {"attack_*": 55, "*": 85},     # маски по порядку: первая подошедшая
+        # 08.12: нож колол «кулаком» — лезвие торчало поперёк руки; на ударе остриё — вдоль руки, в противника
+        "knife": {"attack_*": 90}, "sharp_scrap": {"attack_*": 90},
+        "spear": {"attack_*": 90},               # бросок и укол — древко вдоль руки, не дубиной
+        "machete": {"attack_*": 45},
+        "boathook": {"attack_*": 55, "*": 85}}   # как кувалда (автор, 08.12)             # клинок впереди кулака: в цель приходит лезвие
+# вторая рука на оружии: куда тянуть левое запястье (точка в осях модели, м; рукоять кувалды — по +Z от хвата
+# правой), по маске клипа — render.py Prop ставит обратную кинематику на левую руку (автор, 08.12: «дотяни»)
+LEFT = {"sledge": {"attack_*": [0, 0, -.2]},
+        "boathook": {"attack_*": [0, 0, -.3]},           # как кувалда: левая ниже правой на древке
+        "spear": {"attack_melee": [0, 0, .42]}}           # укол двумя руками; бросок — одной
+# толщина (поперёк длины), доля: копьё Tripo толстое, как бревно (автор, 08.12)
+THIN = {"spear": .5}
+# осветление текстуры (подъём тёмных): после grade у кувалды ржавый боёк читался чёрным бруском (автор, 08.12)
+BRIGHT = {"sledge": (.75, 1.12)}       # (гамма, усиление)
+ALIGN = {"cane"}     # выпрямить по главной оси (наискось у Tripo)
 
 
 def clear():
@@ -63,6 +88,17 @@ def fit(wid):
         dec = ob.modifiers.new("dec", "DECIMATE")
         dec.ratio = FACES / tris
         bpy.ops.object.modifier_apply(modifier="dec")
+    if wid in ALIGN:                         # Tripo положил предмет наискось: длинную ось (главную в XY) — на Y
+        pts = [v.co for v in ob.data.vertices]
+        mx = sum(p.x for p in pts) / len(pts)
+        my = sum(p.y for p in pts) / len(pts)
+        sxx = sum((p.x - mx) ** 2 for p in pts)
+        syy = sum((p.y - my) ** 2 for p in pts)
+        sxy = sum((p.x - mx) * (p.y - my) for p in pts)
+        ang = 0.5 * math.atan2(2 * sxy, sxx - syy)       # угол главной оси от X
+        turn = math.pi / 2 - ang
+        turn = (turn + math.pi / 2) % math.pi - math.pi / 2     # из двух поворотов — меньший: концы не меняются местами
+        ob.data.transform(Matrix.Rotation(turn, 4, "Z"))
     vs = [v.co for v in ob.data.vertices]
     lo = Vector([min(v[i] for v in vs) for i in range(3)])
     hi = Vector([max(v[i] for v in vs) for i in range(3)])
@@ -75,6 +111,28 @@ def fit(wid):
         rot = Matrix.Rotation(math.pi / 2, 4, "X")
     ob.data.transform(Matrix.Translation(-grip))
     ob.data.transform(rot @ Matrix.Scale(k, 4))
+    if wid in THIN:                          # длина — по Z у клинков, по Y у стволов; сжимаем остальные оси
+        t = THIN[wid]
+        ob.data.transform(Matrix.Diagonal((t, t, 1, 1)) if kind != "gun" else Matrix.Diagonal((t, 1, t, 1)))
+    if wid in TWIST:
+        ob.data.transform(Matrix.Rotation(math.radians(TWIST[wid]), 4, "Z"))
+    side = OUT / f"{wid}.json"
+    if wid in TILT or wid in LEFT:     # список выше: TILT, LEFT
+        import json
+        side.write_text(json.dumps({"tilt": TILT.get(wid, {}), "left": LEFT.get(wid, {})}))
+    else:
+        side.unlink(missing_ok=True)
+    if wid in BRIGHT:
+        import numpy as np
+        g, gain = BRIGHT[wid]
+        for img in {n.image for m in ob.data.materials if m and m.use_nodes for n in m.node_tree.nodes
+                    if n.type == "TEX_IMAGE" and n.image and n.image.colorspace_settings.name == "sRGB"}:
+            px = np.empty(len(img.pixels), np.float32)
+            img.pixels.foreach_get(px)
+            px = px.reshape(-1, 4)
+            px[:, :3] = np.clip(px[:, :3] ** g * gain, 0, 1)
+            img.pixels.foreach_set(px.ravel())
+            img.pack()
     ob.name = wid
     OUT.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(OUT / f"{wid}.glb"), export_format="GLB", use_selection=False,

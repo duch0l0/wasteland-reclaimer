@@ -52,8 +52,12 @@ def main():
     ap.add_argument("cities", nargs="+")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="купить не больше стольких моделей и остановиться")
+    ap.add_argument("--shard", help="i/n — взять каждого n-го человека, начиная с i (несколько потоков сразу)")
     a = ap.parse_args()
     jobs, lost = plan(a.cities)
+    if a.shard:
+        i, n = map(int, a.shard.split("/"))
+        jobs = {name: g for j, (name, g) in enumerate(jobs.items()) if j % n == i}
     todo = {n: g for n, g in jobs.items() if not any((home(c, k) / "rig.glb").exists() for c, k, _ in g)}
     print(f"людей {len(jobs)}, купить моделей {len(todo)} ≈ {len(todo) * 85} кредитов; без рисунка: {len(lost)}")
     for x in lost:

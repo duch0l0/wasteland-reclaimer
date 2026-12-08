@@ -1,4 +1,4 @@
-"""Крафт и использование предметов из рюкзака (в бою — за ОД)."""
+"""Использование предметов из рюкзака (в бою — за ОД)."""
 import pygame
 
 from .. import settings as S
@@ -10,27 +10,6 @@ from ..ui.inventory_ui import COLS as INV_COLS  # ячеек в ряду сет�
 
 
 class BackpackMixin:
-    def craft_key(self, key):
-        if key == pygame.K_c:
-            self.craft_open = False
-            return
-        idx = number_key(key)
-        ids = list(self.inventory.recipes.keys())
-        if idx is None or idx >= len(ids):
-            return
-        rid = ids[idx]
-        recipe = self.inventory.recipes[rid]
-        if recipe.get("unique") and self.inventory.has(recipe["result"]):
-            self.log("Это уже сделано — второй раз не выйдет.")
-            return
-        if not self.inventory.can_craft(rid):
-            self.log("Не хватает ресурсов для этого рецепта.")
-            return
-        if not self.combat.spend_player_ap(S.AP_CRAFT):
-            return
-        self.inventory.craft(rid)
-        self.log(f"Скрафтено: {recipe['name']}")
-
     # ---------------------------------------------------------- рюкзак
     def inventory_items(self):
         """Предметы текущей вкладки в порядке показа (крышки — отдельно, не в сетке)."""

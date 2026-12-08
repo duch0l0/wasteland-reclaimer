@@ -18,7 +18,7 @@ def _clickable_block(surf, rect, key):
 
 
 PORTRAIT = 176   # портрет собеседника слева в окне диалога
-HERO_PORTRAIT = 96
+HERO_PORTRAIT = 140
 _PORTRAITS = {}
 
 
@@ -48,7 +48,7 @@ def _portrait(frame, size=PORTRAIT, dim=False):
         pygame.draw.rect(shade, (0, 0, 0, 22 - 2 * i), shade.get_rect().inflate(-i * 2, -i * 2), 2)
     img.blit(shade, (0, 0))
     if dim:
-        img.fill((150, 150, 150, 255), special_flags=pygame.BLEND_RGBA_MULT)
+        img.fill((200, 200, 200, 255), special_flags=pygame.BLEND_RGBA_MULT)
     if len(_PORTRAITS) > 40:
         _PORTRAITS.clear()
     _PORTRAITS[key] = img
@@ -121,36 +121,6 @@ def _frame_portrait(surf, r):
         pygame.draw.rect(surf, (120, 100, 70), r.inflate(4, 4), 2)
 
 
-def draw_craft_menu(surf, inventory):
-    font, font_small = fonts()
-    box_w = 640
-    inner_w = box_w - 32
-    blocks = []  # строки каждого рецепта отдельно — рецепт кликается целиком
-    for i, (rid, recipe) in enumerate(inventory.recipes.items()):
-        color = COLOR_OK if inventory.can_craft(rid) else COLOR_BAD
-        need = ", ".join(f"{k} ×{v}" for k, v in recipe["ingredients"].items())
-        rows = [(line, color, 0) for line in
-                wrap_text(font_small, f"[{i + 1}] {recipe['name']}  —  нужно: {need}", inner_w)]
-        rows += [(line, COLOR_DIM, 14) for line in wrap_text(font_small, recipe.get("desc", ""), inner_w - 14)]
-        blocks.append(rows)
-
-    line_h = 19
-    box = centered_box(box_w, 74 + sum(len(b) * line_h + 6 for b in blocks) + 6)
-    panel(surf, box)
-    surf.blit(font.render("Крафт — клик по рецепту (Esc/C — закрыть)", True, COLOR_TITLE), (box.x + 16, box.y + 12))
-    close_button(surf, box)
-    res = ", ".join(f"{k}: {inventory.count(k)}" for k in ("лом", "химикаты", "ткань"))
-    surf.blit(font_small.render("Ресурсы: " + res, True, S.COLOR_TEXT), (box.x + 16, box.y + 42))
-    y = box.y + 72
-    for i, rows in enumerate(blocks):
-        h = len(rows) * line_h
-        hover = _clickable_block(surf, pygame.Rect(box.x + 10, y - 2, box.w - 20, h + 2), digit_key(i))
-        for text, color, dx in rows:
-            surf.blit(font_small.render(text, True, COLOR_HOVER if hover and dx == 0 else color), (box.x + 16 + dx, y))
-            y += line_h
-        y += 6
-
-
 def draw_trade(surf, game, portrait=None):
     """Лавка: слева торговец (портрет, касса), справа товар строками — иконка, цена, наличие;
     внизу — описание товара под курсором. portrait — кадр торговца (стоя лицом вниз) или None."""
@@ -204,10 +174,10 @@ def draw_trade(surf, game, portrait=None):
         pygame.draw.rect(surf, ACC if active or hover else (110, 92, 66), tr_rect, 1, border_radius=5)
         t = _f(15, True).render(label, True, ACC if active else TXT if hover else MUTE)
         surf.blit(t, t.get_rect(center=tr_rect.center))
-    hint = _f(11).render("Tab — переключить", True, MUTE)
+    hint = _f(12).render("Tab — переключить", True, MUTE)
     surf.blit(hint, (rx + 272, box.y + 24))
     head_y = box.y + 58
-    hf = _f(11)
+    hf = _f(12)
     surf.blit(hf.render("ТОВАР" if buying else "ВАШЕ", True, MUTE), (rx + 66, head_y))
     surf.blit(hf.render("в наличии", True, MUTE), (rx + rw - 210, head_y))
     surf.blit(hf.render("цена" if buying else "дадут", True, MUTE), (rx + rw - 70, head_y))
@@ -250,7 +220,7 @@ def draw_trade(surf, game, portrait=None):
         ty = track.y + (track.h - th) * off // max(1, len(all_rows) - 10)
         pygame.draw.rect(surf, ACC, (track.x, ty, 4, th), border_radius=2)
         more = f"{off + 1}–{off + len(rows)} из {len(all_rows)} · колесо или ↑↓ — листать"
-        surf.blit(_f(11).render(more, True, MUTE), (rx + rw - _f(11).size(more)[0], box.bottom - 30))
+        surf.blit(_f(12).render(more, True, MUTE), (rx + rw - _f(12).size(more)[0], box.bottom - 30))
     # ---- описание товара под курсором
     desc_r = pygame.Rect(rx, box.bottom - 70, rw, 52)
     pygame.draw.line(surf, (110, 92, 66), (rx, desc_r.y - 6), (rx + rw, desc_r.y - 6), 1)
@@ -258,7 +228,7 @@ def draw_trade(surf, game, portrait=None):
         d = items.ITEMS.get(hovered, {}).get("desc", "") or "—"
         for k, line in enumerate(wrap_text(_f(13), d, rw)[:2]):
             surf.blit(_f(13).render(line, True, (205, 195, 175)), (rx, desc_r.y + k * 18))
-    surf.blit(_f(11).render("Клик или цифра — сделка  ·  Esc — выход", True, MUTE), (rx, box.bottom - 30))
+    surf.blit(_f(12).render("Клик или цифра — сделка  ·  Esc — выход", True, MUTE), (rx, box.bottom - 30))
 
 
 def draw_perk_menu(surf, choices, player):

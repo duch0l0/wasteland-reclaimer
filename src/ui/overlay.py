@@ -59,7 +59,7 @@ def target_card(surf, game, screen_rect=None):
     nf = _f(15, True)
     surf.blit(nf.render(_fit(nf, name[:1].upper() + name[1:], 170), True, TXT), (x + 14, y + 6))
     kind = ROLE_NAMES.get(getattr(t, "role", None)) or ("стрелок" if getattr(t, "ai", "") in ("ranged", "turret") else "рукопашник")
-    surf.blit(_f(11).render(kind, True, MUTE), (x + 14 + min(170, nf.size(name)[0]) + 8, y + 9))
+    surf.blit(_f(12).render(kind, True, MUTE), (x + 14 + min(170, nf.size(name)[0]) + 8, y + 9))
     word, wcol = condition(t)
     wt = _f(12).render(word, True, wcol)
     surf.blit(wt, (rect.right - 14 - wt.get_width(), y + 8))
@@ -108,7 +108,7 @@ def hint_card(surf, text, color, avoid=None):
     if not more and ("%" in text or "ОД" in text) and ": " in text:
         title, verb, extra = text.split(": ", 1)[1], None, ""   # бой: у прицела — только шанс и цена
     col = color or TXT
-    tf, sf = _f(13, True), _f(11)
+    tf, sf = _f(13, True), _f(12)
     if verb is None and not more:            # короткая метка (шаги, шанс попадания) — одной строкой
         t = tf.render(title + (f" · {extra}" if extra else ""), True, col)
         rect = pygame.Rect(0, 0, t.get_width() + 18, 22)

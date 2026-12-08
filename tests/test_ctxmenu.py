@@ -121,7 +121,7 @@ g.handle_key(pygame.K_TAB)
 ok(g.journal_tab == "char", "Tab: задания → репутация → персонаж")
 fr(g, 1)
 from src.ui.journal_ui import character_lines  # noqa: E402
-text = " ".join(t for _, t in character_lines(g))
+text = " ".join(str(t) for _, t in character_lines(g))
 ok("Толстокожий" in text and "+10 к классу брони" in text and "нажать K" in text, "все перки с описаниями и как воровать")
 if SHOTS:
     pygame.image.save(g.screen, os.path.join(SHOTS, "journal_char.png"))

@@ -17,13 +17,14 @@
 на экране, тем же правилом, что CreatureAnimator.face: индекс = round(atan2(dx, dy)·4/π).
 """
 import argparse
+import fnmatch
 import math
 import json
 import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from retarget import retarget  # noqa: E402
@@ -48,6 +49,7 @@ def args():
                    help="куда смотрит модель в покое (Blender): -Y/+Y/+X/-X или auto — по носкам скелета")
     p.add_argument("--engine", default="auto")
     p.add_argument("--still", action="store_true", help="только позы покоя, без клипов")
+    p.add_argument("--setup-only", action="store_true", help="только перенести движения в кэш и выйти")
     p.add_argument("--fps", type=float, default=0,
                    help="кадров в секунду игры: клип с числом кадров auto — по настоящей длине движения; "
                         "пишется в meta (движок крутит набор с этой частотой)")
@@ -74,8 +76,45 @@ def armature_of(objs):
     return next((o for o in objs if o.type == "ARMATURE"), None)
 
 
+CACHE_V = 1        # поднять, если поменялся смысл переноса, а retarget.py/render.py — нет
+
+
+def _cache_path(path, wanted, clip):
+    """Файл кэша переноса: рядом с моделью, ключ — донор, клип и даты модели, донора и кода переноса."""
+    model = bpy.context.scene.get("model_path")
+    if not model:
+        return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    stamp = [os.path.getmtime(p) for p in (model, path, os.path.join(here, "retarget.py"))]
+    import hashlib
+    key = hashlib.sha1(repr((CACHE_V, os.path.abspath(path), wanted, clip, stamp)).encode()).hexdigest()[:16]
+    return os.path.join(os.path.dirname(os.path.abspath(model)), "_cache", f"{wanted}_{key}.blend")
+
+
 def actions_from(path, target, wanted, clip=None):
-    """Движение из GLB-донора, перенесённое на скелет target (retarget.py); донор удаляется."""
+    """Движение из GLB-донора, перенесённое на скелет target (retarget.py); донор удаляется.
+    Перенос медленный (Python ставит ключи на каждую кость каждого кадра), поэтому результат кэшируется
+    в _cache/ рядом с моделью: другие процессы сборки и повторные сборки берут его оттуда за доли секунды."""
+    cache = _cache_path(path, wanted, clip) if target else None
+    if cache and os.path.exists(cache):
+        with bpy.data.libraries.load(cache) as (src, dst):
+            dst.actions = list(src.actions)[:1]     # в файле одно действие
+        if dst.actions and dst.actions[0]:
+            act = dst.actions[0]
+            act.use_fake_user = True
+            return [act]
+    out = _actions_from(path, target, wanted, clip)
+    for act in out:
+        act.name = wanted            # донор уже удалён — имя свободно (иначе было бы «idle.001»)
+    if cache and out:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        tmp = cache + f".{os.getpid()}.tmp"
+        bpy.data.libraries.write(tmp, {out[0]}, fake_user=True)
+        os.replace(tmp, cache)       # атомарно: параллельный процесс не прочтёт половину файла
+    return out
+
+
+def _actions_from(path, target, wanted, clip=None):
     before = set(bpy.data.actions)
     objs = import_glb(path)
     new = [a for a in bpy.data.actions if a not in before]
@@ -101,6 +140,12 @@ def actions_from(path, target, wanted, clip=None):
     return out
 
 
+# смерти Mixamo: тело уезжает на полметра и больше (падение с шагом) — вылезало из клетки (07.12);
+# таз по земле прибиваем к месту на эту долю (ступни при этом скользят — в падении не видно)
+INPLACE = {}
+SPEED = {}        # клип → во сколько раз быстрее исходного движения (кусок ^k)
+ALIGN = {}        # клип → стойка: развернуть таз клипа как в стойке (align_yaw)
+INPLACE_K = .9    # 08.12: при .7 смерть «на спину» (death_back) уезжала за край клетки
 BLEND = {}   # клип → (клип-стойка, кадров входа, кадров выхода): чужое движение начинается и кончается стойкой
 
 
@@ -136,6 +181,87 @@ def blend_pose(arm, act, fr, f0, f1, spec, mapping):
     return True
 
 
+SETTLE_FROM, SETTLE_TO = .55, .9      # доля клипа смерти: руки и ноги оседают на землю (плавно, к концу — целиком)
+LIMBS = (("LeftUpLeg", "LeftLeg"), ("RightUpLeg", "RightLeg"), ("LeftArm", "LeftForeArm"), ("RightArm", "RightForeArm"))
+TORSO = ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head")
+
+
+def settle(arm, t, tall):
+    """Смерть: висящие над землёй руки и ноги опускаются на пол, как от тяжести (08.12, автор: «последний кадр —
+    будто завис, ноги и руки должны падать на землю, а не быть как у манекена»). Плечо/бедро — пока локоть/колено
+    не ляжет, затем предплечье/голень — пока кисть/стопа не ляжет. Над туловищем рука ложится на него, не сквозь.
+    Поза снимается с действия (как blend_pose) — следующий кадр сам вернёт действие (set_action в цикле)."""
+    w = min(1.0, max(0.0, (t - SETTLE_FROM) / (SETTLE_TO - SETTLE_FROM)))
+    w = w * w * (3 - 2 * w)
+    if w <= 0:
+        return False
+    bones = {pb.name.split(":")[-1]: pb for pb in arm.pose.bones}
+    if all(n in bones for pair in LIMBS for n in pair):
+        pairs = [(bones[u], bones[lo]) for u, lo in LIMBS]
+        torso_names = [n for n in TORSO if n in bones]
+    else:                     # зверь Tripo (beast_anim): лапы <n>_<сторона>_Limb_<i>, хвост, корпус Root/Spine/Head_0
+        import re
+        chains = {}
+        for nm, pb in bones.items():
+            m = re.match(r"(\d+_(?:Left|Right))_Limb_(\d+)$", nm) or re.match(r"(Tail)_(\d+)$", nm)
+            if m:
+                chains.setdefault(m[1], []).append((int(m[2]), pb))
+        pairs = []
+        for v in chains.values():
+            c = [pb for _, pb in sorted(v, key=lambda x: x[0])]
+            while len(c[-1].children) == 1:          # безымянное продолжение (кончик хвоста, пальцы)
+                c.append(c[-1].children[0])
+            pairs += list(zip(c, c[1:]))              # от корня цепочки к кончику: каждое звено — на землю
+        torso_names = sorted((n for n in bones if n == "Root" or n.startswith("Spine_") or n == "Head_0"),
+                             key=lambda n: (n != "Root", n == "Head_0", n))   # от корня к голове
+        if not pairs or not torso_names:
+            return False
+    pose = {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in arm.pose.bones}
+    set_action(arm, None)
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.location, pb.rotation_quaternion = pose[pb.name]
+    bpy.context.view_layer.update()
+    mw = arm.matrix_world
+    inv = mw.inverted().to_3x3()
+    up = Vector((0, 0, 1))
+    torso = [mw @ bones[n].head for n in torso_names]
+    floor = min(p.z for p in torso)
+    lie = max(.03 * tall, floor - .02 * tall)          # линия руки/ноги на земле — чуть ниже оси туловища
+    on_body = floor + .09 * tall                        # над туловищем — лечь на него
+    hips, head = torso[0], torso[-1]
+
+    def over_torso(p):
+        a, b = hips.xy, head.xy
+        ab = b - a
+        k = 0 if ab.length < 1e-6 else max(0, min(1, (p.xy - a).dot(ab) / ab.length_squared))
+        return (p.xy - (a + ab * k)).length < .12 * tall
+
+    def drop(pb, pivot_w, point_w):
+        v = point_w - pivot_w
+        if v.length < 1e-6:
+            return
+        target = on_body if over_torso(point_w) else lie
+        if point_w.z <= target:
+            return
+        alpha = math.asin(max(-1, min(1, v.z / v.length)))
+        beta = math.asin(max(-1, min(1, (target - pivot_w.z) / v.length)))
+        theta = (alpha - beta) * w
+        axis = up.cross(v)
+        if theta <= 0 or axis.length < 1e-6:
+            return
+        axis_a = (inv @ axis.normalized()).normalized()
+        h = pb.head.copy()
+        rot = Matrix.Translation(h) @ Matrix.Rotation(theta, 4, axis_a) @ Matrix.Translation(-h)
+        pb.matrix = rot @ pb.matrix
+        bpy.context.view_layer.update()
+
+    for u, lo in pairs:
+        drop(u, mw @ u.head, mw @ lo.head)               # бедро/плечо: колено/локоть — на землю
+        drop(lo, mw @ lo.head, mw @ lo.tail)             # голень/предплечье: стопа/кисть — на землю
+    return True
+
+
 def set_action(arm, act):
     """Действие на скелет; сперва вся поза — в покой. Кости, которых в действии нет, иначе держат прошлый
     клип: у скелета Tripo есть кость Root (поворот вокруг вертикали до 25° в ударе), а перенесённые с
@@ -149,6 +275,48 @@ def set_action(arm, act):
     ad.action = act
     if hasattr(ad, "action_slot") and act is not None and ad.action_slot is None and act.slots:
         ad.action_slot = act.slots[0]
+
+
+def pelvis_yaw(arm, act, fr):
+    """Куда развёрнут корпус (угол линии плеч «левое → правое» в системе скелета) в кадре fr действия act.
+    По плечам, не по тазу: у мокапа таз довёрнут сильнее плеч (стойка Mixamo −153° таз / −134° плечи против
+    −92°/−98° у стойки Рида) — выравнивание по тазу отворачивало Рида от камеры (07.12)."""
+    set_action(arm, act)
+    bpy.context.scene.frame_set(int(fr))
+    leg = {b.name.split(":")[-1]: b for b in arm.pose.bones}
+    d = leg["RightArm"].head - leg["LeftArm"].head
+    return math.atan2(d.y, d.x)
+
+
+def align_yaw(arm, act, stance):
+    """Повернуть клип вокруг вертикали так, чтобы в первом кадре таз смотрел как в стойке. Стойки мокапа Mixamo
+    повёрнуты на 30–40° по плечам (07.12): попадание и смерть начинались разворотом Рида к камере. Атаки не трогаем —
+    там важен ствол, а не таз. Перекладываются только ключи таза (поворот и смещение вокруг его вертикали)."""
+    if not all(n in {b.name.split(":")[-1] for b in arm.data.bones} for n in ("LeftArm", "RightArm", "Hips")):
+        return
+    f0, f1 = (int(round(v)) for v in act.frame_range)
+    turn = pelvis_yaw(arm, stance, stance.frame_range[0]) - pelvis_yaw(arm, act, f0)
+    turn = (turn + math.pi) % (2 * math.pi) - math.pi
+    if abs(turn) < math.radians(3):
+        return
+    print("разворот клипа", act.name, round(math.degrees(turn)), "°")
+    hips = next(b for b in arm.pose.bones if b.name.split(":")[-1] == "Hips")
+    piv = hips.bone.head_local.copy()
+    piv.z = 0
+    rz = Matrix.Translation(piv) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Translation(-piv)
+    set_action(arm, act)
+    sc = bpy.context.scene
+    poses = []
+    for f in range(f0, f1 + 1):
+        sc.frame_set(f)
+        poses.append((f, rz @ hips.matrix.copy()))
+    for f, m in poses:
+        sc.frame_set(f)
+        hips.matrix = m
+        bpy.context.view_layer.update()
+        hips.keyframe_insert("rotation_quaternion", frame=f)
+        hips.keyframe_insert("location", frame=f)
+    set_action(arm, None)
 
 
 def find_action(name, mapping):
@@ -170,6 +338,7 @@ def setup_scene(engine):
     sc.render.film_transparent = True
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGBA"
+    sc.render.image_settings.compression = 0   # промежуточные кадры: pack.py всё равно пережимает в WebP
     sc.view_settings.view_transform = "Standard"
     engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
     if engine == "auto":
@@ -231,6 +400,12 @@ def detect_forward(arm):
         toe = next((b for b in arm.data.bones if b.name.split(":")[-1] == side + "ToeBase"), None)
         if foot and toe:
             v += mw @ toe.head_local - mw @ foot.head_local
+    if v.length < 1e-6:                  # не человек (Tripo: зверь, насекомое): от корня к голове
+        root = next((b for b in arm.data.bones if b.name.split(":")[-1] == "Root"), None)
+        head = next((b for b in arm.data.bones if b.name.split(":")[-1] == "Head_0"), None)
+        if root and head:
+            v = mw @ head.head_local - mw @ root.head_local
+            v.z = 0
     if v.length < 1e-6:
         return "-Y"
     if abs(v.x) > abs(v.y):
@@ -297,6 +472,26 @@ def drift(arm, root, f0, f1, samples=24):
     acc.z = 0
     print("сдвиг таза", [round(v, 3) for v in acc], "м")
     return acc
+
+
+def feet_shift(arm, root, f0):
+    """Насколько ступни в первом кадре клипа уехали по земле от ступней в покое (в системе root).
+    Движения из общей библиотеки (сделаны на манекене) ставят таз чужого роста иначе, чем своя стойка
+    героя: 07.12 Рид весь выстрел стоял на 9 px левее стойки и «прыгал» в начале и в конце. Вычитаем —
+    клип начинается там же, где стоит стойка; шаг назад внутри клипа (отдача дробовика) сохраняется."""
+    feet = [b for b in arm.data.bones if b.name.split(":")[-1] in FOOT_BONES]
+    if len(feet) != 2:
+        return Vector((0, 0, 0))
+    root.rotation_euler = (0, 0, 0)
+    sc = bpy.context.scene
+    sc.frame_set(int(f0), subframe=f0 - int(f0))
+    rest = sum((arm.matrix_world @ b.head_local for b in feet), Vector()) / 2
+    now = sum((arm.matrix_world @ arm.pose.bones[b.name].head for b in feet), Vector()) / 2
+    d = now - rest
+    d.z = 0
+    if d.length > .005:
+        print("ступни клипа уехали на", [round(v, 3) for v in d], "м — выравниваю")
+    return d
 
 
 def load_model(path):
@@ -423,6 +618,13 @@ class Prop:
         self.match = lambda name: any(fnmatch.fnmatch(name, p) for p in clips.split(",") if p)
         objs = import_glb(path)
         meshes = [o for o in objs if o.type == "MESH"]
+        bpy.context.view_layer.update()
+        pts = [o.matrix_world @ v.co for o in meshes for v in o.data.vertices]   # модель: рукоять в 0, ствол −Y
+        self.tip = None
+        if pts:
+            ymin = min(q.y for q in pts)
+            end = [q for q in pts if q.y < ymin + .02] or pts
+            self.tip = sum(end, Vector()) / len(end)       # дуло: середина самого дальнего по стволу торца
         self.ob = bpy.data.objects.new("Prop", None)
         bpy.context.scene.collection.objects.link(self.ob)
         self.ob.parent = root                 # поворот направления крутит и оружие (place — при root без поворота)
@@ -434,9 +636,34 @@ class Prop:
         self.k = tall / self.HUMAN_M          # модель героя может быть не в метрах (Tripo нормирует рост)
         self.hand = next(pb for pb in arm.pose.bones if pb.name.split(":")[-1] == "RightHand")
         self.name = os.path.splitext(os.path.basename(path))[0]
+        side = os.path.splitext(path)[0] + ".json"           # weapon_fit.py TILT: наклон рукояти по клипам
+        conf = json.load(open(side)) if os.path.exists(side) else {}
+        self.tilts, self.lefts = conf.get("tilt", {}), conf.get("left", {})
+        self.tilt = 0.0
+        self.ik = None
+        if self.lefts:      # вторая рука: обратная кинематика плечо—предплечье, запястье тянется к точке на оружии
+            fore = next((pb for pb in arm.pose.bones if pb.name.split(":")[-1] == "LeftForeArm"), None)
+            if fore:
+                self.grip2 = bpy.data.objects.new("LeftGrip", None)
+                bpy.context.scene.collection.objects.link(self.grip2)
+                self.grip2.parent = self.ob
+                self.ik = fore.constraints.new("IK")
+                self.ik.target, self.ik.chain_count, self.ik.influence = self.grip2, 2, 0.0
+        self.shown = False
         self.show(False)
 
+    def clip(self, name):
+        """Наклон и вторая рука — по маскам клипа (weapon_fit.py TILT, LEFT)."""
+        pick = lambda d: next((v for p, v in d.items() if fnmatch.fnmatch(name, p)), None)
+        self.tilt = math.radians(pick(self.tilts) or 0)
+        if self.ik:
+            pt = pick(self.lefts) if self.shown else None
+            self.ik.influence = 1.0 if pt else 0.0
+            if pt:
+                self.grip2.location = Vector(pt)
+
     def show(self, on):
+        self.shown = on
         for o in self.meshes:
             o.hide_render = not on
 
@@ -453,15 +680,41 @@ class Prop:
         y = -barrel                             # у модели ствол в −Y
         x = y.cross(up).normalized()
         rot = Matrix((x, y, up)).transposed()
+        if self.tilt:                           # +Z модели к −Y (вдоль предплечья): рукоять наклонена вперёд
+            rot = rot @ Matrix.Rotation(self.tilt, 3, "X")
         self.ob.matrix_world = Matrix.LocRotScale(grip, rot, Vector((self.k,) * 3))
+
+    def muzzle(self, yaw, sc, cam):
+        """Где дуло на кадре (px итогового кадра CELL), при повороте root на yaw. root — в начале координат."""
+        from bpy_extras.object_utils import world_to_camera_view
+        from mathutils import Matrix
+        if self.tip is None:
+            return None
+        # оружие — в системе root: matrix_world между сторонами не пересчитывается (update нельзя — теряет subframe),
+        # у root и оружия он «старый» одинаково, поэтому их отношение верно; поворот стороны — свой (08.12: у «right»
+        # дуло совпадало с «se», вспышка висела в воздухе)
+        local = self.root.matrix_world.inverted() @ self.ob.matrix_world
+        rot = Matrix.Rotation(yaw, 4, "Z") @ local
+        p = rot @ self.tip
+        u = world_to_camera_view(sc, cam, p)
+        # третье число — куда смотрит ствол на экране (градусы, 0 — вправо, по часовой): вспышка по стволу,
+        # а не по линии на цель (07.12: у автомата огонь шёл вкось от ствола). Ствол модели — по −Y (рукоять → дуло)
+        back = world_to_camera_view(sc, cam, rot @ (self.tip + Vector((0, .15, 0))))
+        ang = math.degrees(math.atan2(-(u.y - back.y), u.x - back.x))
+        return [round(u.x * CELL, 1), round((1 - u.y) * CELL, 1), round(ang, 1)]
 
 
 def main():
+    import time
+    T0 = time.time()
     a = args()
     sc, cam = setup_scene(a.engine)
+    print(f"TIMING s_scene {time.time() - T0:.1f}", flush=True)
     objs, arm, meshes = load_model(a.model)
+    sc["model_path"] = os.path.abspath(a.model)
+    print(f"TIMING s_model {time.time() - T0:.1f}", flush=True)
     if a.forward == "auto":
-        a.forward = detect_forward(arm)
+        a.forward = detect_forward(arm) if arm else "-Y"     # без скелета (турель, роботы) — перёд Tripo, −Y
         print("перёд модели:", a.forward)
     origin = {}                                # клип игры → имя исходного движения (кулак: FIST_MOVES)
     for spec in a.anim:
@@ -471,7 +724,22 @@ def main():
         clip, _, span = clip.partition("@")    # клип@0.4-1.7 — только этот кусок (секунды от начала)
         span, _, target = span.partition(">")   # …~0.25,0.6>idle_armed — вход из стойки и возврат в неё
         span, _, blend = span.partition("~")
+        span, _, spd = span.partition("^")      # 0-1.0^1.4 — сыграть кусок в 1.4 раза быстрее (меньше кадров)
+        if spd:
+            SPEED[name] = float(spd)
+        t_a = time.time()
+        if path == "proc":                     # звери, насекомые, роботы: движение строится по ролям костей Tripo
+            import beast_anim
+            acts = [beast_anim.make(arm, clip or name)]
+            acts[0].name = name
+            print(f"TIMING s_anim {name} proc {time.time() - t_a:.1f}", flush=True)
+            continue
         acts = actions_from(path, arm, name, clip or None)
+        if path.lower().endswith(".fbx") and name.startswith("die"):
+            INPLACE[name] = INPLACE_K
+        if path.lower().endswith(".fbx") and name.startswith(("die", "hit")) and target:
+            ALIGN[name] = target
+        print(f"TIMING s_anim {name} {os.path.basename(path)} {time.time() - t_a:.1f}", flush=True)
         import style
         only = style.STYLES.get(a.style, {}).get("only", ("walk", "run", "idle"))
         if a.style and acts and arm and name.split("_")[0] in only:
@@ -486,6 +754,12 @@ def main():
                 act.frame_start, act.frame_end = f0 + a0 * sc.render.fps, f0 + (a1 + b_out) * sc.render.fps
             if target:
                 BLEND[name] = (target, b_in * sc.render.fps, b_out * sc.render.fps)
+    for name, stance in ALIGN.items():          # после всех: стойка с оружием грузится позже попаданий
+        if arm and stance in {x.name for x in bpy.data.actions}:
+            align_yaw(arm, find_action(name, {}), find_action(stance, {}))
+    if a.setup_only:
+        print(f"TIMING setup_only {time.time() - T0:.1f}", flush=True)
+        return
     mapping = dict(m.split("=", 1) for m in a.map)
     # Пивот: всё под общий пустой объект, ступни в начало координат по позе покоя.
     root = bpy.data.objects.new("Pivot", None)
@@ -514,6 +788,7 @@ def main():
     if a.still or not clips:
         clips = [("still", 1, False, None)]
     dirs = [d for d in a.dirs.split(",") if d]
+    print(f"TIMING s_before_gore {time.time() - T0:.1f}", flush=True)
     gore = None
     if a.gore and arm:
         from gore3d import Gore
@@ -530,7 +805,10 @@ def main():
     if prop:
         meta["weapon"] = prop.name
     arm_home = arm.location.copy() if arm else None
+    print(f"TIMING setup {time.time() - T0:.1f}", flush=True)
+    pose_t = rend_t = 0.0
     for name, count, loop, clip_fps in clips:
+        t_clip = time.time()
         if loop and name in ("walk", "run") and arm:
             m = stride_m(arm, find_action(name, mapping), root, a.forward)
             if m:
@@ -547,9 +825,12 @@ def main():
             if loop and name.split("_")[0] in ("walk", "run"):
                 arm.location = arm_home - drift(arm, root, f0, f1)
                 set_action(arm, act)
+            elif name != "still":                 # стойка, удары, выстрелы, смерти — от той же точки ступней
+                arm.location = arm_home - feet_shift(arm, root, f0)
+                set_action(arm, act)
         fps = clip_fps or a.fps or 18
         if count == "auto":       # по настоящей длине: петля — без повтора первого кадра, разовое — с последним
-            sec = (f1 - f0) / sc.render.fps
+            sec = (f1 - f0) / sc.render.fps / SPEED.get(name, 1.0)
             count = max(2, round(sec * fps) + (0 if loop else 1))
         count = int(count)
         if a.fps:
@@ -563,35 +844,66 @@ def main():
         armed = bool(prop and prop.match(name))
         if prop:
             prop.show(armed)
+            prop.clip(name)
         # поза, кровь и раны — один раз на кадр, потом снимаем её со всех сторон: поворачивается только root.
         # Оружие ставится при неповёрнутом root и висит на нём (Prop.attach). view_layer.update() между
         # сторонами нельзя: он пересчитывает действие по целому кадру и теряет subframe — поза съезжает.
+        pin = None
+        if arm and name in INPLACE:            # сдвиг таза по земле в каждом кадре → вычесть долю
+            hips = next(b for b in arm.data.bones if b.name.split(":")[-1] == "Hips")
+            root.rotation_euler = (0, 0, 0)
+            pin, h0 = [], None
+            for j in range(count):
+                t = j / count if loop else (j / max(1, count - 1))
+                fr = f0 + (f1 - f0) * t
+                sc.frame_set(int(fr), subframe=fr - int(fr))
+                if name in BLEND:
+                    blend_pose(arm, act, fr, f0, f1, BLEND[name], mapping)
+                    set_action(arm, act)
+                h = arm.matrix_world @ arm.pose.bones[hips.name].head
+                h0 = h.copy() if h0 is None else h0
+                d = (h - h0) * INPLACE[name]
+                d.z = 0
+                pin.append(d)
+            base_loc = arm.location.copy()
         folders = {d: os.path.join(a.out, name, d) for d in dirs}
         for folder in folders.values():
             os.makedirs(folder, exist_ok=True)
         for j in range(count):
             t = j / count if loop else (j / max(1, count - 1))
             root.rotation_euler = (0, 0, 0)
-            if name in BLEND and arm:
-                set_action(arm, act)          # смешивание кадра снимает действие — вернуть
+            if pin:
+                arm.location = base_loc - pin[j]
+            if (name in BLEND or name.startswith("die")) and arm:
+                set_action(arm, act)          # смешивание кадра и оседание снимают действие — вернуть
             sc.frame_set(int(f0), subframe=0)
             fr = f0 + (f1 - f0) * t
             sc.frame_set(int(fr), subframe=fr - int(fr))
             if name in BLEND and arm:
                 blend_pose(arm, act, fr, f0, f1, BLEND[name], mapping)
+            if arm and name.startswith("die") and not loop:
+                settle(arm, t, tall)
             if fx:
                 fx(t)
             if armed:
                 prop.place()                  # root ещё не повёрнут: мир = система root, оружие висит на root
+            t_r = time.time()
             for d in dirs:
                 root.rotation_euler = (0, 0, yaw_for(DIRECTIONS.index(d), a.forward))
+                if armed and name.startswith("attack"):      # дуло по кадрам — вспышка выстрела в игре
+                    mz = prop.muzzle(yaw_for(DIRECTIONS.index(d), a.forward), sc, cam)
+                    if mz:
+                        meta.setdefault("muzzle", {}).setdefault(name, {}).setdefault(d, []).append(mz)
                 sc.render.filepath = os.path.join(folders[d], f"{j:03d}.png")
                 bpy.ops.render.render(write_still=True)
+            rend_t += time.time() - t_r
         print("clip", name, count, "x", len(dirs))
+        print(f"TIMING clip {name} {count}x{len(dirs)} {time.time() - t_clip:.1f}", flush=True)
     import json
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "meta.json"), "w") as f:
         json.dump(meta, f)
+    print(f"TIMING total {time.time() - T0:.1f} render {rend_t:.1f}", flush=True)
     print("engine", sc.render.engine, "ppm", round(ppm, 1), "tall_m", round(tall, 3))
 
 

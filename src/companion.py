@@ -15,16 +15,16 @@ T = S.TILE
 # спутники-люди: кого можно взять с собой (второй слот — к псу). npc — житель, который «уходит» с героем;
 # sprite_npc — чьи кадры; флаг <id>_with_hero — сейчас в отряде.
 ALLIES = {
-    "lira": {"id": "lira", "name": "Лира", "npc": "lira_baker", "sprite_npc": "blondie", "art_home": "ruins", "hp": 60, "damage": 9, "skill": 75,
+    "lira": {"id": "lira", "fx": "laser_pistol", "name": "Лира", "npc": "lira_baker", "sprite_npc": "blondie", "art_home": "ruins", "hp": 60, "damage": 9, "skill": 75,
              "ai": "ranged", "range": 8, "ap": 9, "ac": 18, "sequence": 9, "hitbox": (28, 32),
              "hit_verb": "стреляет из лазерного пистолета Рыцарства"},
-    "punk": {"id": "punk", "name": "Панк", "npc": "loner_baker", "sprite_npc": "loner", "art_home": "ruins", "hp": 55, "damage": 11, "skill": 70,
+    "punk": {"id": "punk", "fx": "crowbar", "name": "Панк", "npc": "loner_baker", "sprite_npc": "loner", "art_home": "ruins", "hp": 55, "damage": 11, "skill": 70,
              "ai": "melee", "range": 1, "ap": 10, "ac": 14, "sequence": 10, "hitbox": (28, 32),
              "hit_verb": "бьёт трубой с размаху"},
-    "hugo": {"id": "hugo", "name": "Хьюго Ли", "npc": "hugo_lee", "sprite_npc": "hugo_lee", "hp": 50, "damage": 8, "skill": 72,
+    "hugo": {"id": "hugo", "fx": "pistol10", "name": "Хьюго Ли", "npc": "hugo_lee", "sprite_npc": "hugo_lee", "hp": 50, "damage": 8, "skill": 72,
              "ai": "ranged", "range": 7, "ap": 8, "ac": 14, "sequence": 7, "hitbox": (28, 32),
              "hit_verb": "стреляет из армейского пистолета"},
-    "cobbs": {"id": "cobbs", "name": "Капрал Коббс", "npc": "cobbs", "sprite_npc": "cobbs", "hp": 70, "damage": 10, "skill": 85,
+    "cobbs": {"id": "cobbs", "fx": "rifle", "name": "Капрал Коббс", "npc": "cobbs", "sprite_npc": "cobbs", "hp": 70, "damage": 10, "skill": 85,
               "ai": "ranged", "range": 9, "ap": 8, "ac": 16, "sequence": 8, "hitbox": (28, 32),
               "hit_verb": "бьёт из винтовки без промаха — как учили в семьдесят седьмом"},
     "cooper": {"id": "cooper", "name": "Бондарь", "npc": "cooper", "sprite_npc": "cooper", "hp": 80, "damage": 14, "skill": 90,

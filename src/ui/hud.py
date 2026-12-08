@@ -66,7 +66,7 @@ def _skin():
     return _SKIN["img"], _SKIN["wells"]
 MODEL_ART = {"assault": "assault_rifle", "pistol": "pistol", "pistol10": "pistol10", "sawedoff": "sawedoff",
              "shotgun": "shotgun", "smg": "smg", "sniper": "sniper", "knife": "knife", "machete": "machete",
-             "flamer": "flamer", "laser_pistol": "laser_pistol", "spear": "spear", "throw_knife": "throw_knife"}
+             "flamer": "flamer", "laser_pistol": "laser_pistol", "spear": "spear"}
 _ART = {}
 
 
@@ -169,7 +169,7 @@ def _draw_weapon(surf, game, top, bottom):
     elif p.weapon == "melee":
         from ..weapons import available
         hint = "перетащите оружие сюда" if len(available(game.inventory)) > 1 else "оружия нет"
-        t = _f(10).render(hint, True, (110, 98, 80))
+        t = _f(11).render(hint, True, (110, 98, 80))
         surf.blit(t, t.get_rect(center=(X + 12 + 80, top + 4 + 28)))
     tx = X + 184
     if getattr(game, "action", None) is not None and game.action.active:
@@ -236,9 +236,9 @@ def _draw_weapon(surf, game, top, bottom):
         keys.append("F — оружие")
     if p.weapon != "melee":
         keys.append("H — убрать")
-    while len(keys) > 1 and _f(11).size("   ".join(keys))[0] > WW - 192:
+    while len(keys) > 1 and _f(12).size("   ".join(keys))[0] > WW - 192:
         keys.pop(-2)                  # не влезает — сначала теряем второстепенные
-    surf.blit(_f(11).render("   ".join(keys), True, MUTE), (tx, bottom - 16))
+    surf.blit(_f(12).render("   ".join(keys), True, MUTE), (tx, bottom - 16))
     # ОД
     if c.active:
         mine = c.current is p
@@ -254,7 +254,7 @@ def _draw_weapon(surf, game, top, bottom):
             else:
                 pygame.draw.rect(surf, (60, 57, 52), r, border_radius=2)
         if p.free_steps > 0 and mine:
-            surf.blit(_f(11).render(f"+{p.free_steps} шага", True, GOOD), (X + 40 + p.max_ap * 13, bottom - 16))
+            surf.blit(_f(12).render(f"+{p.free_steps} шага", True, GOOD), (X + 40 + p.max_ap * 13, bottom - 16))
 
 
 def _bar2(surf, rect, ratio, col, label, value):
@@ -296,9 +296,9 @@ def draw_panel(surf, game):
     else:
         hint = "ЛКМ — идти, говорить · ПКМ — действия · K — карманы · J — журнал"
     parts = hint.split(" · ")
-    while len(parts) > 1 and _f(10).size(" · ".join(parts))[0] > LOG_COL - 6:
+    while len(parts) > 1 and _f(11).size(" · ".join(parts))[0] > LOG_COL - 6:
         parts.pop()
-    surf.blit(_f(10).render(" · ".join(parts), True, (130, 124, 114)), (lx0 + 7, box.y + ly1 - 15))
+    surf.blit(_f(11).render(" · ".join(parts), True, (130, 124, 114)), (lx0 + 7, box.y + ly1 - 15))
 
     # ---- оружие
     _draw_weapon(surf, game, top, bottom)
@@ -342,10 +342,10 @@ def draw_panel(surf, game):
         surf.blit(ct, (right - ct.get_width(), top + 46))
     enabled = not game.modal_open()
     if combat.active:
-        specs = [("Рюкзак", pygame.K_i, 1, enabled), ("Крафт", pygame.K_c, 1, enabled), ("Журнал", pygame.K_j, 1, enabled),
+        specs = [("Рюкзак", pygame.K_i, 1, enabled), ("Журнал", pygame.K_j, 1, enabled),
                  ("Конец хода · R", pygame.K_r, 1.7, enabled and combat.player_can_act())]
     else:
-        specs = [("Рюкзак", pygame.K_i, 1, enabled), ("Крафт", pygame.K_c, 1, enabled), ("Журнал", pygame.K_j, 1, enabled),
+        specs = [("Рюкзак", pygame.K_i, 1, enabled), ("Персонаж", pygame.K_p, 1, enabled), ("Журнал", pygame.K_j, 1, enabled),
                  ("Карта", pygame.K_m, 1, enabled)]
     unit = (bw - 4 * (len(specs) - 1)) / sum(s_[2] for s_ in specs)
     x = x0
@@ -356,7 +356,7 @@ def draw_panel(surf, game):
         _glass(surf, r, fill=(70, 55, 25) if end and on else (40, 38, 36), alpha=255 if end else 200,
                outline=ACC if end and on else ((255, 255, 255, 110) if hov else LINE), r=4)
         col = (ACC if end else (COLOR_HOVER if hov else TXT)) if on else OFF
-        t = _f(11).render(_fit(_f(11), label, r.w - 6), True, col)
+        t = _f(12).render(_fit(_f(12), label, r.w - 6), True, col)
         surf.blit(t, t.get_rect(center=r.center))
         x += unit * wt + 4
 

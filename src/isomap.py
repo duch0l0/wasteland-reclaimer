@@ -10,6 +10,12 @@
               floor: плоское (рисуется с полом), dx/dy: сдвиг картинки};
   roofs    — крыши зданий: поднятые на высоту стен плиты, тают, когда герой внутри.
 
+Нарисованный дом (ТЗ 01б) — слои-объекты с меткой своей крыши i (tests/test_house_layers.py):
+  roof, walls (стены во весь рост)        — {"roof": i}: гаснут, когда герой внутри;
+  room, мебель, walls_low (срез стен:
+  дальние 1.8 м, ближние 0.9 м), rim       — {"interior": i}: проявляются вместо них;
+  стены и срез ещё "occludes": true — у героя за ними вырезается окно.
+
 Порядок рисования — по «глубине» u + v (сумма координат клетки): что дальше от
 зрителя, то раньше. Персонажи встают в тот же порядок по своей точке ног.
 
@@ -168,6 +174,10 @@ class IsoMap(MapBase):
             self.roofs.append({**r, "alpha": 255.0, "img": None, "pos": None,
                                "key": r["x1"] + r["y1"] + 2.2})
 
+        # своя земля за краем (tools/iso3d): тайлы «<rim_tiles><u>_<v>» на rim_margin клеток вокруг,
+        # дальше — они же вперемешку (повтор крайней клетки дал бы полосы)
+        self.rim_tiles = d.get("rim_tiles")
+        self.rim_margin = d.get("rim_margin", 0)
         self._rim_fallback = {}   # клетка каймы -> тайл, когда у края карты пола нет
         self._rim_level = {}      # расстояние до края -> уровень затемнения
 
@@ -235,6 +245,12 @@ class IsoMap(MapBase):
         """Тайл клетки каймы: пол ближайшей клетки карты (u,v прижаты к краю). Если там
         пусто — ближайший непустой тайл по той же стороне карты, иначе RIM_TILE."""
         w, h = self.width, self.height
+        if self.rim_tiles:
+            m = self.rim_margin
+            if not (-m <= u < w + m and -m <= v < h + m):
+                k = (u * 7919 + v * 104729) % 9973          # дальняя кайма: своя клетка, но не по порядку
+                u, v = -m + k % (w + 2 * m), -m + (k // 7) % (h + 2 * m)
+            return f"{self.rim_tiles}{u}_{v}"
         xu = 0 if u < 0 else (w - 1 if u >= w else u)
         yv = 0 if v < 0 else (h - 1 if v >= h else v)
         tid = self.floor[yv][xu]
@@ -439,6 +455,8 @@ class IsoMap(MapBase):
                 el = max(0, now - cc["born"])
                 ms = getattr(cc["frames"], "frame_ms", self.DIE_FRAME_MS)
                 img = cc["frames"][min(len(cc["frames"]) - 1, el // ms)]
+                if now < cc["born"] and cc.get("alive") is not None:    # удар ещё не пришёл — стоит живой
+                    img = cc["alive"]
                 k = min(1.0, el / self.SLIDE_MS)
                 k = 1 - (1 - k) ** 2
                 px, py = cam.p(cc["foot"][0] + cc["push"][0] * k, cc["foot"][1] + cc["push"][1] * k)
@@ -461,6 +479,8 @@ class IsoMap(MapBase):
                 push = getattr(enemy, "death_push", None)
                 if push is not None:   # убит только что (не загрузка сохранения) — падение проигрывается
                     cc["frames"], cc["born"], cc["push"] = frames, pygame.time.get_ticks()+getattr(enemy,"death_delay",0), push
+                    from .tilemap import _alive_frame
+                    cc["alive"] = _alive_frame(enemy)
             cc["anchor"] = foot
         else:
             cc["anchor"] = (cc["img"].get_width() // 2, cc["img"].get_height() // 2 + 6)

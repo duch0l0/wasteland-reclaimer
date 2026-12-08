@@ -186,8 +186,8 @@ PRESSED[0] = False
 ok(not f0.alive and g.level.corpses, "Дэкс застрелил гуля из автомата, тело лежит")
 ok(g.player.level_sys.xp == 0 and g.player.level_sys.level == 4, "за Дэкса опыт не начисляется")
 from src.action import GUNS, ACTION_HP  # noqa: E402
-ok({k: v // GUNS["ar"].dmg[0] for k, v in ACTION_HP.items() if k != "mutant"} ==
-   {"ghoul_runner": 2, "feral": 3, "rad_mutant": 5}, "бегун — 2 пули, гуль — 3, светящийся — 5")
+ok({k: -(-v // GUNS["ar"].dmg[0]) for k, v in ACTION_HP.items() if k != "mutant"} ==
+   {"ghoul_runner": 2, "feral": 3, "fizruk": 5, "rad_mutant": 5}, "бегун — 2 пули, гуль — 3, физрук и светящийся — 5")
 ok(a.ammo["ar"] < 30, f"автомат тратит магазин ({a.ammo['ar']}/30)")
 fr(g, 10)   # окна новых перков после зачисток — закрыть
 a.ammo["ar"] = 1

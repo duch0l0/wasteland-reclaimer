@@ -147,7 +147,7 @@ def enemy_animations(type_id):
 def make_enemy(pos, type_id, iso=False, location=None):
     """iso — на изометрической карте: кадры из iso_sprite (data/enemies.json), если есть."""
     from . import city_art
-    painted = city_art.animations(location, type_id)
+    painted = city_art.enemy3d(type_id) or city_art.animations(location, type_id)
     if painted and "idle_se" in painted:
         from .creature_motion import CreatureAnimator, PaintedStrideAnimator
         from .creature_battle import Strip

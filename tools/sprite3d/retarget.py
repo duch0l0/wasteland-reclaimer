@@ -64,6 +64,9 @@ def retarget(src, act, dst, name):
     face = Quaternion((0, 0, 1), math.atan2(a.x * b.y - a.y * b.x, a.dot(b)))   # строго вокруг вертикали
     conv = rd.inverted() @ face @ rs
     sh, dh = hips_of(src), hips_of(dst)
+    # единицы скелета: FBX от Mixamo — сантиметры с масштабом объекта 0.01, Tripo/GLB — метры (1.0);
+    # смещение таза берётся в единицах донора — переводим в единицы цели (у GLB-доноров множитель ровно 1)
+    units = src.matrix_world.to_scale().z / dst.matrix_world.to_scale().z
     ratio = ((dst.matrix_world @ dh.head_local).z - dst.matrix_world.translation.z) / \
             max(1e-6, (src.matrix_world @ sh.head_local).z - src.matrix_world.translation.z)
     new = bpy.data.actions.new(name)
@@ -94,7 +97,7 @@ def retarget(src, act, dst, name):
             rot = delta @ align @ d_rest.to_quaternion()
             if dn == dh.name:
                 move = conv @ (spb.matrix.translation - s_rest.translation)
-                loc = d_rest.translation + move * ratio
+                loc = d_rest.translation + move * (ratio * units)
             else:
                 loc = dpb.matrix.translation          # голова кости — там, куда её привёл родитель
             dpb.matrix = Matrix.LocRotScale(loc, rot, None)

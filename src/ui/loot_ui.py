@@ -80,4 +80,4 @@ def draw_loot(surf, game):
         for i, t in enumerate(wrap_text(font_small, d.get("desc", ""), w - 48)[:2]):
             surf.blit(font_small.render(t, True, (215, 205, 185)), (frame.x + 24, iy + 24 + i * 20))
     hint = "Tab — сторона · стрелки — выбор · E — перенести · R — взять всё · Esc — закрыть"
-    surf.blit(font_tiny().render(hint, True, COLOR_DIM), (frame.x + 24, frame.bottom - 20))
+    surf.blit(font_tiny().render(hint, True, COLOR_DIM), (frame.x + 24, frame.bottom - 30))

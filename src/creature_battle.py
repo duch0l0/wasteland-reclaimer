@@ -6,6 +6,7 @@ from pathlib import Path
 import pygame
 
 ASSETS = Path("assets/cities/fifteen/actors/combat")
+ENEMIES = Path("assets/cities/enemies/actors/combat")
 
 
 EXTRA_DIRS = {}   # актёр → папка вне assets (отладка: main.py --mannequin); ставить до первого load
@@ -16,12 +17,14 @@ def combat_dir(actor):
     """Папка боевых клипов актёра: Пятнадцатая (исторически), иначе любой город, где лежит <actor>.json."""
     if actor in EXTRA_DIRS:
         return Path(EXTRA_DIRS[actor])
+    if (ENEMIES / f"{actor}.json").exists():   # 3D-враги акта I (build_city enemies) важнее рисованных
+        return ENEMIES
     if (ASSETS / f"{actor}.json").exists():
         return ASSETS
     for p in sorted(Path("assets/cities").glob(f"*/actors/combat/{actor}.json")):
         return p.parent
     return ASSETS
-BLOOD = {"rat": (154,20,16), "ratman": (154,20,16), "mutant": (138,26,16),
+BLOOD = {"rat": (154,20,16), "ratman": (154,20,16), "mutant": (138,26,16), "fizruk": (138,26,16),
          "radroach": (168,184,58), "beetle": (168,184,58)}
 WEAPON = {"ratman": (4,"копьё"), "mutant": (3,"лом")}
 RED = (150, 18, 14)   # кровь людей из 3D-конвейера (tools/sprite3d) — у них нет своей строки в BLOOD
@@ -29,6 +32,9 @@ RED = (150, 18, 14)   # кровь людей из 3D-конвейера (tools/
 
 def blood(actor):
     return BLOOD.get(actor, RED)
+
+
+PROPS_ONLY = {"bottle", "cane"}   # в руке, но не оружие-добыча (бутылка — не коктейль Молотова, клюка)
 
 
 @lru_cache(maxsize=None)
@@ -72,6 +78,29 @@ class Strip:
         return img
 
 
+MIRROR = {"left": "right", "sw": "se", "nw": "ne"}   # как tools/sprite3d/pack.py: левые — зеркало правых
+FOOT = (89, 141)                                     # ступни в клетке 179 px (render.py)
+
+
+def muzzle_of(info, action, d):
+    """Дуло в кадрах клипа (render.py, meta "muzzle"): [(dx, dy, угол°)] — от ступней, px клетки; угол ствола
+    на экране (0 — вправо, по часовой). Нет — None. Зеркальная сторона: x и угол отражаются."""
+    by_dir = (info.get("muzzle") or {}).get(action) or {}
+    pts, mirror = by_dir.get(d), False
+    if pts is None and d in MIRROR:
+        pts, mirror = by_dir.get(MIRROR[d]), True
+    if not pts:
+        return None
+    out = []
+    for p in pts:
+        x, y, ang = p[0], p[1], (p[2] if len(p) > 2 else None)
+        if mirror:
+            x = 2 * FOOT[0] - x
+            ang = None if ang is None else 180 - ang
+        out.append((x - FOOT[0], y - FOOT[1], ang))
+    return out
+
+
 def load(frames, actor, directions):
     folder = combat_dir(actor)
     layout = json.loads((folder / f"{actor}.json").read_text())
@@ -81,7 +110,7 @@ def load(frames, actor, directions):
     contact = info.get("contact") or {}
     fps = info.get("fps") or {}      # 3D-набор: своя частота кадров у каждого клипа (дыхание реже, смерть чаще)
     if info.get("weapon"):      # оружие в руке (tools/sprite3d --prop): при смерти вылетает куском, строка 4
-        item = weapon_item(info["weapon"])
+        item = weapon_item(info["weapon"]) if info["weapon"] not in PROPS_ONLY else None
         if item:
             WEAPON.setdefault(actor, (4, item))
     for i, d in enumerate(directions):
@@ -92,6 +121,9 @@ def load(frames, actor, directions):
                 strip.frame_ms = round(1000 / fps[action])
             if contact.get(action):      # миг удара в клипе, мс от начала (у движений Tripo замах долгий)
                 strip.contact_ms = contact[action]
+            mz = muzzle_of(info, action, d)
+            if mz:                       # дуло по кадрам: вспышка и снаряд — от ствола, по его направлению
+                strip.muzzle = mz
             frames[f"{action}_{d}"] = strip
         for action, length in stride.items():   # длина цикла шага в пикселях мира (tools/sprite3d)
             if f"{action}_{d}" in frames:
@@ -123,15 +155,22 @@ def death(ent, variant, delay=0, source=None):
         return
     ent.death_from = source
     action = "die_" + variant
+    if not variant:      # обычная смерть: одна из простых, что есть в наборе (Mixamo, 07.12), — не все падают одинаково
+        import random
+        have = [a for a in PLAIN_DEATHS if a + "_" + ent.anim.direction in ent.anim.frames_by_action]
+        action = random.choice(have) if have else "die"
     ent.death_action = action if action+"_"+ent.anim.direction in ent.anim.frames_by_action else "die"
     ent.death_delay = delay
     if not hasattr(ent, "death_push"):
         ent.death_push = (0,0)
 
 
+PLAIN_DEATHS = ("die", "die_v1", "die_v2", "die_v3")     # tools/sprite3d/build_city.py MIXAMO
+
+
 # Крит-смерти людей из 3D-конвейера (tools/sprite3d): часть тела отлетает целиком (клинок) или
 # разрывается в клочья (дробовик, кувалда, крупный калибр); очередь — куски отлетают с каждой пулей.
-BLADES = {"knife", "machete", "fire_axe", "boathook", "throw_knife", "spear"}
+BLADES = {"knife", "machete", "fire_axe", "boathook", "spear"}
 SHRED = {"sawedoff", "shotgun", "combat_shotgun", "beauty", "sledge", "super_sledge", "power_fist",
          "revolver", "justice", "voice", "sniper", "gauss", "rifle"}
 
@@ -218,7 +257,8 @@ BURSTS = {"die_head_burst": .86, "die_arm_burst": .75, "die_half_burst": .6, "di
           "die_head": .86, "die_arm": .75, "die_half": .6}
 # лужа под телом: радиус в пикселях мира (растекается ~2.5 с и остаётся); крит — больше
 POOLS = {"die": 46, "die_head": 60, "die_arm": 56, "die_half": 66, "die_half_burst": 70, "die_head_burst": 62,
-         "die_arm_burst": 58, "die_riddled": 62, "die_explosion": 66, "die_side_l": 66, "die_side_r": 66}
+         "die_arm_burst": 58, "die_riddled": 62, "die_explosion": 66, "die_side_l": 66, "die_side_r": 66,
+         "die_v1": 46, "die_v2": 46, "die_v3": 46}
 
 
 def has_clip(actor, clip):

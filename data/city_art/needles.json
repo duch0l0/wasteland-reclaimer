@@ -14,7 +14,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "sawedoff"
     },
     "captain_morrow": {
       "name": "Капитан Эрли",
@@ -22,7 +23,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 144,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol10"
     },
     "billy": {
       "name": "Стражник Билли",
@@ -30,7 +32,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 140,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol"
     },
     "preacher_eli": {
       "name": "Проповедник Эли",
@@ -46,7 +49,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 111,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "barkeep_ned": {
       "name": "Бармен Нед",
@@ -54,7 +58,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "man"
+      "body": "man",
+      "weapon": "bottle"
     },
     "shopkeeper_rosa": {
       "name": "Лавочница Роуз",
@@ -62,7 +67,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 131,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "drunk_vic": {
       "name": "Пьяница Вик",
@@ -70,7 +76,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 136,
-      "body": "man"
+      "body": "man",
+      "weapon": "bottle"
     },
     "river_guard": {
       "name": "Стражник Лукьян",
@@ -78,7 +85,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "man"
+      "body": "man",
+      "weapon": "hunting_rifle"
     },
     "river_guard_off": {
       "name": "Стражник Терентий",
@@ -86,7 +94,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol"
     },
     "gambler_lou": {
       "name": "Картёжник Лу",
@@ -94,7 +103,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "fisher_joe": {
       "name": "Рыбак Джо",
@@ -102,7 +112,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 138,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "fishmonger": {
       "name": "Торговка Пег",
@@ -110,7 +121,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "needles_girl": {
       "name": "Лиззи",
@@ -126,7 +138,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 142,
-      "body": "man"
+      "body": "man",
+      "weapon": "hunting_rifle"
     },
     "gavrila": {
       "name": "Лодочник Гаврила",
@@ -134,7 +147,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 136,
-      "body": "man"
+      "body": "man",
+      "weapon": "spear"
     },
     "warehouse_kate": {
       "name": "Хозяйка склада Кейт Эрли",
@@ -142,7 +156,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 136,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "machete"
     },
     "romka": {
       "name": "Мальчишка Ромка",
@@ -154,7 +169,7 @@
     },
     "serafima": {
       "name": "Женщина в сером платке",
-      "look": "Серый платок, штопаный кардиган поверх платья в мелкий цветок",
+      "look": "Серая фетровая шляпка-колокол, штопаный кардиган поверх платья в мелкий цветок, потёртая сумочка",
       "kind": "npc",
       "rig": "biped",
       "height": 129,
@@ -166,7 +181,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 140,
-      "body": "man"
+      "body": "man",
+      "weapon": "sharp_scrap"
     },
     "ustin": {
       "name": "Кузнец Устин",
@@ -174,7 +190,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 138,
-      "body": "man"
+      "body": "man",
+      "weapon": "sledge"
     },
     "nastya": {
       "name": "Прачка Настя",
@@ -190,7 +207,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "man"
+      "body": "man",
+      "weapon": "spear"
     },
     "bogdan": {
       "name": "Стражник Богдан",
@@ -198,7 +216,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 143,
-      "body": "man"
+      "body": "man",
+      "weapon": "shotgun"
     },
     "yulia": {
       "name": "Торговка Юлия",
@@ -206,7 +225,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 133,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "vera_k": {
       "name": "Вдова Вера Кольцова",
@@ -230,7 +250,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 141,
-      "body": "man"
+      "body": "man",
+      "weapon": "hunting_rifle"
     },
     "glafira": {
       "name": "Барменша Глафира",
@@ -238,7 +259,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 136,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "bottle"
     },
     "kuzmich": {
       "name": "Завсегдатай Кузьмич",
@@ -246,7 +268,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "man"
+      "body": "man",
+      "weapon": "bottle"
     },
     "marta_n": {
       "name": "Танцовщица Марта",
@@ -254,7 +277,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 137,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "yegor_n": {
       "name": "Картёжник Егор",
@@ -262,7 +286,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "dominika": {
       "name": "Лавочница Доминика",
@@ -270,7 +295,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "arkasha": {
       "name": "Приказчик Аркаша",
@@ -278,7 +304,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 119,
-      "body": "man"
+      "body": "man",
+      "weapon": "sharp_scrap"
     },
     "leontiy": {
       "name": "Начальник депо Леонтий",
@@ -286,7 +313,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol10"
     },
     "zhenya_d": {
       "name": "Сцепщик Женя",
@@ -294,11 +322,12 @@
       "kind": "npc",
       "rig": "biped",
       "height": 141,
-      "body": "man"
+      "body": "man",
+      "weapon": "sledge"
     },
     "polya": {
       "name": "Уборщица Поля",
-      "look": "Платок, рабочий халат, фартук и станционная метла",
+      "look": "Сеточка на волосах, выцветший синий халат довоенной клининговой службы с бейджем, ведро и щётка из автомобильного дворника",
       "kind": "npc",
       "rig": "biped",
       "height": 127,

@@ -13,7 +13,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 144,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "shotgun"
     }
   }
 }

@@ -186,7 +186,7 @@ class SaveMixin:
         self.flags = st["flags"]
         self.quests = st["quests"]
         self.traders = st["traders"]
-        self.inventory = Inventory("data/recipes.json")
+        self.inventory = Inventory()
         self.inventory.items = dict(st["inventory"])
         self.inventory.on_add = self.on_item_added
 

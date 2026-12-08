@@ -152,9 +152,6 @@ def _item_facts(game, name):
         facts.append(("Можно прочитать или прослушать", (140, 220, 140)))
     if name == "заточенный лом":
         facts.append(("+3 к урону в ближнем бою (уже учтено)", (225, 150, 90)))
-    used_in = [r["name"] for r in game.inventory.recipes.values() if name in r["ingredients"]]
-    if used_in:
-        facts.append(("Нужен для: " + ", ".join(used_in), (200, 185, 150)))
     if d.get("price"):
         facts.append((f"Цена: {d['price']} кр.", (230, 210, 110)))
     return facts
@@ -232,7 +229,7 @@ def _card(surf, rect, game, name):
     img = _item_art(game, name, (show.w - 60, show.h - 24))
     surf.blit(img, img.get_rect(center=show.center))
     pygame.draw.rect(surf, (120, 98, 66), show, 1)
-    chip = _f(11, True).render(items.CATEGORY_NAMES.get(cat, "").upper(), True, ccol)
+    chip = _f(12, True).render(items.CATEGORY_NAMES.get(cat, "").upper(), True, ccol)
     surf.blit(chip, (show.x + 8, show.y + 6))
     cnt = game.inventory.count(name)
     if cnt > 1:
@@ -268,7 +265,7 @@ def _card(surf, rect, game, name):
     if action:
         button(surf, brect, f"{action[0]}  [E]", action[1])
     else:
-        note = _f(11).render("Нельзя использовать напрямую", True, (130, 118, 100))
+        note = _f(12).render("Нельзя использовать напрямую", True, (130, 118, 100))
         surf.blit(note, note.get_rect(center=brect.center))
 
 

@@ -17,6 +17,8 @@ from ..entities import Enemy
 from ..location import npc_animations, NPC_NAMES
 
 # кто в каком городе отстреливается (остальные — мирные, разбегаются)
+from .. import city_art
+
 STATS = {
     "civilian": {"hp": 15, "damage": 3, "ac": 6, "ap": 7, "skill": 40, "sequence": 4, "ai": "melee",
                  "hit_verb": "бьёт вас", "coward": True, "level": 1, "xp": 5},
@@ -101,6 +103,34 @@ def faction_of(loc_id):
     return "cult" if loc_id in CULT_ZONES else f"town_{loc_id}"
 
 
+MELEE_VERB = {"knife": "режет вас ножом", "machete": "рубит вас мачете", "sharp_scrap": "бьёт вас заточкой",
+              "sledge": "бьёт вас кувалдой", "spear": "колет вас копьём", "bottle": "бьёт вас бутылкой"}
+SHOOTER_ROLES = {"cover", "sniper", "gunner"}
+
+
+def _arm(d, icon, actor):
+    """Житель дерётся тем, что у него в руке (data/city_art, поле weapon), а не оружием роли:
+    с ножом — режет, с пистолетом — стреляет (если у набора есть клип выстрела). Чужое оружие роли из лута
+    убираем: с тела падает своё (creature_battle.WEAPON)."""
+    if not icon:
+        return
+    from .. import creature_battle as battle
+    from ..weapons import WEAPONS, weapon_for_item
+    item = battle.weapon_item(icon) if icon not in battle.PROPS_ONLY else None
+    w = WEAPONS.get(weapon_for_item(item)) if item else None
+    shoots = bool(w and w["ranged"] and not w.get("thrown") and battle.has_clip(actor, "attack_ranged"))
+    if shoots:
+        d.update(ai="ranged", range=w["range"], burst=w.get("burst", 1), hit_verb="стреляет в вас",
+                 damage=max(d["damage"], w.get("damage", 0)))
+    else:
+        d.update(ai="melee", range=1, burst=1, hit_verb=MELEE_VERB.get(icon, "бьёт вас"))
+        d["damage"] += (w or {}).get("damage", 0) // 2
+        if d.get("role") in SHOOTER_ROLES:
+            d["role"] = "flanker"
+    weapons = {x.get("item") for x in WEAPONS.values()}
+    d["loot"] = {k: v for k, v in d.get("loot", {}).items() if k not in weapons}
+
+
 class CrimeMixin:
     def _hardened(self, d, role):
         """Город не слабеет с ростом героя: бойцы крепчают вместе с ним (мирных это не касается)."""
@@ -117,6 +147,7 @@ class CrimeMixin:
         role = ROLES.get(npc.npc_id, "civilian")
         d = self._hardened({"name": NPC_NAMES.get(npc.npc_id, npc.name), "faction": faction, "hitbox": [28, 32],
                             **STATS[role]}, role)
+        _arm(d, city_art.weapon_of(self.loc.id, npc.npc_id), npc.npc_id)
         e = Enemy(npc.rect.topleft, npc.anim.frames_by_action, "npc:" + npc.npc_id, d)
         e.rect = npc.rect.copy()
         e.npc_id = npc.npc_id

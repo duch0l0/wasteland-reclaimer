@@ -48,3 +48,17 @@ art_source/3d/**/views_v1/*.glb
 art_source/3d/*/*/_bad/
 art_source/3d/*/*/portrait.png
 art_source/ui/**/tripo-out/
+art_source/3d/**/_preview/
+# Mixamo: исходные клипы не распространяем (лицензия Adobe), в игре — только отрендеренные кадры
+art_source/3d/_lib/mixamo/*.fbx
+# 08.12: тяжёлые превью боя — пересобираются (weapon_preview.py, deaths_preview.py, mixamo_review.py, fx-гифки)
+docs/previews/reed_vs/
+docs/previews/reed_guns/
+docs/previews/deaths/
+docs/previews/mixamo/
+docs/previews/fx_gifs/
+docs/previews/fx_gifs2/
+docs/previews/fx_gifs3/
+
+# 08.12: наборы клипов (build_city) — производное из art_source/3d, в git не храним; копия на сервере ~/wr
+assets/cities/*/actors/combat/

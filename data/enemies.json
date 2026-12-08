@@ -39,6 +39,47 @@
     "iso_sprite": "zombie5",
     "level": 2
   },
+  "fizruk": {
+    "name": "физрук",
+    "hp": 30,
+    "damage": 6,
+    "ac": 6,
+    "ap": 7,
+    "skill": 60,
+    "sequence": 5,
+    "aggro": 220,
+    "xp": 35,
+    "loot": {
+      "крышки": 12
+    },
+    "ai": "melee",
+    "hit_verb": "бьёт вас кулачищем",
+    "hitbox": [
+      30,
+      32
+    ],
+    "sprite_dir": "enemy",
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        56,
+        68
+      ],
+      "base": [
+        170,
+        120,
+        100
+      ],
+      "accent": [
+        190,
+        40,
+        40
+      ]
+    },
+    "iso_sprite": "zombie5",
+    "level": 3,
+    "desc": "Бывший учитель физкультуры школы «Солнечная долина». Мутация раздула его, а свисток на шее остался. Ночами ходит по спортивному углу, как будто урок ещё не кончился."
+  },
   "rat": {
     "name": "крысюк",
     "hp": 6,
@@ -90,8 +131,9 @@
     "loot": {
       "патроны": 3,
       "химикаты": 1,
-      "метательный нож": 0.3,
-      "обрез": 0.1
+      "боевой нож": 0.15,
+      "обрез": 0.1,
+      "коктейль Молотова": 0.15
     },
     "ai": "ranged",
     "range": 6,
@@ -177,7 +219,8 @@
     "loot": {
       "патроны": 3,
       "крышки": 8,
-      "боевой нож": 0.3
+      "боевой нож": 0.3,
+      "коктейль Молотова": 0.15
     },
     "ai": "ranged",
     "range": 6,
@@ -208,6 +251,7 @@
     "level": 3
   },
   "boss": {
+    "fx": "sawedoff",
     "name": "Шрам",
     "hp": 45,
     "damage": 7,
@@ -310,7 +354,7 @@
       "мачете": 0.3
     },
     "ai": "melee",
-    "hit_verb": "рвёт вас зубами",
+    "hit_verb": "рубит вас мачете",
     "pack": "ratmen",
     "hitbox": [
       30,
@@ -512,6 +556,7 @@
     "level": 4
   },
   "mech": {
+    "fx": "lmg",
     "name": "шагоход Эксклава",
     "hp": 160,
     "damage": 16,
@@ -607,6 +652,7 @@
     ]
   },
   "cult_guard": {
+    "fx": "smg",
     "name": "страж Единства",
     "hp": 24,
     "damage": 5,
@@ -695,6 +741,7 @@
     "level": 2
   },
   "robot_guard": {
+    "fx": "laser_pistol",
     "name": "охранный робот",
     "hp": 32,
     "damage": 7,
@@ -877,6 +924,7 @@
     "note": "мутант с рогами: рывок через полкарты"
   },
   "mech_green": {
+    "fx": "lmg",
     "name": "шагающая броня",
     "level": 10,
     "hp": 120,
@@ -972,6 +1020,7 @@
     "sprite_dir": "robot_skel"
   },
   "raider_elite": {
+    "fx": "sawedoff",
     "name": "рейдер в визоре",
     "level": 5,
     "hp": 38,
@@ -987,7 +1036,8 @@
       "стимулятор": 1,
       "дробь": 4,
       "обрез": 0.4,
-      "кожаная броня": 0.25
+      "кожаная броня": 0.25,
+      "коктейль Молотова": 0.15
     },
     "ai": "ranged",
     "range": 8,
@@ -1018,6 +1068,7 @@
     "sprite_dir": "visor_punk"
   },
   "sniper": {
+    "fx": "sniper",
     "name": "снайпер в капюшоне",
     "level": 5,
     "hp": 30,
@@ -1282,6 +1333,7 @@
     "sprite_dir": "spore_carrier"
   },
   "enclave_soldier": {
+    "fx": "plasma_rifle",
     "name": "солдат Эксклава",
     "level": 8,
     "hp": 40,
@@ -1330,6 +1382,7 @@
     "faction": "enclave"
   },
   "enclave_mech": {
+    "fx": "lmg",
     "name": "шагоход Эксклава",
     "hp": 160,
     "damage": 16,
@@ -1429,6 +1482,7 @@
     "sprite_dir": "super_mutant"
   },
   "mommy_mutant": {
+    "fx": "mommy",
     "name": "сверхмутантка Мамочка",
     "level": 12,
     "hp": 90,
@@ -1473,5 +1527,823 @@
     "sprite_dir": "super_mutant",
     "burst": 4,
     "note": "мини-босс тоннелей под Стрипом; носит легендарный миниган «Мамочка»"
+  },
+  "ratman_spitter": {
+    "name": "крысолюд-плевун",
+    "level": 3,
+    "hp": 14,
+    "damage": 3,
+    "ac": 9,
+    "ap": 7,
+    "skill": 55,
+    "sequence": 6,
+    "aggro": 260,
+    "xp": 30,
+    "ai": "ranged",
+    "range": 5,
+    "poison": 3,
+    "pack": "ratmen",
+    "loot": {
+      "ткань": 1,
+      "химикаты": 0.3
+    },
+    "hit_verb": "плюёт в вас нечистотами",
+    "hitbox": [
+      28,
+      30
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        110,
+        100,
+        80
+      ],
+      "accent": [
+        120,
+        190,
+        90
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "school_bot": {
+    "name": "Мисс Указка",
+    "level": 4,
+    "hp": 45,
+    "damage": 6,
+    "ac": 12,
+    "ap": 7,
+    "skill": 60,
+    "sequence": 5,
+    "aggro": 260,
+    "xp": 150,
+    "ai": "melee",
+    "armor": 3,
+    "robot": true,
+    "weak_parts": [
+      "eyes"
+    ],
+    "loot": {
+      "лом": 1,
+      "батарейки": 3,
+      "ключ-карта школы": 1
+    },
+    "hit_verb": "бьёт вас указкой-шокером",
+    "hitbox": [
+      30,
+      36
+    ],
+    "art": {
+      "kind": "beetle",
+      "size": [
+        44,
+        60
+      ],
+      "base": [
+        150,
+        60,
+        70
+      ],
+      "accent": [
+        200,
+        220,
+        230
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "gas_firebug": {
+    "name": "бензо-поджигатель",
+    "level": 3,
+    "hp": 20,
+    "damage": 4,
+    "ac": 8,
+    "ap": 7,
+    "skill": 55,
+    "sequence": 6,
+    "aggro": 280,
+    "xp": 35,
+    "ai": "ranged",
+    "range": 5,
+    "grenades": 3,
+    "loot": {
+      "коктейль Молотова": 1,
+      "топливо": 1,
+      "химикаты": 1
+    },
+    "hit_verb": "швыряет в вас горящую бутылку",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        130,
+        90,
+        50
+      ],
+      "accent": [
+        230,
+        200,
+        40
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "raider_dog": {
+    "name": "цепной пёс",
+    "level": 2,
+    "hp": 14,
+    "damage": 4,
+    "ac": 12,
+    "ap": 9,
+    "skill": 55,
+    "sequence": 9,
+    "aggro": 300,
+    "xp": 18,
+    "ai": "melee",
+    "lunge": true,
+    "pack": "dogs",
+    "loot": {},
+    "hit_verb": "вгрызается в вас",
+    "hitbox": [
+      36,
+      26
+    ],
+    "art": {
+      "kind": "mutant",
+      "size": [
+        44,
+        34
+      ],
+      "base": [
+        140,
+        70,
+        40
+      ],
+      "accent": [
+        200,
+        160,
+        120
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "ascended": {
+    "name": "вознесённый",
+    "level": 3,
+    "hp": 26,
+    "damage": 4,
+    "ac": 4,
+    "ap": 5,
+    "skill": 50,
+    "sequence": 3,
+    "aggro": 240,
+    "xp": 30,
+    "ai": "melee",
+    "faction": "cult",
+    "loot": {
+      "святая вода": 0.5,
+      "балахон послушника": 0.2
+    },
+    "hit_verb": "молча бьёт вас",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        220,
+        215,
+        200
+      ],
+      "accent": [
+        120,
+        170,
+        220
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "grey_netter": {
+    "name": "серый ловчий",
+    "level": 4,
+    "hp": 22,
+    "damage": 3,
+    "ac": 12,
+    "ap": 7,
+    "skill": 60,
+    "sequence": 7,
+    "aggro": 260,
+    "xp": 45,
+    "ai": "melee",
+    "faction": "cult",
+    "coward": true,
+    "loot": {
+      "верёвка": 1,
+      "противогаз": 0.2
+    },
+    "hit_verb": "набрасывает на вас сеть",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        120,
+        120,
+        120
+      ],
+      "accent": [
+        220,
+        220,
+        220
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "grey_archer": {
+    "name": "серый лучник",
+    "level": 4,
+    "hp": 20,
+    "damage": 6,
+    "ac": 11,
+    "ap": 7,
+    "skill": 70,
+    "sequence": 7,
+    "aggro": 360,
+    "xp": 45,
+    "ai": "ranged",
+    "range": 8,
+    "faction": "cult",
+    "loot": {
+      "противогаз": 0.2,
+      "крышки": 6
+    },
+    "hit_verb": "всаживает в вас стрелу",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        110,
+        110,
+        115
+      ],
+      "accent": [
+        200,
+        200,
+        200
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "sentinel_b7": {
+    "name": "Привратник «Бейкер-7»",
+    "level": 7,
+    "hp": 90,
+    "damage": 10,
+    "ac": 14,
+    "ap": 8,
+    "skill": 70,
+    "sequence": 5,
+    "aggro": 360,
+    "xp": 400,
+    "ai": "ranged",
+    "range": 9,
+    "armor": 6,
+    "robot": true,
+    "weak_parts": [
+      "eyes"
+    ],
+    "grenades": 2,
+    "burst": 3,
+    "fx": "lmg",
+    "loot": {
+      "энергоячейка": 6,
+      "батарейки": 4,
+      "лом": 3
+    },
+    "hit_verb": "бьёт по вам очередью",
+    "hitbox": [
+      40,
+      44
+    ],
+    "art": {
+      "kind": "beetle",
+      "size": [
+        56,
+        64
+      ],
+      "base": [
+        90,
+        100,
+        60
+      ],
+      "accent": [
+        230,
+        60,
+        40
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "crypt_keeper": {
+    "name": "смотритель купели",
+    "level": 6,
+    "hp": 60,
+    "damage": 7,
+    "ac": 8,
+    "ap": 6,
+    "skill": 60,
+    "sequence": 4,
+    "aggro": 240,
+    "xp": 250,
+    "ai": "melee",
+    "faction": "cult",
+    "rads": 6,
+    "loot": {
+      "святая вода": 2,
+      "ключ от крипты": 1
+    },
+    "hit_verb": "хлещет вас ковшом",
+    "hitbox": [
+      34,
+      40
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        56,
+        70
+      ],
+      "base": [
+        220,
+        220,
+        210
+      ],
+      "accent": [
+        60,
+        200,
+        190
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "feral_marine": {
+    "name": "гуль-морпех",
+    "level": 5,
+    "hp": 32,
+    "damage": 6,
+    "ac": 10,
+    "ap": 8,
+    "skill": 65,
+    "sequence": 7,
+    "aggro": 260,
+    "xp": 70,
+    "ai": "melee",
+    "armor": 4,
+    "weak_parts": [
+      "head"
+    ],
+    "rads": 5,
+    "lunge": true,
+    "pack": "ferals",
+    "loot": {
+      "армейская каска": 0.15,
+      "жетон солдата": 0.5
+    },
+    "hit_verb": "рвёт вас когтями",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        190,
+        160,
+        60
+      ],
+      "accent": [
+        120,
+        110,
+        90
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "feral_conductor": {
+    "name": "гуль-кондуктор",
+    "level": 4,
+    "hp": 24,
+    "damage": 4,
+    "ac": 8,
+    "ap": 8,
+    "skill": 55,
+    "sequence": 7,
+    "aggro": 300,
+    "xp": 45,
+    "ai": "melee",
+    "rads": 5,
+    "pack": "ferals",
+    "loot": {
+      "крышки": 5,
+      "фонарик": 0.3
+    },
+    "hit_verb": "бьёт вас фонарём",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        60,
+        60,
+        80
+      ],
+      "accent": [
+        220,
+        40,
+        30
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "holt_glowing": {
+    "name": "сержант Холт",
+    "level": 8,
+    "hp": 120,
+    "damage": 10,
+    "ac": 10,
+    "ap": 7,
+    "skill": 70,
+    "sequence": 5,
+    "aggro": 300,
+    "xp": 600,
+    "ai": "melee",
+    "armor": 3,
+    "rads": 20,
+    "loot": {
+      "жетон сержанта Холта": 1,
+      "10-мм пистолет": 1
+    },
+    "hit_verb": "хватает вас светящейся рукой",
+    "hitbox": [
+      32,
+      40
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        56,
+        70
+      ],
+      "base": [
+        90,
+        110,
+        60
+      ],
+      "accent": [
+        120,
+        255,
+        80
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "salt_fly": {
+    "name": "солевая мошка",
+    "level": 2,
+    "hp": 5,
+    "damage": 2,
+    "ac": 16,
+    "ap": 9,
+    "skill": 55,
+    "sequence": 10,
+    "aggro": 220,
+    "xp": 8,
+    "ai": "melee",
+    "pack": "flies",
+    "loot": {},
+    "hit_verb": "жалит вас",
+    "hitbox": [
+      26,
+      22
+    ],
+    "art": {
+      "kind": "mutant",
+      "size": [
+        30,
+        26
+      ],
+      "base": [
+        60,
+        60,
+        60
+      ],
+      "accent": [
+        220,
+        40,
+        40
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "spa_bot": {
+    "name": "робот-банщик",
+    "level": 4,
+    "hp": 40,
+    "damage": 5,
+    "ac": 10,
+    "ap": 6,
+    "skill": 60,
+    "sequence": 4,
+    "aggro": 240,
+    "xp": 70,
+    "ai": "melee",
+    "armor": 3,
+    "robot": true,
+    "weak_parts": [
+      "eyes"
+    ],
+    "loot": {
+      "батарейки": 2,
+      "лом": 1
+    },
+    "hit_verb": "хватает вас клешнёй",
+    "hitbox": [
+      32,
+      36
+    ],
+    "art": {
+      "kind": "beetle",
+      "size": [
+        48,
+        56
+      ],
+      "base": [
+        220,
+        220,
+        215
+      ],
+      "accent": [
+        230,
+        200,
+        60
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "glow_catfish": {
+    "name": "светящийся сом",
+    "level": 5,
+    "hp": 60,
+    "damage": 8,
+    "ac": 10,
+    "ap": 7,
+    "skill": 65,
+    "sequence": 5,
+    "aggro": 220,
+    "xp": 220,
+    "ai": "melee",
+    "rads": 10,
+    "loot": {
+      "вяленое мясо": 3,
+      "химикаты": 2
+    },
+    "hit_verb": "рвёт вас пастью",
+    "hitbox": [
+      40,
+      30
+    ],
+    "art": {
+      "kind": "beetle",
+      "size": [
+        56,
+        40
+      ],
+      "base": [
+        90,
+        100,
+        40
+      ],
+      "accent": [
+        200,
+        230,
+        60
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "lizard_mother": {
+    "name": "мать ящеров",
+    "level": 7,
+    "hp": 70,
+    "damage": 10,
+    "ac": 13,
+    "ap": 8,
+    "skill": 70,
+    "sequence": 8,
+    "aggro": 300,
+    "xp": 350,
+    "ai": "melee",
+    "armor": 2,
+    "poison": 4,
+    "lunge": true,
+    "pack": "lizards",
+    "loot": {
+      "химикаты": 2,
+      "вяленое мясо": 2
+    },
+    "hit_verb": "рвёт вас зубами",
+    "hitbox": [
+      44,
+      36
+    ],
+    "art": {
+      "kind": "beetle",
+      "size": [
+        64,
+        56
+      ],
+      "base": [
+        80,
+        120,
+        90
+      ],
+      "accent": [
+        240,
+        120,
+        30
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "river_guard_e": {
+    "name": "речной стражник",
+    "level": 4,
+    "hp": 30,
+    "damage": 6,
+    "ac": 12,
+    "ap": 7,
+    "skill": 60,
+    "sequence": 6,
+    "aggro": 280,
+    "xp": 50,
+    "ai": "melee",
+    "armor": 3,
+    "loot": {
+      "копьё": 0.3,
+      "бронежилет из дорожных знаков": 0.15,
+      "крышки": 8
+    },
+    "hit_verb": "бьёт вас копьём",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        200,
+        170,
+        40
+      ],
+      "accent": [
+        40,
+        40,
+        40
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "arizona_chief": {
+    "name": "«Три костра»",
+    "level": 8,
+    "hp": 80,
+    "damage": 10,
+    "ac": 15,
+    "ap": 8,
+    "skill": 75,
+    "sequence": 8,
+    "aggro": 380,
+    "xp": 500,
+    "ai": "ranged",
+    "range": 8,
+    "burst": 3,
+    "grenades": 2,
+    "stims": 2,
+    "loot": {
+      "автомат": 1,
+      "патроны": 12,
+      "крышки": 60
+    },
+    "hit_verb": "бьёт по вам очередью",
+    "hitbox": [
+      28,
+      32
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        150,
+        130,
+        90
+      ],
+      "accent": [
+        230,
+        110,
+        30
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
+  },
+  "morrow_boss": {
+    "name": "капитан Эрли",
+    "level": 7,
+    "hp": 70,
+    "damage": 9,
+    "ac": 13,
+    "ap": 8,
+    "skill": 70,
+    "sequence": 7,
+    "aggro": 340,
+    "xp": 400,
+    "ai": "ranged",
+    "range": 8,
+    "armor": 5,
+    "burst": 3,
+    "loot": {
+      "автомат": 1,
+      "патроны": 10,
+      "армейская каска": 1
+    },
+    "hit_verb": "бьёт по вам очередью",
+    "hitbox": [
+      30,
+      34
+    ],
+    "art": {
+      "kind": "humanoid",
+      "size": [
+        48,
+        64
+      ],
+      "base": [
+        110,
+        100,
+        70
+      ],
+      "accent": [
+        220,
+        190,
+        40
+      ]
+    },
+    "note": "акт I, docs/enemies_plan.md; фишка (план) — отдельным шагом"
   }
 }

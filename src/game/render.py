@@ -116,6 +116,8 @@ class RenderMixin:
                 surf.blit(*thing)
                 continue
             frame, r = sprite_of(thing, cam)
+            if combat is not None and getattr(combat, "kicks", None):   # отдача и отшатывание (src/weapon_fx.py)
+                r = r.move(combat.offset(thing))
             if getattr(thing, "flash_ms", 0) > 0:   # попадание в экшене — вспышка белым
                 frame = _white(frame)
             if thing in outlined:
@@ -137,6 +139,7 @@ class RenderMixin:
             combat_ui.draw_outline(surf, img, r, color[0] if color else (245, 215, 110))
             surf.blit(img, r)
         combat_ui.draw_tracers(surf, combat.tracers, cam)
+        combat_ui.draw_shots(surf, combat, cam)
         combat_ui.draw_throws(surf, combat, cam)
         combat_ui.draw_blasts(surf, combat, cam)
         combat_ui.draw_role_warnings(surf, combat, cam)
@@ -204,8 +207,6 @@ class RenderMixin:
             hf = getattr(self.player.anim, "frames_by_action", {})
             hero = portraits.hero() or ((hf.get("idle_down") or hf.get("walk_down") or [None])[0] if hf else None)
             menus.draw_dialogue(surf, self.dialogue.current_node(), labels, name[:1].upper() + name[1:], portrait, hero)
-        if self.craft_open:
-            menus.draw_craft_menu(surf, self.inventory)
         if self.inv_open:
             inventory_ui.draw_inventory(surf, self)
             from ..ui.common import draw_drag

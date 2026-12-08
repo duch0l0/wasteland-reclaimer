@@ -1,0 +1,134 @@
+{
+ "fire": {
+  "w": 55,
+  "h": 110,
+  "n": 64,
+  "cols": 8,
+  "anchor": [
+   0.5,
+   0.932
+  ],
+  "loop": true,
+  "src": "Flame02_16x4"
+ },
+ "fire2": {
+  "w": 58,
+  "h": 110,
+  "n": 64,
+  "cols": 8,
+  "anchor": [
+   0.503,
+   0.941
+  ],
+  "loop": true,
+  "src": "Flame03_16x4"
+ },
+ "fireball": {
+  "w": 72,
+  "h": 72,
+  "n": 32,
+  "cols": 8,
+  "anchor": [
+   0.5,
+   0.5
+  ],
+  "loop": true,
+  "src": "FireBall04_8x8"
+ },
+ "muzzle": {
+  "w": 72,
+  "h": 33,
+  "n": 16,
+  "cols": 8,
+  "anchor": [
+   0.115,
+   0.499
+  ],
+  "loop": false,
+  "src": "FireBall03_8x8"
+ },
+ "plasma": {
+  "w": 55,
+  "h": 56,
+  "n": 32,
+  "cols": 8,
+  "anchor": [
+   0.475,
+   0.5
+  ],
+  "loop": true,
+  "src": "FireBall03_8x8"
+ },
+ "plasma_splash": {
+  "w": 91,
+  "h": 96,
+  "n": 25,
+  "cols": 8,
+  "anchor": [
+   0.48,
+   0.541
+  ],
+  "loop": false,
+  "src": "Explosion00_5x5"
+ },
+ "laser_hit": {
+  "w": 47,
+  "h": 48,
+  "n": 16,
+  "cols": 8,
+  "anchor": [
+   0.476,
+   0.5
+  ],
+  "loop": false,
+  "src": "FireBall03_8x8"
+ },
+ "dust": {
+  "w": 72,
+  "h": 72,
+  "n": 25,
+  "cols": 8,
+  "anchor": [
+   0.451,
+   0.678
+  ],
+  "loop": false,
+  "src": "Explosion01-nofire_5x5"
+ },
+ "smoke": {
+  "w": 79,
+  "h": 80,
+  "n": 32,
+  "cols": 8,
+  "anchor": [
+   0.493,
+   0.832
+  ],
+  "loop": true,
+  "src": "WispySmoke02_8x8"
+ },
+ "explosion_small": {
+  "w": 91,
+  "h": 96,
+  "n": 25,
+  "cols": 8,
+  "anchor": [
+   0.48,
+   0.593
+  ],
+  "loop": false,
+  "src": "Explosion00_5x5"
+ },
+ "fireball_hot": {
+  "w": 62,
+  "h": 64,
+  "n": 32,
+  "cols": 8,
+  "anchor": [
+   0.477,
+   0.496
+  ],
+  "loop": true,
+  "src": "FireBall03_8x8"
+ }
+}

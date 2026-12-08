@@ -121,7 +121,9 @@ class Gore:
         height = target.anim.frames_by_action["idle_down"][0].get_bounding_rect().height
         ground = target.rect.bottom - (TILE//2-2 if getattr(level, "iso", False) else 4)
         action = getattr(target, "death_action", "die")
-        start = getattr(target, "death_delay", 0) + 160
+        # 08.12: у 3D-наборов разрыв — в первом кадре клипа: куски и фонтан — в миг удара, вместе с уроном
+        # (+160 мс шло от рисованных спрайтов — автор: «куски и крит подогнать под урон, чтобы было цельно»)
+        start = getattr(target, "death_delay", 0) + (0 if battle.has_clip(actor, "die_v1") else 160)
         away = self._away(target, action)
         for item in battle.pieces(actor, action, target.anim.direction):
             index, delay, zf, fast = item if isinstance(item, tuple) else (item, 0, .55, False)

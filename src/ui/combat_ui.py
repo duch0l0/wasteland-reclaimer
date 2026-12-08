@@ -1,8 +1,12 @@
 """Боевой интерфейс: маркеры клеток, шанс попадания, всплывающий урон,
 трассеры выстрелов, нижняя панель с ОД и меню прицельной атаки."""
+import math
+
 import pygame
 
 from .. import settings as S
+from .. import vfx
+from . import fx_styles
 from ..combat import BODY_PARTS
 from ..entities import sprite_of, visible_rect
 from .common import fonts, panel, hotspot, close_button, digit_key, COLOR_HOVER
@@ -100,6 +104,8 @@ def draw_combat_markers(surf, combat, cam, zoom=1):
 def draw_floaters(surf, floaters, cam, zoom=1):
     font, _ = fonts()
     for f in floaters:
+        if f["t"] < 0:            # ещё не долетело
+            continue
         txt = font.render(f["text"], True, f["color"])
         txt.set_alpha(max(0, 255 - int(255 * f["t"] / 1100)))
         surf.blit(txt, txt.get_rect(center=tuple(c * zoom for c in (lambda x, y: (x, y - f.get("rise", 0)))(*cam.p(f["pos"].x, f["pos"].y)))))
@@ -203,7 +209,7 @@ def draw_speech(surf, speech, cam, zoom=1, hint=False, avoid=None):
     lines = wrap_text(font, speech["text"], 270)
     rendered = [font.render(ln, True, (238, 232, 220)) for ln in lines]
     name = getattr(ent, "name", "") or ""
-    nt = _f(11, True).render(name[:1].upper() + name[1:], True, (240, 190, 90)) if name else None
+    nt = _f(12, True).render(name[:1].upper() + name[1:], True, (240, 190, 90)) if name else None
     lh = rendered[0].get_height() + 1
     tw = max([t.get_width() for t in rendered] + [nt.get_width() if nt else 0])
     head = 16 if nt else 0
@@ -267,20 +273,36 @@ def draw_throws(surf, combat, cam):
 
 
 def draw_blasts(surf, combat, cam):
-    """Взрыв: вспышка, огненный шар, кольцо дыма."""
+    """Взрыв покадрово (assets/fx/combat): граната и ракета — огненный шар с дымом, коктейль — огонь,
+    плазма — зелёный всплеск. Нет кадров — простые круги."""
+    from ..combat import BLAST_MS
     for b in combat.blasts:
-        k = b["t"] / 700
-        x, y = (int(c) for c in cam.p(b["pos"].x, b["pos"].y))
+        q = b["t"] / BLAST_MS
+        x, y = cam.p(b["pos"].x, b["pos"].y)
+        kind = b["kind"]
+        if kind == "plasma":
+            ok = vfx.draw(surf, "plasma_splash", (x, y), q=q, height=120)
+        elif kind == "molotov":
+            ok = vfx.draw(surf, "explosion_small", (x, y), q=min(0.99, q * 1.6), height=80)
+            for j, (dx, dy) in enumerate(((-18, 6), (14, 10), (0, -4))):
+                vfx.draw(surf, "fire" if j % 2 else "fire2", (x + dx, y + dy + 12), frame=b["t"] / 30 + j * 21,
+                         height=60 * min(1.0, q * 5), alpha=255 * min(1.0, (1 - q) * 3))
+        else:
+            ok = fx_styles.blast(surf, b, x, y)
+        if ok:
+            if q < 0.12:
+                _glow(surf, (x, y - 10), 60, (255, 200, 120), 1 - q / 0.12)
+            continue
+        k = min(1.0, q * 1.5)
+        x, y = int(x), int(y)
         r = int(20 + 70 * k)
         layer = pygame.Surface((r * 2 + 4, r * 2 + 4), pygame.SRCALPHA)
         c = (r + 2, r + 2)
         a = max(0, int(255 * (1 - k)))
         fire = {"molotov": (255, 110, 30), "plasma": (110, 255, 120), "pulse": (120, 180, 255)}.get(
-            b["kind"], (255, 140, 40))
+            kind, (255, 140, 40))
         pygame.draw.circle(layer, (70, 60, 50, a // 2), c, r)
         pygame.draw.circle(layer, (*fire, a), c, max(4, int(r * (0.8 - 0.5 * k))))
-        if k < 0.35:
-            pygame.draw.circle(layer, (255, 245, 200, a), c, max(3, int(r * 0.35)))
         surf.blit(layer, (x - c[0], y - c[1] - 10))
 
 
@@ -385,3 +407,222 @@ def draw_sparks(surf, combat, cam):
         col = (255, int(200 + 55 * k), int(120 * k))
         tail = sp["vel"] * 18
         pygame.draw.line(surf, col, (x, y), (x - tail.x, y - tail.y), 2 if k > 0.5 else 1)
+
+
+# ---------------------------------------------------------------- выстрелы и взмахи по профилю оружия
+_GLOW = {}
+
+
+def _glow_img(r, color):
+    """Круглое свечение на чёрном: рисуется сложением (BLEND_ADD) — чёрное ничего не добавляет."""
+    key = (r, color)
+    img = _GLOW.get(key)
+    if img is None:
+        img = pygame.Surface((2 * r + 2, 2 * r + 2))
+        for i in range(r, 0, -1):
+            k = (1 - i / r) ** 1.6
+            pygame.draw.circle(img, tuple(int(c * k) for c in color), (r + 1, r + 1), i)
+        if len(_GLOW) > 400:
+            _GLOW.clear()
+        _GLOW[key] = img
+    return img
+
+
+def _glow(surf, pos, r, color, k=1.0):
+    r = max(2, int(r))
+    if k <= 0:
+        return
+    col = tuple(min(255, int(c * k)) for c in color)
+    col = tuple(c // 8 * 8 for c in col)                     # шаг цвета — чтобы кэш не пух
+    img = _glow_img(r, col)
+    surf.blit(img, (int(pos[0]) - r - 1, int(pos[1]) - r - 1), special_flags=pygame.BLEND_ADD)
+
+
+def _blob(surf, pos, r, color, alpha):
+    """Плотное цветное пятно обычным смешиванием: на светлом песке сложение выцветает в белое."""
+    r = max(1, int(r))
+    alpha = max(0, min(255, int(alpha)))
+    if not alpha:
+        return
+    sh = pygame.Surface((2 * r, 2 * r), pygame.SRCALPHA)
+    pygame.draw.circle(sh, (*color, alpha), (r, r), r)
+    surf.blit(sh, (int(pos[0]) - r, int(pos[1]) - r))
+
+
+def _line(surf, color, a, b, w, alpha=255, outline=True):
+    """Линия с тёмной подложкой — читается и на песке, и на асфальте."""
+    box = pygame.Rect(min(a[0], b[0]) - w - 2, min(a[1], b[1]) - w - 2, abs(a[0] - b[0]) + 2 * w + 5,
+                      abs(a[1] - b[1]) + 2 * w + 5)
+    lay = pygame.Surface(box.size, pygame.SRCALPHA)
+    pa, pb = (a[0] - box.x, a[1] - box.y), (b[0] - box.x, b[1] - box.y)
+    if outline:
+        pygame.draw.line(lay, (30, 22, 16, int(alpha * 0.55)), pa, pb, w + 2)
+    pygame.draw.line(lay, (*color, int(alpha)), pa, pb, w)
+    surf.blit(lay, box.topleft)
+
+
+def _puff(surf, pos, u, seed, color=(150, 130, 100)):
+    """Облачко пыли там, куда ушла пуля: расползается и тает."""
+    rnd = (seed * 9301 + 49297) % 1
+    for i in range(4):
+        a = rnd * 6.28 + i * 1.7
+        off = (math.cos(a) * 5 * u, math.sin(a) * 3 * u - 6 * u)
+        rad = int(3 + 7 * u)
+        sh = pygame.Surface((2 * rad, 2 * rad), pygame.SRCALPHA)
+        pygame.draw.circle(sh, (*color, int(150 * (1 - u))), (rad, rad), rad)
+        surf.blit(sh, (pos[0] + off[0] - rad, pos[1] + off[1] - rad))
+
+
+_BEAM = {}
+
+
+def _beam_img(length, color):
+    """Луч лазера: полоса с мягким свечением поперёк (ядро почти белое), обычное смешивание — видно и на песке."""
+    key = (length // 4 * 4, color)
+    img = _BEAM.get(key)
+    if img is None:
+        h = 22
+        col = pygame.Surface((1, h), pygame.SRCALPHA)
+        for y in range(h):
+            d = abs(y - (h - 1) / 2)
+            glow = math.exp(-(d / 4.2) ** 2)
+            core = math.exp(-(d / 1.3) ** 2)
+            c = tuple(int(cc + (255 - cc) * core * 0.9) for cc in color)
+            col.set_at((0, y), (*c, int(255 * min(1.0, glow * 0.75 + core))))
+        img = pygame.transform.scale(col, (max(2, key[0]), h))
+        if len(_BEAM) > 200:
+            _BEAM.clear()
+        _BEAM[key] = img
+    return img
+
+
+def _draw_beam(surf, a, b, color, alpha):
+    d = b - a
+    ln = int(d.length())
+    if ln < 2:
+        return
+    img = _beam_img(ln, color)
+    ang = math.degrees(math.atan2(d.y, d.x))
+    rot = pygame.transform.rotate(img, -ang)
+    rot.set_alpha(int(alpha))
+    mid = (a + b) / 2
+    surf.blit(rot, (int(mid.x - rot.get_width() / 2), int(mid.y - rot.get_height() / 2)))
+
+
+def draw_shots(surf, combat, cam):
+    """Как в Fallout: пуля невидима — вспышка у ствола и попадание; лучи лазера, сгустки плазмы и струя
+    огнемёта — видны. Картинка — покадровые эффекты (src/vfx.py, assets/fx/combat), у ближнего боя — след взмаха."""
+    for sh in getattr(combat, "shots", ()):
+        t = sh["t"]
+        if t < 0:
+            continue
+        kind, travel, after = sh["kind"], sh["travel"], sh["after"]
+        a = pygame.Vector2(cam.p(*sh["from"]))
+        b = pygame.Vector2(cam.p(*sh["to"]))
+        if sh.get("mz") and sh.get("ent") is not None and hasattr(cam, "foot"):   # 3D: от дула в кадре
+            if sh.get("mzs"):                       # дуло текущего кадра — вспышка не отстаёт от ствола при отдаче
+                sh["mz"] = sh["mzs"][min(len(sh["mzs"]) - 1, sh["mzi"] + int(t / sh["mzms"]))]
+            fx_, fy_ = cam.foot(sh["ent"])
+            a = pygame.Vector2(fx_ + sh["mz"][0], fy_ + sh["mz"][1])
+        d = b - a
+        u = d.normalize() if d.length() else pygame.Vector2(1, 0)
+        perp = pygame.Vector2(-u.y, u.x)
+        deg = math.degrees(math.atan2(u.y, u.x))
+        seed = sh.get("seed", 0.5)
+        flash = sh.get("flash", 0)
+        muzzle = a + u * 4
+        if sh.get("barrel") is not None or (sh.get("mz") and sh["mz"][2] is not None):
+            bdeg = sh["barrel"] if sh.get("barrel") is not None else sh["mz"][2]
+            # точка дула из кадров 3D — уже срез ствола; толчок вперёд нужен только старым спрайтам
+            push = 0 if sh.get("mz") else 2
+            muzzle = a + pygame.Vector2(math.cos(math.radians(bdeg)), math.sin(math.radians(bdeg))) * push
+        else:
+            bdeg = deg                                               # вспышка — по стволу, а не на цель
+        if flash and t < 90 and sh.get("burst") is None:           # вспышка у ствола (одиночный выстрел)
+            q = t / 90
+            if kind == "plasma":
+                vfx.draw(surf, "plasma", muzzle + u * 4, frame=t / 16, height=flash * 2.2, alpha=255 * (1 - q))
+            elif kind == "laser":
+                vfx.draw(surf, "laser_hit", muzzle + u * 2, q=0.15 + q * 0.6, height=flash * 1.6)
+            elif sh.get("burst") is None:
+                st = 1.5 if kind == "pellets" else 1.0
+                vfx.draw(surf, "muzzle", muzzle, q=q, height=flash * 2.0, angle=bdeg, stretch=st)
+                _glow(surf, muzzle + u * flash * 0.8, flash * 1.4, (255, 190, 90), 0.5 * (1 - q))
+        bi = sh.get("burst")
+        if bi is not None and flash and t < 55:                      # очередь: короткие вспышки, длинная/короткая
+            q = t / 55
+            long_ = (bi + int(seed * 2)) % 2 == 0
+            jit = (seed - 0.5) * 14
+            vfx.draw(surf, "muzzle", muzzle, q=0.1 + q * 0.6, height=flash * (2.1 if long_ else 1.7),
+                     angle=bdeg + jit, stretch=1.5 if long_ else 0.9)
+            _glow(surf, muzzle + u * flash * 0.8, flash * 1.3, (255, 190, 90), 0.5 * (1 - q))
+        if kind == "bullet":
+            if sh.get("miss") and travel <= t < travel + after:     # пуля ушла в землю за целью: пыль
+                vfx.draw(surf, "dust", b, q=(t - travel) / after, height=30, flip=seed > 0.5)
+        elif kind == "pellets":
+            if travel <= t < travel + after:
+                q = (t - travel) / after
+                for i in range(5 if sh.get("miss") else 3):
+                    j = math.sin(seed * 50 + i * 2.3)
+                    p = b + perp * (j * 22) + u * (math.cos(seed * 70 + i * 1.9) * 10)
+                    qi = q * 1.15 - i * 0.04
+                    if sh.get("miss"):
+                        vfx.draw(surf, "dust", p, q=qi, height=18 + 4 * (i % 2), flip=i % 2 == 0)
+        elif kind == "laser":
+            fx_styles.laser(surf, sh, a, b, u, t)
+        elif kind == "plasma":
+            fx_styles.plasma(surf, sh, a, b, u, t)
+        elif kind == "flame":
+            fx_styles.flame(surf, sh, a, b, u, t)
+        elif kind == "thrown":                                       # нож / копьё летит, вращаясь
+            if t < travel:
+                q = t / max(1, travel)
+                p = a + d * q - pygame.Vector2(0, 40 * q * (1 - q))     # дуга броска
+                ln = sh.get("len", 10)
+                spin = t / 45 if ln < 15 else math.atan2(u.y, u.x)      # копьё летит остриём вперёд
+                v = pygame.Vector2(math.cos(spin), math.sin(spin)) * ln / 2
+                col = (205, 210, 220) if ln < 15 else (150, 115, 75)
+                _line(surf, col, p - v, p + v, 3 if ln < 15 else 4)
+                if ln >= 15:
+                    _line(surf, (215, 220, 225), p + v * 0.6, p + v * 1.15, 4)
+        elif kind.startswith("swing_"):
+            _draw_swing(surf, kind, b, u, t / after, seed)
+
+
+def _draw_swing(surf, kind, b, u, q, seed):
+    """След взмаха: серп у цели; у тяжёлого — пыль от удара."""
+    if q >= 1:
+        return
+    heavy = kind == "swing_heavy"
+    rad = 34 if heavy else 26
+    col = {"swing_blade": (240, 246, 255), "swing_blunt": (215, 190, 150),
+           "swing_heavy": (235, 205, 150)}[kind]
+    base = math.atan2(u.y, u.x)
+    span = 2.4 if heavy else 2.0
+    sweep = min(1.0, q / 0.35)                               # серп «прорисовывается» за взмахом
+    outer, inner = [], []
+    n = 14
+    for i in range(n + 1):
+        kk = i / n * sweep
+        ang = base - math.pi / 2 - span / 2 + span * kk
+        thick = (0.10 + 0.32 * math.sin(math.pi * kk)) * rad * (1.3 if heavy else 1.0)
+        c = pygame.Vector2(math.cos(ang), math.sin(ang) * 0.6)
+        outer.append(b + c * rad)
+        inner.append(b + c * (rad - thick))
+    pts = outer + inner[::-1]
+    if len(pts) >= 3:
+        box = pygame.Rect(b.x - rad - 6, b.y - rad - 6, 2 * rad + 12, 2 * rad + 12)
+        lay = pygame.Surface(box.size, pygame.SRCALPHA)
+        loc = [(p_.x - box.x, p_.y - box.y) for p_ in pts]
+        fade = 1 - max(0.0, (q - 0.35) / 0.65)
+        pygame.draw.polygon(lay, (35, 26, 18, int(150 * fade)), loc, 0)
+        lay2 = pygame.Surface(box.size, pygame.SRCALPHA)
+        pygame.draw.polygon(lay2, (*col, int(235 * fade)), loc, 0)
+        surf.blit(lay, (box.x + 1, box.y + 2))              # тёмная подложка чуть ниже — объём
+        surf.blit(lay2, box.topleft)
+        if kind == "swing_blade" and q < 0.45:
+            _glow(surf, outer[-1], 7, (255, 255, 255), 1.2 * (1 - q / 0.45))
+    if heavy:
+        vfx.draw(surf, "dust", (b.x, b.y + 30), q=q, height=34, flip=seed > 0.5)
+        if q < 0.5:
+            _glow(surf, b, 18, (255, 220, 160), 0.8 * (1 - q / 0.5))

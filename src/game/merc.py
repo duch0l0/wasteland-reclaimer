@@ -55,7 +55,7 @@ class MercMixin:
         p.dots = []
         p.alive = True
         p.blinded = p.crippled_arms = p.crippled_legs = False
-        self.inventory = Inventory("data/recipes.json")
+        self.inventory = Inventory()
         self.inventory.items = dict(prof["inventory"])
         self.inventory.on_add = self.on_item_added
         p.inventory = self.inventory

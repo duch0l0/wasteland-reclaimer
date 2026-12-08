@@ -37,6 +37,15 @@ def load_map_file(path):
     return [r.ljust(width, "#") for r in rows]
 
 
+
+def _alive_frame(enemy):
+    """Живой кадр в миг смерти: до удара труп показывает его, а не первый кадр падения (08.12: у «пополам»
+    первый кадр — уже одни ноги, тело разрезало раньше выстрела)."""
+    try:
+        return enemy.anim.current_frame()
+    except Exception:
+        return None
+
 class MapBase:
     """Общее для карт любого вида (текстовая сетка — TileMap, город из объектов — TownMap).
     Остальной код игры общается с картой только через эти методы."""
@@ -118,6 +127,7 @@ class MapBase:
                 enemy.rect.centerx-anchor[0], enemy.rect.bottom-anchor[1]))}
             box["fall"]["t0"] += getattr(enemy, "death_delay", 0)
             box["fall"]["frames"] = fall_frames
+            box["fall"]["alive"] = _alive_frame(enemy)
         self.corpses.append(box)
         self.containers.append(box)
         return box
@@ -140,6 +150,9 @@ class MapBase:
             el = now - fall["t0"] if fall else self.FALL_MS
             if fall and fall.get("frames"):
                 seq = fall["frames"]
+                if el < 0 and fall.get("alive") is not None:    # пуля ещё не долетела — стоит живой
+                    surf.blit(fall["alive"], (r.x-int(cam.x), r.y-int(cam.y)))
+                    continue
                 surf.blit(seq[min(len(seq)-1, max(0,el//getattr(seq, "frame_ms", 55)))], (r.x-int(cam.x), r.y-int(cam.y)))
                 continue
             if el < self.FALL_MS:     # падает: стоячий кадр заваливается на бок и темнеет

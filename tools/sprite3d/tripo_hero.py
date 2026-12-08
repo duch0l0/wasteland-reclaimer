@@ -20,6 +20,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 import sys
 from pathlib import Path
 
@@ -58,7 +59,11 @@ def run(args, out=None, task=True):
         cmd += ["-o", str(out)]
     elif task:
         cmd += ["--no-download"]
-    r = subprocess.run(cmd, capture_output=True, text=True, env=env())
+    for wait in range(30):   # несколько потоков сразу: Tripo отвечает «concurrency limit» — ждём, не падаем
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env())
+        if not (r.returncode and "concurrency" in (r.stderr + r.stdout).lower()):
+            break
+        time.sleep(60)
     if r.returncode:
         raise SystemExit(f"tripo {' '.join(args[:2])}: код {r.returncode}\n{r.stderr[-2000:]}")
     text = r.stdout.strip()
@@ -94,7 +99,9 @@ def first_glb(folder):
 LOWPOLY_MODEL = "v3.0"   # v2.0 срезал верх головы у 6 из 53 (06.12): модель целая, голову теряло облегчение
 
 
-def hero(city, key, views=None, anims=(), dry=False, force=()):
+def hero(city, key, views=None, anims=(), dry=False, force=(), rig="biped"):
+    """rig: biped (Mixamo v1.0) | quadruped | hexapod | aquatic | avian | others — скелет Tripo;
+    none — без скелета (роботы, турель): облегчённая модель кладётся в model.glb и двигается целиком."""
     home = ROOT / "art_source/3d" / city / key
     (home / "views").mkdir(parents=True, exist_ok=True)
     if views:
@@ -108,7 +115,7 @@ def hero(city, key, views=None, anims=(), dry=False, force=()):
     order = [v for v in ("front", "right", "back", "left") if (home / "views" / f"{v}.png").exists()]
     if "front" not in order:
         raise SystemExit(f"{home/'views'}: нужен как минимум front.png")
-    todo = [s for s in ("model", "lowpoly", "rig") if s not in m]
+    todo = [s for s in ("model", "lowpoly") + (() if rig == "none" else ("rig",)) if s not in m]
     todo += [f"retarget:{a}" for a in anims if a not in m["retarget"]]
     cost = sum(PRICE[s.split(":")[0]] for s in todo)
     print(f"{key}: шаги {todo or 'все сделаны'}, ≈{cost} кредитов (${cost/100:.2f})")
@@ -128,13 +135,21 @@ def hero(city, key, views=None, anims=(), dry=False, force=()):
         m["model"] = task_ids(res)[-1]
         save()
     if "lowpoly" not in m:
-        res = run(["mesh", "decimate", m["model"], "--model", LOWPOLY_MODEL, "--face-limit", "20000"])
+        tmp = home / "_low"
+        res = run(["mesh", "decimate", m["model"], "--model", LOWPOLY_MODEL, "--face-limit", "20000"],
+                  out=tmp if rig == "none" else None)
         m["lowpoly"] = task_ids(res)[-1]
+        glb = first_glb(tmp) if rig == "none" else None
+        if glb:
+            shutil.move(str(glb), home / "model.glb")
+        shutil.rmtree(tmp, ignore_errors=True)
         save()
-    if "rig" not in m:
+    if rig != "none" and "rig" not in m:
         tmp = home / "_rig"
-        res = run(["anim", "rig", m["lowpoly"], "--model", "v1.0", "--rig-type", "biped",
-                   "--spec", "mixamo", "--out-format", "glb"], out=tmp)
+        how = ["--model", "v1.0", "--rig-type", "biped", "--spec", "mixamo"] if rig == "biped" else \
+            ["--rig-type", rig]          # модель скелета Tripo выберет сама: v2.5 для quadruped, v3.0 для прочих
+        res = run(["anim", "rig", m["lowpoly"], *how, "--out-format", "glb"], out=tmp)
+        m["rig_type"] = rig
         m["rig"] = task_ids(res)[-1]
         glb = first_glb(tmp)
         if glb:
@@ -169,10 +184,11 @@ if __name__ == "__main__":
     ap.add_argument("--views", help="папка с front/right/back[/left].png")
     ap.add_argument("--anims", default="", help="через запятую: " + ",".join(PRESETS))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--rig", default="biped", help="biped|quadruped|hexapod|aquatic|avian|others|none")
     ap.add_argument("--redo", default="", help="переделать шаги (платно!): model,lowpoly,rig")
     a = ap.parse_args()
     anims = [x for x in a.anims.split(",") if x]
     bad = [x for x in anims if x not in PRESETS]
     if bad:
         sys.exit(f"неизвестные движения: {bad}")
-    hero(a.city, a.key, a.views, anims, a.dry_run, [x for x in a.redo.split(",") if x])
+    hero(a.city, a.key, a.views, anims, a.dry_run, [x for x in a.redo.split(",") if x], a.rig)

@@ -107,6 +107,9 @@ class ControlsMixin:
         if key == pygame.K_k and self.mode == "local" and not self.modal_open():   # K — карманы жителя рядом
             self.pickpocket()
             return
+        if key == pygame.K_p and not self.modal_open() and not self.combat.active:   # P — персонаж (вкладка журнала)
+            self.open_journal_tab("char")
+            return
         if key == pygame.K_j and not self.modal_open() and not self.combat.active:
             self.journal_open = True
             return
@@ -134,8 +137,6 @@ class ControlsMixin:
             self.inventory_key(key)
         elif self.dialogue.is_active():
             self._dialogue_key(key)
-        elif self.craft_open:
-            self.craft_key(key)
         elif key == pygame.K_f:
             self.switch_weapon()
         elif key == pygame.K_h and not self.action.active:
@@ -158,8 +159,6 @@ class ControlsMixin:
             self.trade = None
         elif self.inv_open:
             self.inv_open = False
-        elif self.craft_open:
-            self.craft_open = False
         elif self.combat.aim_menu:
             self.combat.aim_menu = False
         elif self.mode == "local" or self.mode == "world":
@@ -179,9 +178,7 @@ class ControlsMixin:
             if key == pygame.K_q:
                 self.action.switch()
                 return
-        if key == pygame.K_c:
-            self.craft_open = True
-        elif key == pygame.K_SPACE:
+        if key == pygame.K_SPACE:
             # ударить первым: если рядом есть враг, начинается бой и первый ход ваш
             if not self.combat.start(player_first=True):
                 self.player.try_attack()
@@ -228,9 +225,6 @@ class ControlsMixin:
         elif key in (pygame.K_r, pygame.K_RETURN):
             if c.player_can_act():
                 c.end_turn()
-        elif key == pygame.K_c:
-            if c.player_can_act():
-                self.craft_open = True
         elif key == pygame.K_e:
             c.player_reload()
 

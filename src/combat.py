@@ -21,6 +21,7 @@ from . import settings as S
 from . import creature_battle as battle
 from .weapons import WEAPONS, RANGE_PENALTY_PER_TILE, shortfall, skill_of
 from . import magazine as MAG
+from . import weapon_fx
 from . import ai_roles as ROLES
 
 T = S.TILE
@@ -70,7 +71,7 @@ ENEMY_MISS_RANGED = ["{name} стреляет — пуля уходит в мо�
 
 
 # какими голосами кричат (звуки — assets/sounds: <набор>_attack / _hurt / _death)
-VOICE = {"feral": "ghoul", "ghoul_runner": "ghoul", "rad_mutant": "ghoul", "mutant": "ghoul",
+VOICE = {"feral": "ghoul", "ghoul_runner": "ghoul", "rad_mutant": "ghoul", "mutant": "ghoul", "fizruk": "ghoul",
          "rat": "rat", "ratman": "rat", "ratman_boss": "rat", "radroach": "roach", "beetle": "beetle",
          "turret": "robot", "mech": "robot"}
 
@@ -140,6 +141,10 @@ def chebyshev(a, b):
     return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
 
 
+SHOT_3D_MS = 220  # миг выстрела в клипах 3D-набора по умолчанию (tools/sprite3d/deaths.py), мс
+BLAST_MS = 1100   # картинка взрыва (кадры assets/fx/combat/explosion)
+
+
 class Combat:
     def __init__(self, game):
         self.game = game
@@ -154,7 +159,9 @@ class Combat:
         self.pending_contact = None
         self.tweens = []
         self.floaters = []  # всплывающий текст над головами: урон, «мимо», «броня»
-        self.tracers = []   # вспышки выстрелов
+        self.tracers = []   # пули бочек и экшена (в пошаговом бою пули невидимы — см. shots)
+        self.shots = []     # выстрелы и взмахи по профилю оружия (src/weapon_fx.py): вспышка, луч, сгусток, струя
+        self.kicks = []     # отдача стрелка и отшатывание цели: смещение картинки на несколько px
         self.target = None
         self.aim_menu = False
         self.throws = []    # летящие гранаты/бутылки: взрываются по прилёте
@@ -600,6 +607,7 @@ class Combat:
 
     def attack(self, attacker, defender, part_idx=0):
         prof = self.profile(attacker)
+        prof["fx"] = weapon_fx.for_entity(attacker, self.game.player)
         if not prof.get("aim", True):
             part_idx = 0   # очередью не прицелиться в глаз
         cost = self.attack_cost(attacker, part_idx)
@@ -619,8 +627,14 @@ class Combat:
         self.busy_ms = S.COMBAT_ATTACK_MS
         sx = self.game.cam.p(*attacker.rect.center)[0]
         audio = self.game.audio
+        # 3D-набор: выстрел в клипе не сразу (вскинул — выстрел в 0.22 с, винтовка — 0.45 с; meta contact) —
+        # вспышка, звук и попадание ждут этот миг; очередь — с шагом анимации 0.08 с
+        shot_ms, step_ms = 0, 110
+        if prof["ranged"] and battle.actor_id(attacker):
+            shot_ms = max(0, getattr(attacker.anim.frames(), "contact_ms", SHOT_3D_MS) - self.BULLET_DELAY)
+            step_ms = 80
         if prof["ranged"]:
-            audio.play(self._shot_sound(attacker), sx)
+            audio.play(self._shot_sound(attacker, prof["fx"]), sx, delay_ms=shot_ms + self.BULLET_DELAY if shot_ms else 0)
         else:  # удар звучит в момент удара, а не замаха
             growl = f"{voice_of(attacker)}_attack"
             if attacker is not self.game.player and audio.has(growl):
@@ -644,18 +658,23 @@ class Combat:
             self.busy_ms = len(fr) * getattr(fr, "frame_ms", attacker.anim.frame_ms)
             return True
         if prof["ranged"]:
-            impact_ms = self._fire_bullet(attacker, defender)
+            impact_ms = self._fire_bullet(attacker, defender, extra_delay=shot_ms, fx=prof["fx"],
+                                          burst_i=0 if prof.get("burst", 1) > 1 else None)
         self._resolve_hit(attacker, defender, part_idx, prof, impact_ms)
         for i in range(1, prof.get("burst", 1)):   # очередь: каждая пуля — свой бросок, отдача копится
             if not defender.alive or not self._has_round(attacker, prof):
                 break
             self._spend_round(attacker, prof)
-            impact = self._fire_bullet(attacker, defender, extra_delay=i * 110)
-            self.game.audio.play(self._shot_sound(attacker), sx, delay_ms=i * 110)
+            impact = self._fire_bullet(attacker, defender, extra_delay=shot_ms + i * step_ms, fx=prof["fx"], burst_i=i)
+            self.game.audio.play(self._shot_sound(attacker, prof["fx"]), sx,
+                                 delay_ms=(shot_ms + self.BULLET_DELAY if shot_ms else 0) + i * step_ms)
             self._resolve_hit(attacker, defender, part_idx, prof, impact, penalty=i * prof.get("recoil", 0))
         return True
 
-    def _shot_sound(self, attacker):
+    def _shot_sound(self, attacker, fx=None):
+        own = fx and fx.get("shot")                  # свой звук оружия (лазер, плазма, огнемёт…), если он записан
+        if own and (attacker is self.game.player or getattr(attacker, "fx", None)) and self.game.audio.has(own):
+            return own
         if attacker is self.game.player:
             return {"pistol": "shot_pipe", "shotgun": "sg_shot", "sawedoff": "sg_shot", "combat_shotgun": "sg_shot",
                     "beauty": "sg_shot", "assault": "ar_shot", "smg": "ar_shot", "lmg": "ar_shot",
@@ -664,10 +683,19 @@ class Combat:
 
     def _resolve_hit(self, attacker, defender, part_idx, prof, impact_ms, penalty=0):
         """Один выстрел или удар: попал ли, урон, броня, крит, реакция и сообщения."""
+        self._float_delay = impact_ms
+        try:
+            return self._resolve_hit_now(attacker, defender, part_idx, prof, impact_ms, penalty)
+        finally:
+            self._float_delay = 0
+
+    def _resolve_hit_now(self, attacker, defender, part_idx, prof, impact_ms, penalty=0):
         part = BODY_PARTS[part_idx]
         is_player = attacker is self.game.player
         ally_attacks = self.is_ally(attacker)
         name = _cap(attacker.name)
+        if not prof["ranged"]:                                # след взмаха — и при промахе, и при попадании
+            self._swing(attacker, defender, prof.get("fx") or {}, impact_ms)
         if random.randint(1, 100) > self.hit_chance(attacker, defender, part_idx) - penalty:
             if battle.actor_id(attacker):
                 attacker.anim.play_once("miss")
@@ -688,11 +716,13 @@ class Combat:
                 text = random.choice(ENEMY_MISS_RANGED if prof["ranged"] else ENEMY_MISS_MELEE)
             self.game.log(text.format(name=name, gun=self.game.weapon_name()))
             self._float(defender, "мимо", (200, 200, 190))
-            if prof["ranged"]:  # промах — пуля пролетает мимо цели
-                b = self.tracers[-1]
+            if prof["ranged"] and self.shots:  # промах — снаряд уходит мимо цели и бьёт в землю за ней
+                b = self.shots[-1]
                 d = (b["to"] - b["from"])
-                perp = pygame.Vector2(-d.y, d.x).normalize() * random.choice((-18, 18))
-                b["to"] = b["to"] + d.normalize() * 170 + perp
+                if d.length():
+                    perp = pygame.Vector2(-d.y, d.x).normalize() * random.choice((-18, 18))
+                    b["to"] = b["to"] + d.normalize() * 120 + perp
+                    b["miss"] = True
             self._react(defender, attacker, "dodge", impact_ms)
             return
 
@@ -745,9 +775,18 @@ class Combat:
             self._react(defender, attacker, "hit_heavy" if heavy else "hit", impact_ms)
         elif battle.actor_id(defender)=="beetle":
             self._react(defender, attacker, "ricochet", impact_ms)
+        fx = prof.get("fx") or {}
+        if dmg > 0:
+            self.kick(defender, attacker, fx.get("stagger", 4) * (1.6 if crit else 1), impact_ms)
+            if not prof["ranged"] and impact_ms == 0 and fx.get("hitstop"):
+                self.hitstop(fx["hitstop"])                   # удар «вязнет» в цели
+            if not prof["ranged"] and fx.get("shake"):
+                self.shake(*fx["shake"])
         if dmg > 0:  # звук попадания — вместе с вздрагиванием цели
             dx_ = self.game.cam.p(*defender.rect.center)[0]
-            self.game.audio.play("hit_bullet" if prof["ranged"] else "hit", dx_, delay_ms=impact_ms)
+            own = fx.get("hit")
+            snd = own if own and self.game.audio.has(own) else ("hit_bullet" if prof["ranged"] else "hit")
+            self.game.audio.play(snd, dx_, delay_ms=impact_ms)
             self._cry(defender, dx_, impact_ms + 60)
         if dmg > 0 and not getattr(defender, "robot", False):  # кровь; от выстрела — ещё и ошмётки
             self.game.gore.hit(self.game.level, defender.rect, attacker.rect.center,
@@ -808,13 +847,66 @@ class Combat:
     BULLET_SPEED = 2600   # px/с — пуля видна, но пролетает за доли секунды
     BULLET_DELAY = 90     # мс — вылет в момент вспышки в анимации выстрела
 
-    def _fire_bullet(self, attacker, defender, extra_delay=0):
-        """Пуля от дула (уровень груди, чуть впереди) к груди цели. Возвращает, через сколько мс она долетит."""
+    # 08.12: пуля и дробь — мгновенно (невидимы, как в Fallout): урон, крит и куски — в миг вспышки, без «долёта»
+    SPEED = {"bullet": 0, "pellets": 0, "laser": 0, "plasma": 1400, "flame": 650, "thrown": 520}
+    AFTER = {"bullet": 520, "pellets": 560, "laser": 320, "plasma": 280, "flame": 900, "thrown": 0}   # мс картинки после прилёта
+
+    def _fire_bullet(self, attacker, defender, extra_delay=0, fx=None, burst_i=None):
+        """Выстрел от дула (уровень груди, чуть впереди) к груди цели: вспышка, снаряд по виду оружия
+        (пуля невидима, как в Fallout), отдача стрелка. Возвращает, через сколько мс снаряд долетит."""
+        fx = fx or weapon_fx.profile("bullet")
         side = 1 if defender.rect.centerx >= attacker.rect.centerx else -1
         a = pygame.Vector2(attacker.rect.centerx + side * 26, attacker.rect.bottom - 40)
         b = pygame.Vector2(defender.rect.centerx, defender.rect.bottom - 36)
-        self.tracers.append({"from": a, "to": b, "t": -self.BULLET_DELAY - extra_delay})
-        return self.BULLET_DELAY + extra_delay + int(a.distance_to(b) / self.BULLET_SPEED * 1000)
+        speed = self.SPEED.get(fx["kind"], self.BULLET_SPEED)
+        travel = int(a.distance_to(b) / speed * 1000) if speed else 0
+        delay = self.BULLET_DELAY + extra_delay
+        self.shots.append({"kind": fx["kind"], "from": a, "to": b, "t": -delay, "travel": travel,
+                           "after": self.AFTER.get(fx["kind"], 260), "flash": fx.get("flash", 0),
+                           "color": fx.get("color"), "shake": fx.get("shake"), "len": fx.get("len", 10),
+                           "seed": random.random(), "burst": burst_i})   # burst — номер пули в очереди (вспышки короче, чередуются)
+        fr = attacker.anim.frames() if getattr(attacker, "anim", None) and hasattr(attacker.anim, "frames") else None
+        mz = getattr(fr, "muzzle", None)
+        if mz:                     # 3D-набор: дуло в кадре выстрела (от ступней, экран) и угол ствола
+            i = min(len(mz) - 1, int(delay / max(1, getattr(fr, "frame_ms", 33))))
+            self.shots[-1]["mz"], self.shots[-1]["ent"] = mz[i], attacker
+            # вспышка идёт за дулом, пока горит: дробовик подбрасывает отдачей на 40 px за 2 кадра (08.12)
+            self.shots[-1]["mzs"], self.shots[-1]["mzi"] = mz, i
+            self.shots[-1]["mzms"] = max(1, getattr(fr, "frame_ms", 33))
+        self.kick(attacker, defender, fx.get("recoil", 0), delay)
+        return delay + travel
+
+    def _swing(self, attacker, defender, fx, delay_ms):
+        """След взмаха у цели: светлая дуга клинка, пыльная — дубины, широкая — кувалды."""
+        kind = fx.get("kind", "blunt")
+        if kind not in ("blade", "blunt", "heavy"):
+            return
+        self.shots.append({"kind": "swing_" + kind, "from": pygame.Vector2(attacker.rect.center),
+                           "to": pygame.Vector2(defender.rect.center),
+                           "t": -delay_ms, "travel": 0, "after": 220 if kind != "heavy" else 300,
+                           "seed": random.random()})
+
+    def kick(self, ent, other, px, delay_ms=0):
+        """Отдача / отшатывание: картинка бойца на миг сдвигается от other на px экранных пикселей."""
+        if not px or ent is None or other is None:
+            return
+        cam = self.game.cam
+        a, b = cam.p(*ent.rect.center), cam.p(*other.rect.center)
+        d = pygame.Vector2(a[0] - b[0], a[1] - b[1])
+        if not d.length():
+            return
+        self.kicks.append({"ent": ent, "dir": d.normalize(), "px": px, "t": -delay_ms, "ms": 90 + 9 * px})
+
+    def offset(self, ent):
+        """Смещение картинки бойца сейчас (отдача, отшатывание): резкий толчок и плавный возврат."""
+        x = y = 0.0
+        for k in self.kicks:
+            if k["ent"] is ent and 0 <= k["t"] < k["ms"]:
+                u = k["t"] / k["ms"]
+                amp = u / 0.25 if u < 0.25 else (1 - u) / 0.75
+                x += k["dir"].x * k["px"] * amp
+                y += k["dir"].y * k["px"] * amp
+        return round(x), round(y)
 
     def _react(self, defender, attacker, kind, delay_ms=140):
         """Цель поворачивается к нападающему и вздрагивает (hit) или уворачивается (dodge) —
@@ -843,7 +935,8 @@ class Combat:
         recent = [f["rise"] for f in self.floaters if f["ent"] is ent and f["t"] < 900]
         if recent:
             rise = max(rise, max(recent) + 22)
-        self.floaters.append({"text": text, "color": color, "t": 0, "ent": ent, "rise": rise,
+        # надпись выскакивает в миг попадания, а не в миг нажатия (выстрел 3D-героя — через 0.22–0.45 с)
+        self.floaters.append({"text": text, "color": color, "t": -getattr(self, "_float_delay", 0), "ent": ent, "rise": rise,
                               "pos": pygame.Vector2(ent.rect.centerx, y)})
 
     # ------------------------------------------------- действия игрока
@@ -905,11 +998,19 @@ class Combat:
         self.sparks = [sp for sp in self.sparks if sp["t"] < sp["life"]]
         for b in self.blasts:
             b["t"] += dt_ms
-        self.blasts = [b for b in self.blasts if b["t"] < 700]
+        self.blasts = [b for b in self.blasts if b["t"] < BLAST_MS]
         for f in self.floaters:
             f["t"] += dt_ms
             f["rise"] += dt_ms * 0.03
         self.floaters = [f for f in self.floaters if f["t"] < 1100]
+        for sh in self.shots:    # выстрелы и взмахи: тряска экрана — в миг вылета
+            if sh["t"] < 0 <= sh["t"] + dt_ms and sh.get("shake"):
+                self.shake(*sh["shake"])
+            sh["t"] += dt_ms
+        self.shots = [sh for sh in self.shots if sh["t"] < sh["travel"] + sh["after"]]
+        for k in self.kicks:
+            k["t"] += dt_ms
+        self.kicks = [k for k in self.kicks if k["t"] < k["ms"]]
         for tr in self.tracers:  # пули: летят, пока не пройдут весь путь
             tr["t"] += dt_ms
         self.tracers = [tr for tr in self.tracers
@@ -1258,7 +1359,7 @@ class Combat:
         order = (["pulse"] if robot else []) + ["holy", "plasma", "grenade", "molotov"]
         kind = next((k for k in order if g.inventory.has(self.GRENADES[k])), None)
         if kind is None:
-            g.log("Бросать нечего. Гранаты бывают у бандитов, коктейль Молотова — в крафте (C).")
+            g.log("Бросать нечего. Гранаты бывают у бандитов, коктейль Молотова — у бандитов и в лавках с сомнительным товаром.")
             return
         if t is None or not t.alive:
             g.log("Некуда бросать — нет цели (Tab).")

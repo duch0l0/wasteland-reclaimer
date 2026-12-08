@@ -12,7 +12,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 141,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol"
     },
     "nurse_ava": {
       "name": "Сестра Ава Морено",
@@ -20,7 +21,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "gus": {
       "name": "Смотритель Гас",
@@ -36,7 +38,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 133,
-      "body": "heavy"
+      "body": "heavy",
+      "weapon": "machete"
     },
     "pilgrim_maria": {
       "name": "Паломница Мария",
@@ -44,7 +47,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "pilgrim_timmy": {
       "name": "Тимми",
@@ -60,7 +64,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 124,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "bottle"
     },
     "pilgrim_hank": {
       "name": "Паломник Хэнк",
@@ -68,7 +73,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 138,
-      "body": "man"
+      "body": "man",
+      "weapon": "sledge"
     },
     "guest_widow": {
       "name": "Вдова Харпер",
@@ -84,7 +90,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 129,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "sharp_scrap"
     },
     "bath_pilgrim_b": {
       "name": "Паломник Ерофей",
@@ -92,7 +99,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 138,
-      "body": "man"
+      "body": "man",
+      "weapon": "machete"
     },
     "gerda": {
       "name": "Смотрительница пирса Герда",
@@ -100,7 +108,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "spear"
     },
     "kord": {
       "name": "Фильтровщик Корд",
@@ -108,7 +117,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "man"
+      "body": "man",
+      "weapon": "sharp_scrap"
     },
     "mirra": {
       "name": "Банщица Мирра",
@@ -116,7 +126,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "zakhar": {
       "name": "Управляющий Захар",
@@ -124,7 +135,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 140,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol10"
     },
     "tonya": {
       "name": "Подавальщица Тоня",
@@ -132,7 +144,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 130,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "bottle"
     },
     "bronya": {
       "name": "Часовой Броня",
@@ -140,7 +153,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 144,
-      "body": "man"
+      "body": "man",
+      "weapon": "hunting_rifle"
     },
     "esfir": {
       "name": "Знахарка Юдифь",
@@ -156,7 +170,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "man"
+      "body": "man",
+      "weapon": "spear"
     },
     "stepan": {
       "name": "Старый шахтёр Степан",
@@ -180,7 +195,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 137,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "sledge"
     },
     "ignat_b": {
       "name": "Истопник Ипполит",
@@ -188,7 +204,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "man"
+      "body": "man",
+      "weapon": "sledge"
     },
     "polina": {
       "name": "Прачка Полина",

@@ -15,7 +15,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 145,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "iskra": {
       "name": "Искра",
@@ -24,7 +25,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 123,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "nick": {
       "name": "Ник Грек",
@@ -33,7 +35,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 136,
-      "body": "man"
+      "body": "man",
+      "weapon": "machete"
     },
     "hattie": {
       "name": "Хэтти Мур",
@@ -42,7 +45,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 128,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "hollis": {
       "name": "Холлис",
@@ -51,7 +55,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 141,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "tobias": {
       "name": "Брат Тобиас",
@@ -60,7 +65,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 130,
-      "body": "heavy"
+      "body": "heavy",
+      "weapon": "bottle"
     },
     "roy": {
       "name": "Рой",
@@ -69,7 +75,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "marla": {
       "name": "Марла",
@@ -78,7 +85,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 131,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "baker_kid": {
       "name": "Тишка",
@@ -105,7 +113,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 140,
-      "body": "heavy"
+      "body": "heavy",
+      "weapon": "shotgun"
     },
     "baker_folk_a": {
       "name": "Колодезник Пров",
@@ -114,16 +123,18 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "man"
+      "body": "man",
+      "weapon": "sledge"
     },
     "baker_folk_b": {
       "name": "Повариха Дуся",
-      "look": "под сорок, круглолицая, красные руки, косынка, фартук. Под фартуком на шнурке — медное кольцо мужа, подобранное в пыли у ворот: стучит по руке, когда она помешивает.",
+      "look": "под сорок, круглолицая, красные руки, бумажный колпак повара из закусочной, клетчатое платье, фартук в пятнах. Под фартуком на шнурке — медное кольцо мужа, подобранное в пыли у ворот: стучит по руке, когда она помешивает.",
       "role": "котёл",
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "baker_folk_c": {
       "name": "Старьёвщица Люба",
@@ -132,7 +143,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 130,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "sharp_scrap"
     },
     "baker_folk_d": {
       "name": "Старик Тихон",
@@ -151,7 +163,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 127,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "acolyte_b": {
       "name": "Послушник Еремей",
@@ -160,7 +173,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 145,
-      "body": "man"
+      "body": "man",
+      "weapon": "sledge"
     },
     "oskar": {
       "name": "Брат Оскар",
@@ -178,7 +192,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "motel_kid": {
       "name": "Тимоша",
@@ -196,7 +211,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 123,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "dorin": {
       "name": "Водовоз Дорин",
@@ -204,7 +220,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 141,
-      "body": "man"
+      "body": "man",
+      "weapon": "machete"
     },
     "luka": {
       "name": "Хранитель Термометра Лука",
@@ -212,11 +229,12 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "man"
+      "body": "man",
+      "weapon": "sharp_scrap"
     },
     "agafya": {
       "name": "Вдова Агафья",
-      "look": "под семьдесят, маленькая, чёрный платок, руки в морщинах. Лампа в окне каждую ночь. Варит гадость из кактуса.",
+      "look": "под семьдесят, маленькая, траурное платье пятидесятых и шляпка с вуалью, штопаная кофта, руки в морщинах. Лампа в окне каждую ночь. Варит гадость из кактуса.",
       "kind": "npc",
       "rig": "biped",
       "height": 116,
@@ -236,7 +254,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 142,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "sledge"
     },
     "evan": {
       "name": "Брат-отступник Эван",
@@ -244,7 +263,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "man"
+      "body": "man",
+      "weapon": "knife"
     },
     "moisei": {
       "name": "Часовщик Моисей",
@@ -260,7 +280,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 133,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "knife"
     },
     "savva": {
       "name": "Гончар Савва",
@@ -268,11 +289,12 @@
       "kind": "npc",
       "rig": "biped",
       "height": 138,
-      "body": "man"
+      "body": "man",
+      "weapon": "sharp_scrap"
     },
     "ulyana": {
       "name": "Нищенка Ульяна",
-      "look": "под семьдесят, шарфы в несколько слоёв, пальцы отморожены — бывшая учительница музыки.",
+      "look": "под семьдесят, изъеденное молью твидовое пальто, шарфы в несколько слоёв на шее, очки на цепочке, сумка с порванными нотами, пальцы отморожены — бывшая учительница музыки.",
       "kind": "npc",
       "rig": "biped",
       "height": 121,
@@ -284,7 +306,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 133,
-      "body": "man"
+      "body": "man",
+      "weapon": "sharp_scrap"
     },
     "rita": {
       "name": "Охотница Рита Змея",
@@ -292,7 +315,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "woman"
+      "body": "woman",
+      "weapon": "hunting_rifle"
     },
     "yan": {
       "name": "Радиолюбитель Ян",
@@ -300,7 +324,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 136,
-      "body": "man"
+      "body": "man",
+      "weapon": "pistol10"
     },
     "kuzma": {
       "name": "Могильщик Кузьма",

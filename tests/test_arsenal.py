@@ -1,7 +1,7 @@
 """
 Арсенал как в Fallout — без окна.
 
-  - каждое оружие: предмет в items.json, иконка, патроны существуют; пять классов — пять навыков;
+  - каждое оружие: предмет в items.json, иконка, патроны существуют; четыре класса в руку + метание (гранаты);
   - оружие не по навыку: штраф к попаданию, очередью не стрелять, предупреждение при смене;
   - лазер прожигает броню, огнемёт поджигает, ракета рвётся у цели и задевает соседей;
   - ЭМИ-граната выключает робота; точность броска растёт с Метанием;
@@ -67,7 +67,8 @@ icons = [d["icon"] for d in items.ITEMS.values() if d.get("cat") in ("weapon", "
 missing = sorted({i for i in icons if not os.path.isfile(f"assets/items/{i}.png")} - {"grenade"})
 ok(not missing, f"у оружия, патронов и брони есть иконки ({missing})")
 classes = {w.get("skill") for w in WEAPONS.values()}
-ok(classes == set(SKILL_NAMES), f"пять классов оружия: {sorted(classes)}")
+# метание ножей и копий убрано 08.12: «Метание» — навык гранат (G), в руку метательного оружия нет
+ok(classes == set(SKILL_NAMES) - {"throwing"}, f"четыре класса оружия в руку: {sorted(classes)}")
 ok(len(WEAPONS) >= 28, f"арсенал: {len(WEAPONS)} видов оружия")
 for sid in ("heavy", "energy", "throwing"):
     ok(sid in p.skills or p.skill(sid) > 0, f"навык {SKILL_NAMES[sid]} есть у героя")

@@ -110,7 +110,7 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
         self.player = Player(self.level.player_spawn, player_anims)
         if hero_look.available():
             self.player.anim = hero_look.FlatHeroAnimator(player_anims, S.ANIM_FRAME_MS)
-        self.inventory = Inventory("data/recipes.json")
+        self.inventory = Inventory()
         self.player.inventory = self.inventory
         self.inventory.on_add = self.on_item_added
         self.regen_ms = 0

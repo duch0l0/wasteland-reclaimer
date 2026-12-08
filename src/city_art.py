@@ -22,6 +22,14 @@ def _packs():
     return locations, packs
 
 
+def weapon_of(location, actor):
+    """Модель оружия в руке актёра ("icon" предмета) из data/city_art или None."""
+    locations, packs = _packs()
+    city = locations.get(location)
+    spec = packs.get(city, {}).get(actor) if city else None
+    return spec.get("weapon") if spec else None
+
+
 def animations(location, actor):
     locations, packs = _packs()
     city = locations.get(location)
@@ -39,6 +47,21 @@ def animations(location, actor):
         if ready:
             return _load(city, actor)
     return None
+
+
+@lru_cache(maxsize=64)
+def enemy3d(actor):
+    """3D-набор врага акта I (tools/sprite3d build_city enemies) — в любой локации; нет набора — None."""
+    from .creature_battle import ENEMIES, load
+    if not (ENEMIES / f"{actor}.json").exists():
+        return None
+    from .creature_motion import DIRECTIONS
+    frames = {}
+    load(frames, actor, DIRECTIONS)
+    if "idle_down" not in frames:
+        return None
+    frames["idle"] = frames["idle_down"]
+    return frames
 
 
 @lru_cache(maxsize=96)

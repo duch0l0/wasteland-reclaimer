@@ -14,7 +14,7 @@ CATEGORY_TABS = [
     ("misc", "Разное", {"misc"}),
 ]
 CATEGORY_NAMES = {"weapon": "Оружие", "ammo": "Боеприпасы", "armor": "Броня", "meds": "Лечение",
-                  "resource": "Ресурс для крафта", "misc": "Разное"}
+                  "resource": "Сырьё — на продажу и мастерам", "misc": "Разное"}
 # порядок в сетке: сначала полезное в бою
 CATEGORY_ORDER = ["weapon", "ammo", "armor", "meds", "resource", "misc"]
 

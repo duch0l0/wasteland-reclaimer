@@ -47,7 +47,7 @@ GUNS = {
     "sg": Gun("Дробовик", 8, 5000, 700, (5, 5), 7, 22, 7 * T, "sg", knock=16),
 }
 # здоровье гулей в экшене — ровно в пулях автомата (по 10): бегун 2, обычный 3, светящийся 5
-ACTION_HP = {"ghoul_runner": 20, "feral": 30, "mutant": 30, "rad_mutant": 50}
+ACTION_HP = {"ghoul_runner": 20, "feral": 30, "mutant": 30, "fizruk": 45, "rad_mutant": 50}
 
 
 def set_action_hp(e):
@@ -67,7 +67,7 @@ def _nudge(v):
 ORDER = ["ar", "sg"]
 
 # скорость гулей, пикс. мира в секунду (Дэкс бежит 180) и урон вблизи
-SPEED = {"feral": 105, "ghoul_runner": 170, "rad_mutant": 72, "mutant": 95}
+SPEED = {"feral": 105, "ghoul_runner": 170, "rad_mutant": 72, "mutant": 95, "fizruk": 88}
 ATTACK_MS = 850
 REACH = 40
 

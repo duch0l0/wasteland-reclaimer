@@ -307,6 +307,7 @@ class Enemy(CombatStats):
         self.ai = d.get("ai", "melee")
         self.range = d.get("range", 1)
         self.hit_verb = d.get("hit_verb", "бьёт вас")
+        self.fx = d.get("fx")                          # как выглядит и звучит выстрел/удар (src/weapon_fx.py)
         self.armor = d.get("armor", 0)                 # сколько урона гасит панцирь
         self.weak_parts = set(d.get("weak_parts", []))  # куда броня не прикрывает
         # особенности для разнообразия боя (см. src/combat.py)
@@ -405,6 +406,7 @@ class Companion(CombatStats):
         self.range = prof.get("range", 1)
         self.burst = 1
         self.hit_verb = prof.get("hit_verb", "вцепляется в противника")
+        self.fx = prof.get("fx")
         self.facing_left = False
         self.alive = True
         self.down = False
