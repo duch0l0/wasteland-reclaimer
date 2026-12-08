@@ -1,0 +1,19 @@
+{
+  "task_id": "4029b0e9-87bf-416f-8150-7d075e6f65d2",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Keep EXACTLY the same character turnaround layout: four full-body views in one row on a plain white background — front, back, left profile, right profile — same pose, same scale, same painterly realistic game-art style and lighting. Post-apocalyptic retro-futuristic 1950s American wasteland, like the classic isometric RPGs of the late 1990s: gear scavenged from pre-war America (car parts, road signs, sports gear, tires, leather), sun-bleached, dusty, desert grime. NOT a peasant, NOT a villager, NOT medieval, no fur hats, no padded quilted jackets, no felt boots. Redesign this man into the leader of a gasoline-worshipping raider gang at an abandoned gas station: tall, broad-shouldered but NOT an ogre, normal human face around 40, greased black pompadour hair, the RIGHT eye is missing — an empty scarred socket with old claw-like scars, no eyepatch. Sleeveless black leather biker vest over an oil-stained gas station attendant coverall tied at the waist by its sleeves, bare muscular arms covered in faded tattoos, a sawed-off double barrel shotgun on a leather strap, a gas can key chain, heavy motorcycle boots. Menacing, confident, upright.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-06T19:23:34.348129Z",
+  "completed_at": "2026-12-06T19:23:54.389785Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "0df18106-6dfa-43ab-8c98-bc4de4ba82ae",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Keep EXACTLY the same character turnaround layout: four full-body views in one row on a plain white background — front, back, left profile, right profile — same pose, same scale, same painterly realistic game-art style and lighting. Post-apocalyptic retro-futuristic 1950s American wasteland, like the classic isometric RPGs of the late 1990s: gear scavenged from pre-war America (car parts, road signs, sports gear, tires, leather), sun-bleached, dusty, desert grime. NOT a peasant, NOT a villager, NOT medieval, no fur hats, no padded quilted jackets, no felt boots. Redesign this creature into the complete opposite body type: an emaciated, gaunt, long-armed hunched mutant scavenger, skinny as a skeleton with a bloated belly, grey-green blotchy skin covered with tumor-like growths, completely hairless lumpy skull, a wide lipless mouth with broken teeth, small milky eyes. Wears a torn faded grey school janitor coverall with a stitched name patch, a big ring of keys hanging on the belt, bare feet with long toenails. Animalistic, pitiful and creepy — not muscular, not fat, does not look like a bodybuilder.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-06T19:24:13.621939Z",
+  "completed_at": "2026-12-06T19:24:32.225112Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "6bd36bc6-09c2-49dd-9500-129ab8c757c0",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Keep EXACTLY the same character turnaround layout: four full-body views in one row on a plain white background — front, back, left profile, right profile — same pose, same scale, same painterly realistic game-art style and lighting. Post-apocalyptic retro-futuristic 1950s American wasteland, like the classic isometric RPGs of the late 1990s: gear scavenged from pre-war America (car parts, road signs, sports gear, tires, leather), sun-bleached, dusty, desert grime. NOT a peasant, NOT a villager, NOT medieval, no fur hats, no padded quilted jackets, no felt boots. Redesign into a 'Grey Catcher' slaver of the cult: a river raider in a long grey rain poncho, face hidden by a grey-painted gas mask with two round glass lenses, white paint handprints on the poncho, a weighted fishing cast-net bundled over one shoulder, a bolas of chained steel balls at the belt, coils of rope, rubber waders. Signature: grey poncho + gas mask + net.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-07T10:30:41.295296Z",
+  "completed_at": "2026-12-07T10:31:01.613816Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}

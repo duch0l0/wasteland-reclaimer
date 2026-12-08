@@ -1,0 +1,19 @@
+{
+  "task_id": "9684129f-e541-48bb-9338-0832d9d75cd9",
+  "type": "image_to_image",
+  "status": "success",
+  "input": {
+    "prompt": "Keep EXACTLY the same character turnaround layout: four full-body views in one row on a plain white background — front, back, left profile, right profile — same pose, same scale, same painterly realistic game-art style and lighting. Post-apocalyptic retro-futuristic 1950s American wasteland, like the classic isometric RPGs of the late 1990s: gear scavenged from pre-war America (car parts, road signs, sports gear, tires, leather), sun-bleached, dusty, desert grime. NOT a peasant, NOT a villager, NOT medieval, no fur hats, no padded quilted jackets, no felt boots. Redesign this man into a desert raider: wiry lean young man about 25, upright aggressive stance, tall dyed mohawk with shaved sides, sunburnt skin, crude armor made of stitched leather scraps, one american football shoulder pad on the left shoulder, a dented metal road-sign plate strapped on the chest as a breastplate, old driving goggles on the forehead, fingerless gloves, ripped jeans, worn combat boots, a pipe pistol holstered on the hip. Lean athletic build, not fat, not old, not hunched.",
+    "model_version": "seedream_v5"
+  },
+  "output_fields": [
+    "generated_image_url"
+  ],
+  "credits_consumed": 5,
+  "created_at": "2026-12-06T19:22:54.118696Z",
+  "completed_at": "2026-12-06T19:23:17.652407Z",
+  "files": [
+    "generated_image.png",
+    "preview.png"
+  ]
+}
