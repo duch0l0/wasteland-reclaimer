@@ -358,5 +358,23 @@
       "left",
       "right"
     ]
+  },
+  "fizruk": {
+    "name": "Физрук",
+    "boss": false,
+    "cell": [
+      284,
+      420
+    ],
+    "anchor": [
+      142,
+      408
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
   }
 }
