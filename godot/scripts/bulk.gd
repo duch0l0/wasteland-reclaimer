@@ -195,6 +195,18 @@ func _make(n: String, p: Dictionary, at: Vector3) -> bool:
 		if not "broken" in n:
 			for y in [0.1, 0.5, 0.95, 1.4, 1.85]:
 				_b(g, Vector3(fw, 0.025, 0.025), Vector3(0, y, 0), Color("77736a"), 3)
+			# сетка-рабица: косые проволоки крест-накрест
+			var q := -1.9
+			while q < fw:
+				var x0 := maxf(q, 0.0)
+				var x1 := minf(q + 1.9, fw)
+				if x1 - x0 > 0.05:
+					var mid := (x0 + x1) / 2.0
+					for s in [1.0, -1.0]:
+						_b(g, Vector3((x1 - x0) * 1.414, 0.014, 0.014), Vector3(s * (mid - fw / 2.0), mid - q, 0), Color("77736a"), 3, Vector3(0, 0, s * PI / 4))
+				q += 0.2
+			if "_v" in n:          # chain_v — вдоль улицы с севера на юг
+				g.rotation.y = PI / 2
 		else:
 			_b(g, Vector3(fw, 0.025, 0.025), Vector3(0, 1.85, 0), Color("77736a"), 3, Vector3(0, 0, 0.25))
 	elif _fence(n):

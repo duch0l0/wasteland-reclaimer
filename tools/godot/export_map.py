@@ -53,8 +53,14 @@ MOVE = {"town": [(104, 61, 104, 61, 1, 26), (97, 60, 109, 66, 0, 24), (96, 66, 9
 
 
 # вещи площади перед воротами нарисованы иначе — их места в prop_models.json, «ВОРОТА 57»
-DROP = {"town": [(97, 76, 112, 91), (109, 21, 109, 21), (62, 20, 62, 20), (77, 78, 77, 78),
+DROP = {"town": [(97, 76, 112, 91), (109, 21, 109, 21), (122, 32, 122, 32), (133, 46, 133, 46), (62, 20, 62, 20), (77, 78, 77, 78),
                  (68, 77, 68, 77)]}     # кости, сундук на стене, хворост, кирпич: нет на картине или нарисованы плоско
+
+
+# чего нет в карте 2D, а на картине должно быть: [имя, x, y, ш, г, высота]
+EXTRA = {"town": [["chain_a", x, 14, 2, 1, 1.9] for x in range(114, 148, 2)] +       # задняя и дальняя сетка свалки
+                 [["chain_v", 147, y, 2, 1, 1.9] for y in range(15, 36, 2)] +
+                 [["chain_a", x, 36, 2, 1, 1.9] for x in range(137, 147, 2)]}
 
 
 def main(mid):
@@ -80,6 +86,11 @@ def main(mid):
                       "b": bool(inf["block"]), "s": bool(inf["sight"]), "l": inf["layer"],
                       "lift": round(-oy / S.TILE, 2) if oy else 0,
                       "tag": e[6] if len(e) >= 7 else ""})
+    for k, (n, x, y, fw, fh, h) in enumerate(EXTRA.get(mid, [])):
+        if any(q["n"].startswith("chain") and q["y"] == y == 36 and q["x"] == x for q in props):
+            continue
+        props.append({"i": 90000 + k, "n": n, "x": x, "y": y, "fw": fw, "fh": fh, "h": h, "w": fw, "b": True, "s": False,
+                      "l": "obj", "lift": 0, "tag": ""})
     cast = {}
     for city in ("fifteen",):
         cast.update(json.load(open(f"data/city_art/{city}.json"))["cast"])
