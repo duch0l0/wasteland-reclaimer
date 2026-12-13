@@ -814,6 +814,8 @@ func _dress() -> void:
 						var mis: Array = [inst] if inst is MeshInstance3D else inst.find_children("*", "MeshInstance3D", true, false)
 						for mi in mis:
 							h.roof_parts.append(mi)
+			if inst and d.size() > 6 and str(d[6]) == "keep":
+				inst.set_meta("keep", true)      # точно нарисовано, хотя в маске предметов его нет
 			if inst:
 				inst.rotation.y = float(d[3])
 				if y < 0.1 and not id.begins_with("box:"):
@@ -1406,6 +1408,8 @@ func _mosaic_build() -> void:
 					c.pts = pts
 					if c.has("id"):
 						c.id = int(c.id) + id0
+					if c.has("ids"):
+						c.ids = c.ids.map(func(v): return int(v) + id0)
 					src_list[1].append(c)
 			id0 += top
 		for c in j.get("containers", []):
@@ -1470,6 +1474,10 @@ func _tile(name: String, all: Rect2i) -> void:
 			var q := Vector2i(x * 16 + 8, y * 16 + 8) - at
 			if q.x >= 0 and q.y >= 0 and al.get_pixel(clampi(q.x, 0, sz.x - 1), clampi(q.y, 0, sz.y - 1)).r > 0.5:
 				pic_cover.set_pixel(x, y, Color.WHITE)
+				# место перерисовано: маска предметов прежнего кадра врёт (лавки рынка стояли «призраками») — убираем
+				if not j.has("layers") and pnt_imgs.mask.img.get_pixel(mini(x * 16 + 8, all.size.x - 1), mini(y * 16 + 8, all.size.y - 1)).r < 0.5:
+					pic_obj.set_pixel(x, y, Color.BLACK)
+					pnt_imgs.obj.img.fill_rect(Rect2i(x * 16, y * 16, 16, 16), Color(0, 0, 0, 0))
 
 
 func _has_obj(px: Vector2) -> bool:
@@ -1684,6 +1692,17 @@ func _painted_setup() -> void:
 		return
 	if flags.has("--showgrid"):
 		_show_grid()
+	if arg("--dumpgrid") != "":         # занятые клетки → tools/godot/walk_check.py
+		var rows := {"cell": CELL, "o": [0, 0], "solid": [], "obj": []}
+		for x in range(astar.region.position.x, astar.region.end.x):
+			for y in range(astar.region.position.y, astar.region.end.y):
+				if astar.is_point_solid(Vector2i(x, y)):
+					rows["obj" if obj_cells.has(Vector2i(x, y)) else "solid"].append([x, y])
+		var gf := FileAccess.open(arg("--dumpgrid"), FileAccess.WRITE)
+		gf.store_string(JSON.stringify(rows))
+		gf.close()
+		get_tree().quit()
+		return
 	if arg("--probe") != "":          # отладка: --probe=x,y;x,y — свободна ли точка пола
 		for q in arg("--probe").split(";"):
 			var v := q.split(",")
@@ -1836,6 +1855,11 @@ func _obj_hit(px: Vector2, ch: int) -> bool:
 	return (ch & 1 and b > 30 and b < 90) or (ch & 2 and b >= 90 and b < 150)
 
 
+func _obj_id(px: Vector2) -> int:
+	var c := obj_img.get_pixel(int(px.x), int(px.y))
+	return c.r8 + 256 * c.g8
+
+
 func _blocks(mi: MeshInstance3D) -> bool:
 	# та же мерка, что в _block_meshes
 	if mi.get_meta("noblock", false) or mi.get_meta("ground", false):
@@ -1934,6 +1958,25 @@ func _ray_depth(q: Vector2, boxes: Array) -> float:
 	return best
 
 
+# мелкий мусор: ниже колена и уже шага — по нему ходят. Бочки, ящики, урны, табуреты выше — препятствие
+const LITTER_H := 0.42
+const LITTER_W := 0.65
+var tall_ids := {}            # столб, вешалка: верхушка на экране накрывает дальний пол — он свободен
+var litter_ids := {}          # куски картины, которые не мешают
+
+
+func _is_litter(bb: AABB) -> bool:
+	return bb.position.y < 0.3 and bb.end.y < LITTER_H and maxf(bb.size.x, bb.size.z) < LITTER_W
+
+
+func _is_flat(p: Vector3) -> bool:
+	# «flat» локации: нарисованное плоское (люк в полу) — прямоугольники [x0, z0, x1, z1], по ним ходят
+	for f in pnt.get("flat", []):
+		if p.x >= f[0] and p.z >= f[1] and p.x <= f[2] and p.z <= f[3]:
+			return true
+	return false
+
+
 func _obj_reconcile() -> void:
 	# 1) двойник, под которым на картине нет ни препятствия, ни белья, — призрак: художник его не нарисовал
 	#    (или нарисовал плоским мусором) — не мешает ходить и не прячет героя
@@ -1943,6 +1986,7 @@ func _obj_reconcile() -> void:
 			_collect_blockers(n, seen)          # стены и дома
 	var hulls: Array[PackedVector2Array] = []
 	var ghosts := PackedStringArray()
+	var litter := 0
 	var live: Array[AABB] = []
 	for n in get_children():
 		if not n.get_meta("prop", false) or not (n is Node3D):
@@ -1959,16 +2003,22 @@ func _obj_reconcile() -> void:
 		var bb := bbs[0]
 		for b in bbs:
 			bb = bb.merge(b)
+		if _is_litter(bb):
+			# кирпич, банка, обломок: перешагивает — не мешает ходить и не прячет ноги
+			_set_noblock(n)
+			n.visible = false
+			litter += 1
+			continue
 		var hull := _screen_hull(bb)
 		var cov := _hull_cover(hull)
 		if flags.has("--objdebug"):
 			print("OBJDBG ", n.name, " c=", bb.get_center().snapped(Vector3.ONE * 0.01), " size=", bb.size.snapped(Vector3.ONE * 0.01), " cov=", snapped(cov, 0.01), " hidden=", _ray_hits(bb.get_center(), seen))
-		if cov >= 0.0 and cov < 0.2 and not _ray_hits(bb.get_center(), seen):
+		if cov >= 0.0 and cov < 0.2 and not n.get_meta("keep", false) and not _ray_hits(bb.get_center(), seen):
 			_set_noblock(n)
 			n.visible = false
 			ghosts.append("%s %.1f,%.1f" % [n.name, bb.get_center().x, bb.get_center().z])
 		else:
-			if cov < 0.0:            # маски предметов тут нет — прячет героя целиком, как стена
+			if cov < 0.0 or n.get_meta("keep", false):            # маски предметов тут нет — прячет героя целиком, как стена
 				_solid_mat(n)
 			hulls.append(hull)
 			live.append_array(bbs)
@@ -1980,6 +2030,13 @@ func _obj_reconcile() -> void:
 	var autos := PackedStringArray()
 	for c in pnt.comps:
 		var pts: Array = c.pts
+		if float(c.box[2]) < LITTER_W and float(c.box[3]) < LITTER_H:
+			for id in c.get("ids", []):
+				litter_ids[int(id)] = true
+			continue
+		if float(c.box[2]) < 1.0 and float(c.box[3]) > 1.2 and float(c.box[3]) > float(c.box[2]) * 2.0:
+			for id in c.get("ids", []):
+				tall_ids[int(id)] = Vector2(float(c.box[0]), float(c.box[1]))
 		var cov := 0
 		for p in pts:
 			var q := Vector2(float(p[0]), float(p[1]))
@@ -2009,6 +2066,7 @@ func _obj_reconcile() -> void:
 		own_nodes.append(bx)
 		own_boxes.append([abb] as Array[AABB])
 		autos.append("%.1f,%.1f %.2fx%.2f" % [base.x, base.z, sz, hh])
+	print("OBJ мелкий мусор (по нему ходят): %d вещей, %d пятен" % [litter, litter_ids.size()])
 	print("OBJ призраки (в каркасе есть, на картине нет): ", ghosts.size(), " ", ghosts)
 	print("OBJ свои коробки (на картине есть, в каркасе нет): ", autos.size(), " ", autos)
 	# 3) хозяин каждого куска картины — двойник, который ближе всех к камере под большинством его точек
@@ -2145,9 +2203,16 @@ func _obj_block() -> void:
 			var p0 := _obj_px(f)
 			if p0.x < -20 or p0.y < -20 or p0.x > w + 20 or p0.y > h + 20:
 				continue
+			if _is_flat(f):
+				continue
 			for o in FOOT:
 				var q: Vector3 = f + o
-				if _obj_hit(_obj_px(q), 1) and not _ray_hits(q + Vector3.UP * 0.02, blk_aabbs):
+				if not _obj_hit(_obj_px(q), 1):
+					continue
+				var id := _obj_id(_obj_px(q))
+				if tall_ids.has(id) and tall_ids[id].distance_to(Vector2(q.x, q.z)) > 0.8:
+					continue
+				if not litter_ids.has(id) and not _ray_hits(q + Vector3.UP * 0.02, blk_aabbs):
 					_solid(c)
 					obj_cells[c] = true
 					n += 1
