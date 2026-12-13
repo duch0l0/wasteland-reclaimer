@@ -34,8 +34,21 @@ WHAT = {
 }
 
 
+FOLK = ("Remove whatever is held in the hands or carried in front of the body (tools, bags, books, baskets, "
+        "lanterns, brooms, bottles, towels, instruments, weapons, a cane or a cart). Keep things worn on the belt, "
+        "back or shoulders only if they do not touch the hands. Same person exactly otherwise.")
+VILLAGERS = {
+    "fifteen": "silas mo lenny marta doc ada dale loner walt miss_lane ghoul_kid_b mila zina pashka glasha tasya makar",
+    "baker": "hollis baker_folk_a baker_folk_b baker_folk_d acolyte_a dorin agafya lidiya ulyana",
+    "zzyzx": "nurse_ava pilgrim_hank mirra tonya esfir ignat_b polina irma feliks zakhar",
+    "needles": "billy preacher_eli river_guard gambler_lou fisher_joe fishmonger needles_girl warehouse_kate serafima "
+               "tikhon_n yegor_n dominika polya",
+}
+
+
 def one(key, n):
-    home = ROOT / "art_source/3d/enemies" / key
+    city, key = key.split(":") if ":" in key else ("enemies", key)
+    home = ROOT / "art_source/3d" / city / key
     out = home / "redraw" / f"front_{n}.png"
     if out.exists():
         return key, n, "уже есть"
@@ -43,7 +56,7 @@ def one(key, n):
     src = home / "views" / "_armed" / "front.png"
     src = src if src.exists() else home / "views" / "front.png"
     tmp = home / "redraw" / f"_{n}"
-    res = T.run(["generate", "image-to-image", str(src), "--prompt", KEEP + WHAT[key]], out=tmp)
+    res = T.run(["generate", "image-to-image", str(src), "--prompt", KEEP + WHAT.get(key, FOLK)], out=tmp)
     files = list(tmp.rglob("generated_image.png"))
     if not files:
         return key, n, f"ОШИБКА {res}"
@@ -54,6 +67,8 @@ def one(key, n):
 
 if __name__ == "__main__":
     keys = [a for a in sys.argv[1:] if not a.startswith("--") and not a.isdigit()] or list(WHAT)
+    if keys == ["villagers"]:      # 08.12, автор: «все жители с пустыми руками»
+        keys = [f"{c}:{k}" for c, ks in VILLAGERS.items() for k in ks.split()]
     n = int(sys.argv[sys.argv.index("--try") + 1]) if "--try" in sys.argv else 0
     with ThreadPoolExecutor(1) as ex:   # больше — «concurrency limit» у Tripo
         for key, i, r in ex.map(lambda k: one(k, n), keys):

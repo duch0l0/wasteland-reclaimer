@@ -16,7 +16,8 @@
       "rig": "biped",
       "height": 145,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "iskra": {
       "name": "Искра",
@@ -26,7 +27,8 @@
       "rig": "biped",
       "height": 123,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "nick": {
       "name": "Ник Грек",
@@ -36,7 +38,8 @@
       "rig": "biped",
       "height": 136,
       "body": "man",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "hattie": {
       "name": "Хэтти Мур",
@@ -46,7 +49,8 @@
       "rig": "biped",
       "height": 128,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "hollis": {
       "name": "Холлис",
@@ -56,7 +60,8 @@
       "rig": "biped",
       "height": 141,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "tobias": {
       "name": "Брат Тобиас",
@@ -66,7 +71,8 @@
       "rig": "biped",
       "height": 130,
       "body": "heavy",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "roy": {
       "name": "Рой",
@@ -76,7 +82,8 @@
       "rig": "biped",
       "height": 134,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "marla": {
       "name": "Марла",
@@ -86,7 +93,8 @@
       "rig": "biped",
       "height": 131,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "baker_kid": {
       "name": "Тишка",
@@ -95,7 +103,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 101,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "baker_kid_b": {
       "name": "Нюша",
@@ -104,7 +113,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 87,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "baker_folk_e": {
       "name": "Караванщица Феня",
@@ -114,7 +124,8 @@
       "rig": "biped",
       "height": 140,
       "body": "heavy",
-      "weapon": "shotgun"
+      "weapon": "shotgun",
+      "format": "painted_clips"
     },
     "baker_folk_a": {
       "name": "Колодезник Пров",
@@ -124,7 +135,8 @@
       "rig": "biped",
       "height": 132,
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "baker_folk_b": {
       "name": "Повариха Дуся",
@@ -134,7 +146,8 @@
       "rig": "biped",
       "height": 132,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "baker_folk_c": {
       "name": "Старьёвщица Люба",
@@ -144,7 +157,8 @@
       "rig": "biped",
       "height": 130,
       "body": "woman",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "baker_folk_d": {
       "name": "Старик Тихон",
@@ -164,7 +178,8 @@
       "rig": "biped",
       "height": 127,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "acolyte_b": {
       "name": "Послушник Еремей",
@@ -174,7 +189,8 @@
       "rig": "biped",
       "height": 145,
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "oskar": {
       "name": "Брат Оскар",
@@ -183,7 +199,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 131,
-      "body": "man"
+      "body": "man",
+      "format": "painted_clips"
     },
     "motel_mom": {
       "name": "Мэгги Брукс",
@@ -193,7 +210,8 @@
       "rig": "biped",
       "height": 134,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "motel_kid": {
       "name": "Тимоша",
@@ -202,7 +220,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 93,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "iskra_out": {
       "name": "Искра",
@@ -212,7 +231,8 @@
       "rig": "biped",
       "height": 123,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "dorin": {
       "name": "Водовоз Дорин",
@@ -221,7 +241,8 @@
       "rig": "biped",
       "height": 141,
       "body": "man",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "luka": {
       "name": "Хранитель Термометра Лука",
@@ -230,7 +251,8 @@
       "rig": "biped",
       "height": 139,
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "agafya": {
       "name": "Вдова Агафья",
@@ -238,7 +260,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 116,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "dema": {
       "name": "Мальчишка Дёма Жетон",
@@ -246,7 +269,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 94,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "klara": {
       "name": "Охранница Клара Рык",
@@ -255,7 +279,8 @@
       "rig": "biped",
       "height": 142,
       "body": "woman",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "evan": {
       "name": "Брат-отступник Эван",
@@ -264,7 +289,8 @@
       "rig": "biped",
       "height": 135,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "moisei": {
       "name": "Часовщик Моисей",
@@ -272,7 +298,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 125,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "lidiya": {
       "name": "Письмоводительница Лидия",
@@ -281,7 +308,8 @@
       "rig": "biped",
       "height": 133,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "savva": {
       "name": "Гончар Савва",
@@ -290,7 +318,8 @@
       "rig": "biped",
       "height": 138,
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "ulyana": {
       "name": "Нищенка Ульяна",
@@ -307,7 +336,8 @@
       "rig": "biped",
       "height": 133,
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "rita": {
       "name": "Охотница Рита Змея",
@@ -316,7 +346,8 @@
       "rig": "biped",
       "height": 132,
       "body": "woman",
-      "weapon": "hunting_rifle"
+      "weapon": "hunting_rifle",
+      "format": "painted_clips"
     },
     "yan": {
       "name": "Радиолюбитель Ян",
@@ -325,7 +356,8 @@
       "rig": "biped",
       "height": 136,
       "body": "man",
-      "weapon": "pistol10"
+      "weapon": "pistol10",
+      "format": "painted_clips"
     },
     "kuzma": {
       "name": "Могильщик Кузьма",
@@ -333,7 +365,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 135,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "amos": {
       "name": "Дед Эймос Рид",
@@ -341,7 +374,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "amos_b7": {
       "name": "Дед Эймос Рид",
@@ -349,7 +383,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 139,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     }
   }
 }

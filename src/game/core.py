@@ -284,6 +284,16 @@ class Game(ControlsMixin, MouseMixin, WorldMixin, InteractionMixin, QuestMixin, 
 
         if not self.player.alive and not self.game_over:
             self.game_over = True
+            # 08.12: у героя из 3D-конвейера (--hero3d) — свой клип смерти (обычной или крит), как у врагов:
+            # тело ложится через level.add_corpse, а не старой повёрнутой картинкой (corpse.corpse_image)
+            p = self.player
+            fb = p.anim.frames_by_action
+            if (fb.get(getattr(p, "death_action", "die") + "_" + p.anim.direction)
+                    and getattr(p.anim, "foot", None) and hasattr(self.level, "add_corpse")):
+                self.level.add_corpse(p, {})
+                p.corpse_3d = True
+                if getattr(self, "gore", None):
+                    self.gore.dislodge(self.level, p)    # крит-смерть: куски и кровь, как у врагов
             self.log("Вы погибли. Esc — выйти.")
 
         # новый уровень — после боя открываем выбор: сперва навык (каждый уровень), потом перк (чётные)

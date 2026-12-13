@@ -13,7 +13,8 @@
       "rig": "biped",
       "height": 141,
       "body": "man",
-      "weapon": "pistol"
+      "weapon": "pistol",
+      "format": "painted_clips"
     },
     "nurse_ava": {
       "name": "Сестра Ава Морено",
@@ -22,7 +23,8 @@
       "rig": "biped",
       "height": 139,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "gus": {
       "name": "Смотритель Гас",
@@ -30,7 +32,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 126,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "merchant_zz": {
       "name": "Торговец Абдул",
@@ -39,7 +42,8 @@
       "rig": "biped",
       "height": 133,
       "body": "heavy",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "pilgrim_maria": {
       "name": "Паломница Мария",
@@ -48,7 +52,8 @@
       "rig": "biped",
       "height": 134,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "pilgrim_timmy": {
       "name": "Тимми",
@@ -56,7 +61,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 88,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "healer_girl": {
       "name": "Целительница Лоис",
@@ -65,7 +71,8 @@
       "rig": "biped",
       "height": 124,
       "body": "woman",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "pilgrim_hank": {
       "name": "Паломник Хэнк",
@@ -74,7 +81,8 @@
       "rig": "biped",
       "height": 138,
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "guest_widow": {
       "name": "Вдова Харпер",
@@ -82,7 +90,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "bath_pilgrim": {
       "name": "Паломница Марфа",
@@ -91,7 +100,8 @@
       "rig": "biped",
       "height": 129,
       "body": "woman",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "bath_pilgrim_b": {
       "name": "Паломник Ерофей",
@@ -100,7 +110,8 @@
       "rig": "biped",
       "height": 138,
       "body": "man",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "gerda": {
       "name": "Смотрительница пирса Герда",
@@ -109,7 +120,8 @@
       "rig": "biped",
       "height": 139,
       "body": "woman",
-      "weapon": "spear"
+      "weapon": "spear",
+      "format": "painted_clips"
     },
     "kord": {
       "name": "Фильтровщик Корд",
@@ -118,7 +130,8 @@
       "rig": "biped",
       "height": 134,
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "mirra": {
       "name": "Банщица Мирра",
@@ -127,7 +140,8 @@
       "rig": "biped",
       "height": 132,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "zakhar": {
       "name": "Управляющий Захар",
@@ -136,7 +150,8 @@
       "rig": "biped",
       "height": 140,
       "body": "man",
-      "weapon": "pistol10"
+      "weapon": "pistol10",
+      "format": "painted_clips"
     },
     "tonya": {
       "name": "Подавальщица Тоня",
@@ -145,7 +160,8 @@
       "rig": "biped",
       "height": 130,
       "body": "woman",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "bronya": {
       "name": "Часовой Броня",
@@ -154,7 +170,8 @@
       "rig": "biped",
       "height": 144,
       "body": "man",
-      "weapon": "hunting_rifle"
+      "weapon": "hunting_rifle",
+      "format": "painted_clips"
     },
     "esfir": {
       "name": "Знахарка Юдифь",
@@ -162,7 +179,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 119,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "pasha": {
       "name": "Рыбак Паша Лещ",
@@ -171,7 +189,8 @@
       "rig": "biped",
       "height": 139,
       "body": "man",
-      "weapon": "spear"
+      "weapon": "spear",
+      "format": "painted_clips"
     },
     "stepan": {
       "name": "Старый шахтёр Степан",
@@ -179,7 +198,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 126,
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "dina": {
       "name": "Девочка Дина-Лодочка",
@@ -187,7 +207,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 94,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "tamara": {
       "name": "Банщица Тамара",
@@ -196,7 +217,8 @@
       "rig": "biped",
       "height": 137,
       "body": "woman",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "ignat_b": {
       "name": "Истопник Ипполит",
@@ -205,7 +227,8 @@
       "rig": "biped",
       "height": 135,
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "polina": {
       "name": "Прачка Полина",
@@ -213,7 +236,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 132,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     },
     "irma": {
       "name": "Горничная Ирма",
@@ -221,7 +245,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 130,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     },
     "feliks": {
       "name": "Коммивояжёр Феликс",
@@ -229,7 +254,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 138,
-      "body": "man"
+      "body": "man",
+      "format": "painted_clips"
     },
     "svetlana": {
       "name": "Певица Светлана",
@@ -237,7 +263,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 134,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     },
     "vitaliy": {
       "name": "Постоялец Виталий",
@@ -245,7 +272,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 143,
-      "body": "man"
+      "body": "man",
+      "format": "painted_clips"
     }
   }
 }

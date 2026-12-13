@@ -1,5 +1,6 @@
 """Registered combat strips and anatomical pieces shared by both combat modes."""
 import json
+from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 
@@ -59,6 +60,35 @@ def atlas(path):
     return pygame.image.load(str(webp if webp.exists() else path)).convert_alpha()
 
 
+# 08.12: ряды листов (одна сторона клипа) — в памяти по бюджету. Целый лист ~21 МБ, мирных клипов у Пятнадцатой
+# на 5,4 ГБ: держать листы целиком нельзя, а вытеснять — значит распаковывать WebP заново (0,14 с) на ходу.
+# Житель смотрит в 1–2 стороны — храним только нужные ряды, лист распаковывается один раз и режется на все ряды.
+ROW_BUDGET = 1500 * 1024 * 1024
+_rows = OrderedDict()            # (путь, высота ряда, ряд) → Surface ряда
+_rows_bytes = 0
+
+
+def atlas_row(path, h, row):
+    global _rows_bytes
+    key = (path, h, row)
+    img = _rows.get(key)
+    if img is not None:
+        _rows.move_to_end(key)
+        return img
+    sheet = atlas(path)
+    for r in range(sheet.get_height() // h):          # разом все ряды листа: распаковка одна
+        k = (path, h, r)
+        if k not in _rows:
+            part = sheet.subsurface((0, r * h, sheet.get_width(), h)).copy()
+            _rows[k] = part
+            _rows_bytes += part.get_width() * h * 4
+    atlas.cache_clear()       # лист целиком больше не нужен — его ряды уже в _rows
+    while _rows_bytes > ROW_BUDGET and len(_rows) > 1:
+        _, old = _rows.popitem(last=False)
+        _rows_bytes -= old.get_width() * old.get_height() * 4
+    return _rows.get(key) or sheet.subsurface((0, row * h, sheet.get_width(), h)).copy()
+
+
 class Strip:
     def __init__(self, path, layout, direction):
         self.path = path
@@ -68,13 +98,13 @@ class Strip:
     def __len__(self):
         return self.count
 
-    @lru_cache(maxsize=192)
+    @lru_cache(maxsize=1024)
     def __getitem__(self, i):
         if not -self.count <= i < self.count:
             raise IndexError(i)
         img = pygame.Surface((179, 179), pygame.SRCALPHA)
-        img.blit(atlas(self.path), (self.x,self.y),
-                 ((i % self.count)*self.width,self.row*self.height,self.width,self.height))
+        img.blit(atlas_row(self.path, self.height, self.row), (self.x,self.y),
+                 ((i % self.count)*self.width,0,self.width,self.height))
         return img
 
 

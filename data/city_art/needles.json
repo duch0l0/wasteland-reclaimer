@@ -15,7 +15,8 @@
       "rig": "biped",
       "height": 134,
       "body": "woman",
-      "weapon": "sawedoff"
+      "weapon": "sawedoff",
+      "format": "painted_clips"
     },
     "captain_morrow": {
       "name": "Капитан Эрли",
@@ -24,7 +25,8 @@
       "rig": "biped",
       "height": 144,
       "body": "man",
-      "weapon": "pistol10"
+      "weapon": "pistol10",
+      "format": "painted_clips"
     },
     "billy": {
       "name": "Стражник Билли",
@@ -33,7 +35,8 @@
       "rig": "biped",
       "height": 140,
       "body": "man",
-      "weapon": "pistol"
+      "weapon": "pistol",
+      "format": "painted_clips"
     },
     "preacher_eli": {
       "name": "Проповедник Эли",
@@ -41,7 +44,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 142,
-      "body": "man"
+      "body": "man",
+      "format": "painted_clips"
     },
     "noa_runaway": {
       "name": "Беглянка Ноа",
@@ -50,7 +54,8 @@
       "rig": "biped",
       "height": 111,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "barkeep_ned": {
       "name": "Бармен Нед",
@@ -59,7 +64,8 @@
       "rig": "biped",
       "height": 135,
       "body": "man",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "shopkeeper_rosa": {
       "name": "Лавочница Роуз",
@@ -68,7 +74,8 @@
       "rig": "biped",
       "height": 131,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "drunk_vic": {
       "name": "Пьяница Вик",
@@ -77,7 +84,8 @@
       "rig": "biped",
       "height": 136,
       "body": "man",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "river_guard": {
       "name": "Стражник Лукьян",
@@ -86,7 +94,8 @@
       "rig": "biped",
       "height": 135,
       "body": "man",
-      "weapon": "hunting_rifle"
+      "weapon": "hunting_rifle",
+      "format": "painted_clips"
     },
     "river_guard_off": {
       "name": "Стражник Терентий",
@@ -95,7 +104,8 @@
       "rig": "biped",
       "height": 139,
       "body": "man",
-      "weapon": "pistol"
+      "weapon": "pistol",
+      "format": "painted_clips"
     },
     "gambler_lou": {
       "name": "Картёжник Лу",
@@ -104,7 +114,8 @@
       "rig": "biped",
       "height": 135,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "fisher_joe": {
       "name": "Рыбак Джо",
@@ -113,7 +124,8 @@
       "rig": "biped",
       "height": 138,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "fishmonger": {
       "name": "Торговка Пег",
@@ -122,7 +134,8 @@
       "rig": "biped",
       "height": 132,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "needles_girl": {
       "name": "Лиззи",
@@ -130,7 +143,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 93,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "morrow_scout": {
       "name": "Дозорный Речной стражи",
@@ -139,7 +153,8 @@
       "rig": "biped",
       "height": 142,
       "body": "man",
-      "weapon": "hunting_rifle"
+      "weapon": "hunting_rifle",
+      "format": "painted_clips"
     },
     "gavrila": {
       "name": "Лодочник Гаврила",
@@ -148,7 +163,8 @@
       "rig": "biped",
       "height": 136,
       "body": "man",
-      "weapon": "spear"
+      "weapon": "spear",
+      "format": "painted_clips"
     },
     "warehouse_kate": {
       "name": "Хозяйка склада Кейт Эрли",
@@ -157,7 +173,8 @@
       "rig": "biped",
       "height": 136,
       "body": "woman",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "romka": {
       "name": "Мальчишка Ромка",
@@ -165,7 +182,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 96,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "serafima": {
       "name": "Женщина в сером платке",
@@ -173,7 +191,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 129,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     },
     "grisha": {
       "name": "Матрос Гришка",
@@ -182,7 +201,8 @@
       "rig": "biped",
       "height": 140,
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "ustin": {
       "name": "Кузнец Устин",
@@ -191,7 +211,8 @@
       "rig": "biped",
       "height": 138,
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "nastya": {
       "name": "Прачка Настя",
@@ -199,7 +220,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 133,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     },
     "tikhon_n": {
       "name": "Рыбак Лазарь-Слепой",
@@ -208,7 +230,8 @@
       "rig": "biped",
       "height": 132,
       "body": "man",
-      "weapon": "spear"
+      "weapon": "spear",
+      "format": "painted_clips"
     },
     "bogdan": {
       "name": "Стражник Богдан",
@@ -217,7 +240,8 @@
       "rig": "biped",
       "height": 143,
       "body": "man",
-      "weapon": "shotgun"
+      "weapon": "shotgun",
+      "format": "painted_clips"
     },
     "yulia": {
       "name": "Торговка Юлия",
@@ -226,7 +250,8 @@
       "rig": "biped",
       "height": 133,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "vera_k": {
       "name": "Вдова Вера Кольцова",
@@ -234,7 +259,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 128,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     },
     "mitya": {
       "name": "Мальчик-посыльный Митя",
@@ -242,7 +268,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 100,
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "okhotnik_ya": {
       "name": "Охотник на кроликов Ярослав",
@@ -251,7 +278,8 @@
       "rig": "biped",
       "height": 141,
       "body": "man",
-      "weapon": "hunting_rifle"
+      "weapon": "hunting_rifle",
+      "format": "painted_clips"
     },
     "glafira": {
       "name": "Барменша Глафира",
@@ -260,7 +288,8 @@
       "rig": "biped",
       "height": 136,
       "body": "woman",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "kuzmich": {
       "name": "Завсегдатай Кузьмич",
@@ -269,7 +298,8 @@
       "rig": "biped",
       "height": 132,
       "body": "man",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "marta_n": {
       "name": "Танцовщица Марта",
@@ -278,7 +308,8 @@
       "rig": "biped",
       "height": 137,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "yegor_n": {
       "name": "Картёжник Егор",
@@ -287,7 +318,8 @@
       "rig": "biped",
       "height": 139,
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "dominika": {
       "name": "Лавочница Доминика",
@@ -296,7 +328,8 @@
       "rig": "biped",
       "height": 134,
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "arkasha": {
       "name": "Приказчик Аркаша",
@@ -305,7 +338,8 @@
       "rig": "biped",
       "height": 119,
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "leontiy": {
       "name": "Начальник депо Леонтий",
@@ -314,7 +348,8 @@
       "rig": "biped",
       "height": 135,
       "body": "man",
-      "weapon": "pistol10"
+      "weapon": "pistol10",
+      "format": "painted_clips"
     },
     "zhenya_d": {
       "name": "Сцепщик Женя",
@@ -323,7 +358,8 @@
       "rig": "biped",
       "height": 141,
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "polya": {
       "name": "Уборщица Поля",
@@ -331,7 +367,8 @@
       "kind": "npc",
       "rig": "biped",
       "height": 127,
-      "body": "woman"
+      "body": "woman",
+      "format": "painted_clips"
     }
   }
 }

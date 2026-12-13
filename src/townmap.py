@@ -276,6 +276,27 @@ def _roof_theme(r):
     return ("home_a", "home_b", "home_c")[r["seed"] % 3]
 
 
+def roof_image_cached(r):
+    """Крыша с диска (.cache/roofs): рисуется ~2,5 с — при прокрутке был рывок, когда дом входил в кадр (08.12).
+    Ключ — всё, от чего зависит рисунок; поменял _roof_image — удали .cache/roofs."""
+    import hashlib
+    key = json.dumps({k: r.get(k) for k in ("x0", "x1", "y0", "y1", "seed", "style", "tint", "theme", "sign")},
+                     sort_keys=True, default=str)
+    path = os.path.join(".cache", "roofs", hashlib.md5(key.encode()).hexdigest()[:16] + ".png")
+    if os.path.exists(path):
+        try:
+            return pygame.image.load(path).convert_alpha()
+        except pygame.error:
+            pass
+    img = _roof_image(r)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        pygame.image.save(img, path)
+    except (OSError, pygame.error):
+        pass
+    return img
+
+
 def _roof_image(r):
     """Крыша по стилю здания, в пиксель-арте 2×2: рубероид с гравием и вентиляцией (кирпич),
     ржавый профнастил (металл), доски (дерево), бетонная плита (бетон). С парапетом."""
@@ -1051,9 +1072,20 @@ class TownMap(MapBase):
         return "#" if self.is_wall(x, y) else "."
 
     # ------------------------------------------------------------ контейнеры
+    def _only(self, key):
+        """Объекты с непустым полем key (терминалы, контейнеры) — список держится, пока число объектов то же:
+        искать под курсором по всем объектам Пятнадцатой каждое движение мыши — ~4 мс на кадр (08.12)."""
+        cache = self.__dict__.setdefault("_only_cache", {})
+        hit = cache.get(key)
+        if hit is None or hit[0] != len(self.objects):
+            hit = cache[key] = (len(self.objects), [o for o in self.objects if o.get(key)])
+        return hit[1]
+
     def terminal_sprite_at(self, world_pos):
-        for o in sorted(self.objects, key=lambda o: -o["sort_y"]):
-            if o.get("terminal") and o["rect"].collidepoint(world_pos):
+        # 08.12: сначала отбор, потом сортировка — было sorted() всех объектов карты на каждое движение мыши
+        hits = [o for o in self._only("terminal") if o["rect"].collidepoint(world_pos)]
+        for o in sorted(hits, key=lambda o: -o["sort_y"]):
+            if True:
                 img = P.image(o.get("img_name", o["name"]))
                 if img.get_at((world_pos[0] - o["rect"].x, world_pos[1] - o["rect"].y)).a > 40:
                     return o["terminal"]
@@ -1061,8 +1093,7 @@ class TownMap(MapBase):
 
     def container_sprite_at(self, world_pos):
         """Закрытый контейнер, по картинке которого пришёлся клик (передний первым)."""
-        hits = [o for o in self.objects if o["container"]
-                and o["rect"].collidepoint(world_pos)]
+        hits = [o for o in self._only("container") if o["rect"].collidepoint(world_pos)]
         for o in sorted(hits, key=lambda o: -o["sort_y"]):
             img = P.image(o.get("img_name", o["name"]))
             if img.get_at((world_pos[0] - o["rect"].x, world_pos[1] - o["rect"].y)).a > 40:
@@ -1574,6 +1605,34 @@ class TownMap(MapBase):
              + self._noise(ix, iy + 1) * (1 - fx) * fy + self._noise(ix + 1, iy + 1) * fx * fy)
         return min(4, int(n * 5))
 
+    GROUND_CHUNK = 16
+
+    def ground_chunk(self, cx, cy):
+        """Кусок земли 16×16 клеток. Первая сборка плитки дорогая (~3,5 мс: плавные переходы покрытий) — кусок
+        ~1 с, рывок при прокрутке (автор 08.12). Поэтому кусок запекается на диск (.cache/ground, ключ — отпечаток
+        карты) и дальше грузится картинкой; заранее — tools/bake_ground.py."""
+        C = self.GROUND_CHUNK
+        disk = None
+        if self.map_sig and self._map_id:
+            disk = os.path.join(".cache", "ground", f"{self._map_id}_{self.map_sig}", f"{cx}_{cy}.png")
+            if os.path.exists(disk):
+                try:
+                    return pygame.image.load(disk).convert_alpha()
+                except pygame.error:
+                    pass
+        w, h = min(C, self.width - cx * C), min(C, self.height - cy * C)
+        img = pygame.Surface((w * T, h * T), pygame.SRCALPHA)
+        for y in range(h):
+            for x in range(w):
+                img.blit(self._ground_tile(cx * C + x, cy * C + y), (x * T, y * T))
+        if disk:
+            try:
+                os.makedirs(os.path.dirname(disk), exist_ok=True)
+                pygame.image.save(img, disk)
+            except (OSError, pygame.error):
+                pass
+        return img
+
     def draw(self, surf, cam):
         cam_x, cam_y = int(cam.x), int(cam.y)
         sw, sh = surf.get_size()
@@ -1581,9 +1640,15 @@ class TownMap(MapBase):
         x0, y0 = max(0, cam_x // T), max(0, cam_y // T)
         x1 = min(self.width, (cam_x + sw) // T + 1)
         y1 = min(self.height, (cam_y + sh) // T + 1)
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                surf.blit(self._ground_tile(x, y), (x * T - cam_x, y * T - cam_y))
+        # земля статична: собирается кусками 16×16 клеток один раз (08.12: было ~720 плиток на кадр, ~24 мс)
+        C = self.GROUND_CHUNK
+        chunks = self.__dict__.setdefault("_ground_chunks", {})
+        for cy in range(y0 // C, (y1 - 1) // C + 1):
+            for cx in range(x0 // C, (x1 - 1) // C + 1):
+                img = chunks.get((cx, cy))
+                if img is None:
+                    img = chunks[(cx, cy)] = self.ground_chunk(cx, cy)
+                surf.blit(img, (cx * C * T - cam_x, cy * C * T - cam_y))
         for name, rect in self.decals:
             if rect.colliderect(view):
                 surf.blit(P.image(name), (rect.x - cam_x, rect.y - cam_y))
@@ -1692,11 +1757,35 @@ class TownMap(MapBase):
             return pygame.transform.rotate(arrow, 90)
         return arrow
 
+    _BUCKET = 8 * T
+
+    def _objects_in(self, view):
+        """Объекты, чьи прямоугольники задевают view — по сетке корзин 8×8 клеток (08.12: перебор всех ~1600
+        объектов Пятнадцатой каждый кадр). Индекс пересобирается, если объектов стало больше/меньше; порядок — как
+        в self.objects (на нём держится, кто рисуется поверх при равном sort_y)."""
+        B = self._BUCKET
+        idx = self.__dict__.get("_obj_index")
+        if idx is None or idx[0] != len(self.objects):
+            grid = {}
+            for n, o in enumerate(self.objects):
+                r = o["rect"]
+                for by in range(r.top // B, r.bottom // B + 1):
+                    for bx in range(r.left // B, r.right // B + 1):
+                        grid.setdefault((bx, by), []).append(n)
+            idx = self._obj_index = (len(self.objects), grid)
+        grid = idx[1]
+        seen = set()
+        for by in range(view.top // B, view.bottom // B + 1):
+            for bx in range(view.left // B, view.right // B + 1):
+                seen.update(grid.get((bx, by), ()))
+        objs = self.objects
+        return [objs[n] for n in sorted(seen)]
+
     def drawables(self, cam, size=(S.SCREEN_W, S.SCREEN_H)):
         cam_x, cam_y = int(cam.x), int(cam.y)
         view = pygame.Rect(cam_x, cam_y, *size)
         out = []
-        for o in self.objects:
+        for o in self._objects_in(view):
             if o["floor"] or o.get("hidden") or not o["rect"].colliderect(view):
                 continue
             c = o["container"]
@@ -1713,7 +1802,7 @@ class TownMap(MapBase):
             if r["alpha"] <= 1 or not r["rect"].colliderect(view):
                 continue
             if r["img"] is None:
-                r["img"] = _roof_image(r)
+                r["img"] = roof_image_cached(r)
             img = r["img"]
             if r["alpha"] < 255:
                 img = img.copy()

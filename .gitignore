@@ -62,3 +62,11 @@ docs/previews/fx_gifs3/
 
 # 08.12: наборы клипов (build_city) — производное из art_source/3d, в git не храним; копия на сервере ~/wr
 assets/cities/*/actors/combat/
+
+# 08.12: запечённая земля карт (townmap.ground_chunk, tools/bake_ground.py)
+.cache/
+godot/painted/.bak_*/
+godot/painted/.src/
+
+# 13.12: кэш сцен Blender (перенос движений) — пересобирается
+art_source/3d/**/_cache/

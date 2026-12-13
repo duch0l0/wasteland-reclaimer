@@ -89,7 +89,7 @@ class RenderMixin:
         pals = [c for c in party(self) if not c.down]
         hero = [self.player] if self.player.alive else []      # погибший герой лежит, как убитые враги
         entities = hero + [e for e in self.enemies if e.alive and not getattr(e, "hidden", False)] + self.npcs + pals
-        for c in party(self) + ([] if hero else [self.player]):
+        for c in party(self) + ([] if hero or getattr(self.player, "corpse_3d", False) else [self.player]):
             if c is self.player or c.down:  # выбитый из боя спутник (и погибший герой) лежит
                 from ..corpse import corpse_image
                 img = corpse_image(c)

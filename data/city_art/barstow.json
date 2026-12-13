@@ -14,7 +14,8 @@
       "rig": "biped",
       "height": 144,
       "body": "woman",
-      "weapon": "shotgun"
+      "weapon": "shotgun",
+      "format": "painted_clips"
     }
   }
 }

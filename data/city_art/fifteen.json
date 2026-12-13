@@ -18,7 +18,8 @@
       "look": "Пергаментная кожа гуля, два коротких кривых рога, инженерный комбинезон без эмблемы, фартук и лупа на лбу.",
       "rig": "biped",
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "silas": {
       "name": "Брат Сайлас",
@@ -27,7 +28,8 @@
       "look": "Чистые руки, гладкое лицо, длинный белый балахон, простая круглая подвеска, протянутая эмалевая кружка.",
       "rig": "biped",
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "blondie": {
       "name": "Лира",
@@ -36,7 +38,8 @@
       "look": "Светлый тугой узел волос, строевая осанка, потёртая походная броня разведчицы, ссадина на скуле.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "hunting_rifle"
+      "weapon": "hunting_rifle",
+      "format": "painted_clips"
     },
     "mo": {
       "name": "Мо «Ведро»",
@@ -62,7 +65,8 @@
       "look": "Худой сутулый должник в мешковатом пыльнике, мокрые глаза, бутылка, заплатки на коленях.",
       "rig": "biped",
       "body": "man",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "marta": {
       "name": "Марта",
@@ -71,7 +75,8 @@
       "look": "Загорелая крепкая вдова: красная бандана узлом на макушке, джинсовая рубаха с закатанными рукавами, комбинезон, кожаный фартук, верёвочный недоуздок для козы, тяжёлые ботинки.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "turtle": {
       "name": "Черепан",
@@ -80,7 +85,8 @@
       "look": "Добрый лысый мутант с огромным настоящим зелёно-бурым панцирем, смола и бинты в трещинах.",
       "rig": "biped",
       "body": "man",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "sheriff": {
       "name": "Шериф Брэддок",
@@ -89,7 +95,8 @@
       "look": "Бычья шея, седеющие усы, потёртая звезда, распахнутый жилет, выцветшая форменная рубашка.",
       "rig": "biped",
       "body": "man",
-      "weapon": "pistol"
+      "weapon": "pistol",
+      "format": "painted_clips"
     },
     "doc": {
       "name": "Док Мира",
@@ -98,7 +105,8 @@
       "look": "Жилистая женщина сорока пяти лет, короткие волосы с проседью, тонкие очки, ожоги на руках, медицинская сумка.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "ada": {
       "name": "Ада Кернс",
@@ -107,7 +115,8 @@
       "look": "Бледная высокая женщина с седой прядью в пучке, жакет поверх синего рабочего костюма, ключ-карта.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "pistol10"
+      "weapon": "pistol10",
+      "format": "painted_clips"
     },
     "dale": {
       "name": "Дейл",
@@ -116,7 +125,8 @@
       "look": "Молодой долговязый охранник, веснушки, форменная куртка с чужого плеча, жестяная бляха и фонарь.",
       "rig": "biped",
       "body": "man",
-      "weapon": "pistol"
+      "weapon": "pistol",
+      "format": "painted_clips"
     },
     "dex": {
       "name": "Дэкс",
@@ -125,7 +135,8 @@
       "look": "Загорелый караванщик с короткой бородой, пыльник, шинный наплечник, красная повязка на рукаве.",
       "rig": "biped",
       "body": "man",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "loner": {
       "name": "Панк-одиночка",
@@ -134,7 +145,8 @@
       "look": "Молодой худой панк с рыжим ирокезом и синяком, кожаная куртка с отпоротой эмблемой, фонарь.",
       "rig": "biped",
       "body": "man",
-      "weapon": "sharp_scrap"
+      "weapon": "sharp_scrap",
+      "format": "painted_clips"
     },
     "tess": {
       "name": "Тесс",
@@ -143,7 +155,8 @@
       "look": "Шестнадцатилетняя беглянка, неровно стриженные тёмные волосы, закатанные рукава большой рубашки, свёрнутый белый балахон.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "walt": {
       "name": "Уолт",
@@ -151,7 +164,8 @@
       "height": 139,
       "look": "Высокий сухой старый школьный сторож, выцветшая кепка и рабочий комбинезон, швабра как опора.",
       "rig": "biped",
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "miss_lane": {
       "name": "Мисс Лейн",
@@ -159,7 +173,8 @@
       "height": 129,
       "look": "Пожилая учительница-гуль, серое цветочное платье, кружевной воротник, очки на цепочке и кусок мела.",
       "rig": "biped",
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "ghoul_kid_a": {
       "name": "Томми",
@@ -167,7 +182,8 @@
       "height": 93,
       "look": "Тихий ребёнок-гуль, большие глаза, полосатая футболка и подтяжки.",
       "rig": "biped",
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "ghoul_kid_b": {
       "name": "Сью",
@@ -175,7 +191,8 @@
       "height": 89,
       "look": "Тихая девочка-гуль в запылённом школьном платье, в руке выцветший бант.",
       "rig": "biped",
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "ghoul_kid_c": {
       "name": "Маленький Джо",
@@ -183,7 +200,8 @@
       "height": 83,
       "look": "Самый маленький школьник-гуль, кепка козырьком назад, старые короткие штаны.",
       "rig": "biped",
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "mila": {
       "name": "Мила",
@@ -191,10 +209,11 @@
       "height": 91,
       "look": "Восьмилетняя рыжая девочка в платье на вырост, веснушки, мешочек разноцветных крышек.",
       "rig": "biped",
-      "body": "child"
+      "body": "child",
+      "format": "painted_clips"
     },
     "nyura": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Нюра",
       "kind": "npc",
       "height": 130,
@@ -204,7 +223,7 @@
       "weapon": "sharp_scrap"
     },
     "gosha": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Гоша Кривой",
       "kind": "npc",
       "height": 135,
@@ -214,7 +233,7 @@
       "weapon": "knife"
     },
     "lyokha": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Лёха Тихий",
       "kind": "npc",
       "height": 136,
@@ -224,7 +243,7 @@
       "weapon": "sharp_scrap"
     },
     "boris": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Борис Седой",
       "kind": "npc",
       "height": 129,
@@ -239,7 +258,8 @@
       "height": 134,
       "look": "Высохший седой радист в старой гимнастёрке, большие довоенные наушники без провода вокруг шеи.",
       "rig": "biped",
-      "body": "old"
+      "body": "old",
+      "format": "painted_clips"
     },
     "zina": {
       "name": "Зина",
@@ -248,7 +268,8 @@
       "look": "Крепкая прачка, бирюзовый рабочий комбинезон, ржаво-красный резиновый фартук, сварочные очки над лбом, бельё в руках.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "pashka": {
       "name": "Пашка Колесо",
@@ -257,7 +278,8 @@
       "look": "Лёгкий длинноногий курьер, почтовая сумка с потёртым ремнём, разбитые ботинки, связанные письма.",
       "rig": "biped",
       "body": "man",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "tikhon": {
       "name": "Тихон Кабан",
@@ -266,7 +288,8 @@
       "look": "Массивный бородатый охотник: наплечник из панциря жука, кожаный жилет поверх футбольной майки с номером 12, перевязанное колено, копьё с лезвием из рессоры за спиной.",
       "rig": "biped",
       "body": "heavy",
-      "weapon": "spear"
+      "weapon": "spear",
+      "format": "painted_clips"
     },
     "glasha": {
       "name": "Глаша",
@@ -275,7 +298,8 @@
       "look": "Стройная смуглая певица, тёмные кудри, яркий алый платок и маленькая гитара с одной струной.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "bottle"
+      "weapon": "bottle",
+      "format": "painted_clips"
     },
     "ignat": {
       "name": "Игнат Столб",
@@ -284,7 +308,8 @@
       "look": "Высокий прямой молодой караульный с сонными глазами, самодельная повязка на рукаве, дорожная куртка.",
       "rig": "biped",
       "body": "man",
-      "weapon": "spear"
+      "weapon": "spear",
+      "format": "painted_clips"
     },
     "shura": {
       "name": "Шура",
@@ -293,7 +318,8 @@
       "look": "Коренастая седая механичка в синем залатанном комбинезоне, разводной ключ в кармане, масло на лице.",
       "rig": "biped",
       "body": "woman",
-      "weapon": "sledge"
+      "weapon": "sledge",
+      "format": "painted_clips"
     },
     "tasya": {
       "name": "Тася",
@@ -302,10 +328,11 @@
       "look": "Полная румяная повариха, замызганный белый колпак, большой половник и плотный брезентовый фартук.",
       "rig": "biped",
       "body": "heavy",
-      "weapon": "knife"
+      "weapon": "knife",
+      "format": "painted_clips"
     },
     "makar": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Макар",
       "kind": "npc",
       "height": 118,
@@ -314,7 +341,7 @@
       "body": "old"
     },
     "raya": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Рая",
       "kind": "npc",
       "height": 95,
@@ -323,7 +350,7 @@
       "body": "child"
     },
     "vlas": {
-      "format": "matted_turnaround",
+      "format": "painted_clips",
       "name": "Влас",
       "kind": "npc",
       "height": 141,
@@ -414,7 +441,8 @@
       "height": 137,
       "look": "Жилистый парень лет двадцати пяти, рыжий ирокез, кожаная броня из обрезков, футбольный наплечник, на груди пластина из дорожного знака, очки на лбу, рваные джинсы.",
       "rig": "biped",
-      "weapon": "pistol"
+      "weapon": "pistol",
+      "format": "painted_clips"
     },
     "gang": {
       "name": "Бандит",
@@ -422,7 +450,8 @@
       "height": 139,
       "look": "Худой стиляга-бандит: чёрная кожанка, красный шейный платок, прилизанный кок, брюки в полоску, пистолет.",
       "rig": "biped",
-      "weapon": "pistol10"
+      "weapon": "pistol10",
+      "format": "painted_clips"
     },
     "boss": {
       "name": "Шрам",
@@ -430,7 +459,8 @@
       "height": 148,
       "look": "Главарь Бензо-банды: кок с бриолином, вместо правого глаза рубцы, кожаный жилет без рукавов поверх комбинезона заправщика, руки в наколках, обрез на ремне.",
       "rig": "biped",
-      "weapon": "sawedoff"
+      "weapon": "sawedoff",
+      "format": "painted_clips"
     },
     "rad_mutant": {
       "name": "Светящийся мутант",
@@ -445,7 +475,7 @@
       "height": 100,
       "look": "Ростом с подростка, сутулый, длинная морда с жёлтыми резцами, голый розовый хвост, руки почти человеческие с когтями. Одет в тряпьё и мешковину, на ком-то — детская шапка или порванный рюкзак, утащенный со склада.",
       "rig": "biped",
-      "format": "turnaround8",
+      "format": "painted_clips",
       "brief": {
         "Размер": "по грудь человеку",
         "Повадка": "Ходят стаей, окружают, полосуют когтями, царапина ядовита. Анимации: нюхает воздух, бег на полусогнутых, двойной взмах когтями, писк при ударе, смерть — скрючивается.",
@@ -464,7 +494,8 @@
       "height": 138,
       "look": "Широкоплечий сутулый вожак, седые клочья меха, треснувшие наплечные пластины, длинные когти.",
       "rig": "biped",
-      "weapon": "machete"
+      "weapon": "machete",
+      "format": "painted_clips"
     },
     "beetle": {
       "name": "Панцирный жук",
@@ -509,14 +540,16 @@
       "kind": "enemy",
       "height": 124,
       "look": "Иссохший сутулый взрослый в обрывках синей рабочей формы нижнего яруса.",
-      "rig": "biped"
+      "rig": "biped",
+      "format": "painted_clips"
     },
     "ghoul_runner": {
       "name": "Гуль-бегун",
       "kind": "enemy",
       "height": 131,
       "look": "Жилистый длинноногий гуль, наклонён вперёд, обрывок синей формы на поясе.",
-      "rig": "biped"
+      "rig": "biped",
+      "format": "painted_clips"
     },
     "turret": {
       "name": "Турель",
@@ -550,7 +583,8 @@
       "height": 150,
       "body": "heavy",
       "rig": "biped",
-      "look": "Бывший учитель физкультуры: огромные плечи, выцветшая майка, красные спортивные трусы, гетры в полоску, свисток на шее."
+      "look": "Бывший учитель физкультуры: огромные плечи, выцветшая майка, красные спортивные трусы, гетры в полоску, свисток на шее.",
+      "format": "painted_clips"
     }
   }
 }
