@@ -1,0 +1,182 @@
+{
+  "general": {
+    "name": "Генерал",
+    "boss": true,
+    "cell": [
+      694,
+      713
+    ],
+    "anchor": [
+      347,
+      701
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "boot_rider": {
+    "name": "Кнут-всадник",
+    "boss": false,
+    "cell": [
+      382,
+      898
+    ],
+    "anchor": [
+      191,
+      886
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "boot_hangman": {
+    "name": "Кнут-палач",
+    "boss": false,
+    "cell": [
+      416,
+      902
+    ],
+    "anchor": [
+      208,
+      890
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "hank_spur": {
+    "name": "Хэнк «Шпора»",
+    "boss": true,
+    "cell": [
+      430,
+      903
+    ],
+    "anchor": [
+      215,
+      891
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "slither_knife": {
+    "name": "Лисий нож",
+    "boss": false,
+    "cell": [
+      380,
+      887
+    ],
+    "anchor": [
+      190,
+      875
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "slither_dicer": {
+    "name": "Лисий шулер",
+    "boss": false,
+    "cell": [
+      348,
+      737
+    ],
+    "anchor": [
+      174,
+      725
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "mother_snake": {
+    "name": "Мать-Лиса",
+    "boss": true,
+    "cell": [
+      334,
+      901
+    ],
+    "anchor": [
+      167,
+      889
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "white_palm": {
+    "name": "Белая Ладонь",
+    "boss": false,
+    "cell": [
+      360,
+      886
+    ],
+    "anchor": [
+      180,
+      874
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "palm_cook": {
+    "name": "Повар Ладоней",
+    "boss": false,
+    "cell": [
+      520,
+      893
+    ],
+    "anchor": [
+      260,
+      881
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "palm_chef": {
+    "name": "Шеф кухни",
+    "boss": true,
+    "cell": [
+      360,
+      900
+    ],
+    "anchor": [
+      180,
+      888
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  }
+}

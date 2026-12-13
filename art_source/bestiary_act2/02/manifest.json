@@ -1,0 +1,200 @@
+{
+  "roach_queen": {
+    "name": "Тараканья матка",
+    "boss": true,
+    "cell": [
+      618,
+      479
+    ],
+    "anchor": [
+      309,
+      467
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "blade": {
+    "name": "«Лезвие»",
+    "boss": false,
+    "cell": [
+      316,
+      892
+    ],
+    "anchor": [
+      158,
+      880
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "grey_blade": {
+    "name": "Фальшивое «Лезвие»",
+    "boss": false,
+    "cell": [
+      304,
+      890
+    ],
+    "anchor": [
+      152,
+      878
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "nika": {
+    "name": "Ника",
+    "boss": true,
+    "cell": [
+      359,
+      883
+    ],
+    "anchor": [
+      179,
+      871
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "salesbot": {
+    "name": "Робот-продавец Safe-Tec",
+    "boss": false,
+    "cell": [
+      493,
+      896
+    ],
+    "anchor": [
+      246,
+      884
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "firstborn": {
+    "name": "Первенец",
+    "boss": true,
+    "cell": [
+      502,
+      888
+    ],
+    "anchor": [
+      251,
+      876
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "beast": {
+    "name": "Рогатый зверь",
+    "boss": false,
+    "cell": [
+      668,
+      702
+    ],
+    "anchor": [
+      334,
+      690
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "failed_subject": {
+    "name": "Неудавшийся субъект",
+    "boss": false,
+    "cell": [
+      364,
+      875
+    ],
+    "anchor": [
+      182,
+      863
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "surgeon_bot": {
+    "name": "Хирургический робот",
+    "boss": false,
+    "cell": [
+      522,
+      694
+    ],
+    "anchor": [
+      261,
+      12
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "subject_40": {
+    "name": "Сороковой",
+    "boss": true,
+    "cell": [
+      696,
+      733
+    ],
+    "anchor": [
+      348,
+      721
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "joined": {
+    "name": "Сплетённый",
+    "boss": false,
+    "cell": [
+      438,
+      731
+    ],
+    "anchor": [
+      219,
+      719
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  }
+}

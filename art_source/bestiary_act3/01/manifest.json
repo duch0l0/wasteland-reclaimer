@@ -1,0 +1,344 @@
+{
+  "convict": {
+    "name": "Беглый заключённый",
+    "boss": false,
+    "cell": [
+      432,
+      736
+    ],
+    "anchor": [
+      216,
+      724
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "jail_bot": {
+    "name": "Робот-надзиратель",
+    "boss": false,
+    "cell": [
+      542,
+      871
+    ],
+    "anchor": [
+      271,
+      859
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "coaster_cultist": {
+    "name": "Дозорный с горок",
+    "boss": false,
+    "cell": [
+      366,
+      884
+    ],
+    "anchor": [
+      183,
+      872
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "brother_job": {
+    "name": "Брат Иов",
+    "boss": true,
+    "cell": [
+      502,
+      895
+    ],
+    "anchor": [
+      251,
+      883
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "cave_lizard": {
+    "name": "Пещерный ящер-альбинос",
+    "boss": false,
+    "cell": [
+      622,
+      529
+    ],
+    "anchor": [
+      311,
+      433
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "night_procession": {
+    "name": "Ночная процессия",
+    "boss": false,
+    "cell": [
+      350,
+      737
+    ],
+    "anchor": [
+      175,
+      725
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "brother_catcher": {
+    "name": "Брат-ловчий",
+    "boss": true,
+    "cell": [
+      494,
+      896
+    ],
+    "anchor": [
+      247,
+      884
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "spore_carrier": {
+    "name": "Споровик",
+    "boss": false,
+    "cell": [
+      428,
+      883
+    ],
+    "anchor": [
+      214,
+      871
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "flytrap": {
+    "name": "Хищная мухоловка",
+    "boss": false,
+    "cell": [
+      488,
+      820
+    ],
+    "anchor": [
+      244,
+      808
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "spore_crawler": {
+    "name": "Споровый ползун",
+    "boss": false,
+    "cell": [
+      510,
+      605
+    ],
+    "anchor": [
+      255,
+      593
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "spore_heart": {
+    "name": "Сердце грибницы",
+    "boss": true,
+    "cell": [
+      638,
+      701
+    ],
+    "anchor": [
+      319,
+      689
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "groom": {
+    "name": "«Жених»",
+    "boss": false,
+    "cell": [
+      386,
+      891
+    ],
+    "anchor": [
+      193,
+      879
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "groom_roper": {
+    "name": "«Жених»-загонщик",
+    "boss": false,
+    "cell": [
+      406,
+      905
+    ],
+    "anchor": [
+      203,
+      893
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "mine_crawler": {
+    "name": "Шахтный ползун",
+    "boss": false,
+    "cell": [
+      698,
+      406
+    ],
+    "anchor": [
+      349,
+      374
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "kal": {
+    "name": "Кэл",
+    "boss": true,
+    "cell": [
+      368,
+      891
+    ],
+    "anchor": [
+      184,
+      879
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "miner_ghoul": {
+    "name": "Шахтёр-гуль",
+    "boss": false,
+    "cell": [
+      598,
+      735
+    ],
+    "anchor": [
+      299,
+      723
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "drill_bot": {
+    "name": "Робот-сержант",
+    "boss": false,
+    "cell": [
+      566,
+      719
+    ],
+    "anchor": [
+      283,
+      707
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "sentry_bot": {
+    "name": "Армейский часовой",
+    "boss": false,
+    "cell": [
+      606,
+      509
+    ],
+    "anchor": [
+      303,
+      497
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  },
+  "recruit": {
+    "name": "Новобранец",
+    "boss": false,
+    "cell": [
+      306,
+      889
+    ],
+    "anchor": [
+      153,
+      877
+    ],
+    "directions": [
+      "front",
+      "back",
+      "left",
+      "right"
+    ]
+  }
+}
