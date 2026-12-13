@@ -60,7 +60,16 @@ const METALS := [Color("7b4a30"), Color("6f6a60"), Color("8a5a3a"), Color("5e666
 func make(n: String, p: Dictionary, at: Vector3) -> bool:
 	groups.clear()
 	var ok := _make(n, p, at)
+	var tree := n.begins_with("dead_tree") or n.begins_with("r_dtree")
 	for g in groups:
+		if tree:                  # ствол остаётся отдельно — он и преграда; под кроной ходят (иначе закрыта вся её площадь)
+			var trunk := g.get_child(0)
+			g.remove_child(trunk)
+			_merge(g, true)
+			for c in g.get_children():
+				c.set_meta("noblock", true)
+			g.add_child(trunk)
+			continue
 		_merge(g, not (n.begins_with("shelter") or n.begins_with("r_awning") or "water_t" in n or n.begins_with("r_billboard")))
 	return ok
 

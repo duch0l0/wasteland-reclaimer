@@ -26,6 +26,8 @@ uniform sampler2D own_tex : filter_nearest;
 uniform int obj_ch = 0;
 instance uniform float own_id = 0.0;
 
+uniform sampler2D open_tex : filter_nearest, hint_default_black;   // «open» локации: на картине голая земля — тут вещи никого не прячут
+
 varying vec3 wp;
 
 bool in_spot(vec2 px) {
@@ -44,6 +46,9 @@ void vertex() {
 void fragment() {
 	vec2 uv = uv_o + SCREEN_UV * uv_s;
 	if (wp.y > cut_y) {
+		discard;
+	}
+	if (texture(open_tex, uv).r > 0.5) {
 		discard;
 	}
 	if (obj_ch > 0) {

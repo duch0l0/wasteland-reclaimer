@@ -1693,6 +1693,8 @@ func _painted_setup() -> void:
 	if obj_img:
 		_obj_block()
 	_tall_setup()
+	_traced_setup()
+	_open_setup()
 	_doors_setup()
 	if arg("--dumpcanvas") != "":       # полотно на диск — для mosaic_tile.py
 		for n in ["ext", "int", "bare"]:
@@ -1756,6 +1758,49 @@ func _stencil_hero(n: Node) -> void:
 				mi.set_surface_override_material(i, m)
 	for c in n.get_children():
 		_stencil_hero(c)
+
+
+func _open_setup() -> void:
+	# «open» локации: многоугольники голой земли (общие px G). Каркас бывает выше нарисованного — без этого он срезал ноги
+	if not pnt.has("open"):
+		return
+	var b := cam.global_transform.basis
+	var o := Vector2(pic_c.dot(b.x), -pic_c.dot(b.y)) * pic_k - pic_size / 2.0
+	var im := Image.create(int(ceil(pic_size.x / 4.0)), int(ceil(pic_size.y / 4.0)), false, Image.FORMAT_L8)
+	for pl in pnt.open:
+		var ps := PackedVector2Array()
+		var bb := Rect2(Vector2(float(pl[0][0]), float(pl[0][1])) - o, Vector2.ZERO)
+		for q in pl:
+			ps.append(Vector2(float(q[0]), float(q[1])) - o)
+			bb = bb.expand(ps[-1])
+		for x in range(int(bb.position.x / 4), int(bb.end.x / 4) + 1):
+			for y in range(int(bb.position.y / 4), int(bb.end.y / 4) + 1):
+				if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5) * 4.0, ps) and x >= 0 and y >= 0 and x < im.get_width() and y < im.get_height():
+					im.set_pixel(x, y, Color.WHITE)
+	pnt_solid.set_shader_parameter("open_tex", ImageTexture.create_from_image(im))
+
+
+func _traced_setup() -> void:
+	# «traced» локации (tools/godot/trace_prop.py): силуэт тонкой вещи снят с картины — закрывает героя точно по веткам
+	for d in pnt.get("traced", []):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var right := Vector3(1, 0, -1).normalized()
+		for q in d.r:
+			var a := right * float(q[0]) + Vector3.UP * float(q[1])
+			var b := right * float(q[2]) + Vector3.UP * float(q[1])
+			var c := right * float(q[2]) + Vector3.UP * float(q[3])
+			var e := right * float(q[0]) + Vector3.UP * float(q[3])
+			for v in [a, c, b, a, e, c]:
+				st.set_normal(Vector3(1, 0, 1).normalized())
+				st.add_vertex(v)
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.position = Vector3(float(d.at[0]), 0, float(d.at[1]))
+		mi.material_override = pnt_solid
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_meta("noblock", true)
+		add_child(mi)
 
 
 func _tall_setup() -> void:
