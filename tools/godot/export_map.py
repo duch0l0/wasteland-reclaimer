@@ -1,0 +1,98 @@
+"""Карта игры → JSON для Godot (godot/data/maps/<id>.json): клетки, проходимость, дома, вещи, жители.
+
+  python3 tools/godot/export_map.py town            # data/maps/town.json
+
+Клетка = 1 м. Вещь: имя, клетка, пятно (foot), высота по картинке (м), блокирует ли, слой.
+"""
+import json
+import os
+import sys
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+import pygame  # noqa: E402
+
+pygame.display.init()
+pygame.display.set_mode((1, 1))
+from src import props as P  # noqa: E402
+from src import settings as S  # noqa: E402
+
+
+def natural_roads(ground, seed):
+    """Асфальт без «копипасты»: пунктир разметки из грунта (aahh… — в 2D это была разметка) убираем,
+    и НИКАКИХ пятен песка на асфальте: клетка 1 м даёт угловатые заплатки, нейросеть рисует их одинаковыми
+    квадратами (брак, автор запретил дважды). Дорога — сплошной битый асфальт; трещины и выбоины рисует картина."""
+    import math
+    import random
+    import re
+    g = [list(r) for r in ground]
+    h, w = len(g), len(g[0])
+    for y, row in enumerate(ground):
+        for m in re.finditer(r"(?:aahh|hhaa){3,}", row):
+            for x in range(m.start(), m.end()):
+                if g[y][x] == "h":
+                    g[y][x] = "a"
+        # улица с севера на юг: та же разметка кодом «v» — без неё тоже ряд одинаковых пятен
+        for x, c in enumerate(row):
+            if c == "v" and "a" in (row[x - 1:x] + row[x + 1:x + 2]):
+                g[y][x] = "a"
+    # обочина главной не перегораживает боковую дорогу: щебень между асфальтом с двух сторон — тоже асфальт
+    s = [list(r) for r in g]
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            if s[y][x] == "g" and (s[y - 1][x] == s[y + 1][x] == "a" or s[y][x - 1] == s[y][x + 1] == "a"):
+                g[y][x] = "a"
+    return ["".join(r) for r in g]
+
+
+# только для Godot: карта → [(x0, y0, x1, y1 — где вещь стояла, dx, dy)]
+# Пятнадцатая: меса с воротами в настоящий размер закрыла бы сквер от камеры — сквер теперь перед воротами.
+MOVE = {"town": [(97, 60, 109, 66, 0, 24), (96, 66, 96, 66, -4, -5),
+                 (102, 76, 102, 76, -1, 3), (107, 76, 107, 76, 2, 3)]}
+
+
+# вещи площади перед воротами нарисованы иначе — их места в prop_models.json, «ВОРОТА 57»
+DROP = {"town": [(97, 76, 112, 91)]}
+
+
+def main(mid):
+    d = json.load(open(f"data/maps/{mid}.json", encoding="utf-8"))
+    props = []
+    for i, e in enumerate(d["props"]):
+        name, x, y = e[:3]
+        for x0, y0, x1, y1, dx, dy in MOVE.get(mid, []):
+            if x0 <= x <= x1 and y0 <= y <= y1 and not name.startswith(("brick", "clods", "grass")):
+                x, y = x + dx, y + dy
+                break
+        if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in DROP.get(mid, [])) and \
+                not name.startswith(("lamp_post", "dead_tree", "x_vault_sign", "grass", "clods")):
+            continue
+        try:
+            inf = P.info(name)
+        except KeyError:
+            print("нет в каталоге:", name)
+            continue
+        ox, oy = e[3:5] if len(e) >= 5 else (0, 0)
+        props.append({"i": i, "n": name, "x": x, "y": y, "fw": inf["foot"][0], "fh": inf["foot"][1],
+                      "h": round(inf["size"][1] / S.TILE, 2), "w": round(inf["size"][0] / S.TILE, 2),
+                      "b": bool(inf["block"]), "s": bool(inf["sight"]), "l": inf["layer"],
+                      "lift": round(-oy / S.TILE, 2) if oy else 0,
+                      "tag": e[6] if len(e) >= 7 else ""})
+    cast = {}
+    for city in ("fifteen",):
+        cast.update(json.load(open(f"data/city_art/{city}.json"))["cast"])
+    out = {"id": mid, "w": d["w"], "h": d["h"], "ground": natural_roads(d["ground"], mid), "player": d["player"],
+           "roofs": d.get("roofs", []), "props": props, "npcs": d.get("npcs", []),
+           "folk_spots": d.get("folk_spots", {}), "walk_zones": d.get("walk_zones", {}),
+           "portals": d.get("portals", []), "exits": d.get("exits", []), "night": d.get("night"),
+           "lights": d.get("lights", []),
+           "cast": {k: {"height": v.get("height", 130), "name": v.get("name", k), "body": v.get("body"),
+                        "rig": v.get("rig")} for k, v in cast.items()}}
+    os.makedirs("godot/data/maps", exist_ok=True)
+    path = f"godot/data/maps/{mid}.json"
+    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    print(path, len(props), "вещей,", len(out["roofs"]), "домов")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "town")

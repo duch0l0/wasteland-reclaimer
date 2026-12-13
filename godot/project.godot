@@ -1,0 +1,23 @@
+; Wasteland Reclaimer — 3D-изометрия (Godot 4.8)
+config_version=5
+
+[application]
+config/name="Wasteland Reclaimer 3D"
+run/main_scene="res://scenes/town.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/vsync/vsync_mode=1
+
+[rendering]
+
+limits/global_shader_variables/buffer_size=262144
+lights_and_shadows/directional_shadow/size=4096
+textures/vram_compression/import_etc2_astc=false
+environment/ssao/quality=1
+environment/ssao/half_size=true
+environment/ssil/half_size=true
+anti_aliasing/quality/screen_space_aa=1
+mesh_lod/lod_change/threshold_pixels=6.0

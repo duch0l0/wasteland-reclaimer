@@ -1,0 +1,31 @@
+{
+ "view": 12,
+ "start": [
+  28,
+  45
+ ],
+ "frames": [
+  {
+   "scene": "laundry"
+  },
+  {
+   "scene": "saloon",
+   "clip": [
+    199,
+    0,
+    2521,
+    1530
+   ],
+   "feather_left": 36
+  }
+ ],
+ "tiles": [
+  "fifteen_sw",
+  "fifteen_n",
+  "saloon_yard",
+  "fifteen_road",
+  "gate57",
+  "gatestreet",
+  "market"
+ ]
+}

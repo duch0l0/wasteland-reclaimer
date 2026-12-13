@@ -1,0 +1,16 @@
+{
+ "at": [
+  29,
+  38
+ ],
+ "zoom": 12,
+ "start": [
+  28,
+  45
+ ],
+ "house": "ПРАЧЕЧНАЯ",
+ "ext": "laundry_ext.jpg",
+ "int": "laundry_int_shell.jpg",
+ "mask": "laundry_mask.png",
+ "props3d": true
+}
