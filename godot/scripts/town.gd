@@ -44,6 +44,7 @@ var pnt_bg: ShaderMaterial
 var pnt_occ: ShaderMaterial
 var pnt_solid: ShaderMaterial
 var pnt_halo: ShaderMaterial
+var big: Array[Dictionary] = []       # крупные перекрытия: сетка треугольников для проверки «закрыт ли герой»
 var pnt_prop: ShaderMaterial   # предмет: прячет героя только там, где на картине нарисовано препятствие
 var pnt_fade := 0.0
 # мозаика: кадры одной камеры и масштаба лежат на общем полотне, камера — окно на нём (painted_pipeline.md)
@@ -56,6 +57,7 @@ var pnt_signs := []                  # дома сцены: номер в мас
 var pnt_fades := PackedFloat32Array()
 var cam_table := PackedVector2Array()  # герой (сетка CAM_G px) → центр кадра камеры
 var cam_table_for := Vector2.ZERO
+var cam_free := Vector2.INF      # --crowd: камера стоит над куском, а не за героем
 var cam_px := Vector2.INF            # центр кадра сейчас, px полотна
 var obj_img: Image            # маска предметов с картины (R препятствие, G бельё, B плоский мусор)
 var blk_aabbs: Array[AABB] = []   # всё, что мешает ходить: за этим пол может быть закрыт картинкой законно
@@ -627,10 +629,12 @@ func _cut(house: Dictionary, on: bool) -> void:
 	if house.get("glb", false):
 		for r in house.roof_parts:
 			r.visible = not on
+		for t in house.get("tall", []):
+			t.visible = on
 		for s in house.far:
 			s.set_instance_shader_parameter("cut_y", 1.8 if on else 100.0)
 		for s in house.near:
-			s.set_instance_shader_parameter("cut_y", (0.9 if pnt.is_empty() else 1.9) if on else 100.0)
+			s.set_instance_shader_parameter("cut_y", (0.9 if pnt.is_empty() else 1.0) if on else 100.0)
 		return
 	house.roof.visible = not on
 	for w in house.near_win:
@@ -1575,10 +1579,15 @@ func _cam_table(view: Vector2) -> void:
 func _cam_follow(dt: float) -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var view := Vector2(vs.x / vs.y, 1.0) * zoom * pic_k     # сколько px полотна видно
-	if cam_table.is_empty() or not cam_table_for.is_equal_approx(view):
+	if cam_free.is_finite():
+		pass                              # камера проверки (crowd.gd) стоит на месте
+	elif cam_table.is_empty() or not cam_table_for.is_equal_approx(view):
 		_cam_table(view)
 	var goal := pic_size / 2.0
-	if player:
+	if cam_free.is_finite():
+		goal = cam_free
+		cam_px = goal
+	elif player:
 		var gw := int(ceil(pic_size.x / CAM_G)) + 1
 		var gh := int(ceil(pic_size.y / CAM_G)) + 1
 		var g := (_obj_px(player.position + Vector3.UP * 0.85) / CAM_G).clamp(Vector2.ZERO, Vector2(gw - 1.001, gh - 1.001))
@@ -1613,7 +1622,10 @@ func _painted_setup() -> void:
 	pnt_halo = ShaderMaterial.new()
 	pnt_halo.shader = preload("res://scripts/painted_halo.gdshader")
 	pnt_halo.render_priority = 1
+	pnt_halo.set_shader_parameter("sand_tex", load("res://painted/sand.jpg"))
+	pnt_halo.set_shader_parameter("pic_px", pic_size)
 	pnt_occ.next_pass = pnt_halo
+	pnt_occ.set_shader_parameter("halo_on", true)
 	if obj_img:
 		var otx: Texture2D = pnt_imgs.obj.tex
 		pnt_prop = ShaderMaterial.new()
@@ -1680,6 +1692,7 @@ func _painted_setup() -> void:
 	_block_outside()
 	if obj_img:
 		_obj_block()
+	_tall_setup()
 	_doors_setup()
 	if arg("--dumpcanvas") != "":       # полотно на диск — для mosaic_tile.py
 		for n in ["ext", "int", "bare"]:
@@ -1716,8 +1729,13 @@ func _painted_setup() -> void:
 	if player and not walkable(cell_of(player.position)):
 		player.position = nearest_free(player.position)
 	_cam_follow(0.0)
+	if player and arg("--crowd") != "":
+		var cr := Node.new()
+		cr.set_script(load("res://scripts/crowd.gd"))
+		add_child(cr)
+		cr.run.call_deferred(self)
+		return
 	if player:
-		_stencil_hero(player)
 		if arg("--go") != "":           # для проверок: --go=x,z — герой идёт сам
 			var v := arg("--go").split(",")
 			(func(): await get_tree().create_timer(0.5).timeout; _go_to(cell_of(Vector3(float(v[0]), 0, float(v[1]))), true)).call_deferred()
@@ -1740,6 +1758,28 @@ func _stencil_hero(n: Node) -> void:
 		_stencil_hero(c)
 
 
+func _tall_setup() -> void:
+	# «tall» локации: [вывеска, x0, z0, x1, z1, высота] — что в передней стене нарисовано выше среза (1 м):
+	# дверь, столб. Видно только при снятой крыше: прячет тех, кто стоит за ним в доме
+	for t in pnt.get("tall", []):
+		for h in houses:
+			if h.sign != t[0]:
+				continue
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(float(t[3]) - float(t[1]), float(t[5]), float(t[4]) - float(t[2]))
+			mi.mesh = bm
+			mi.position = Vector3((float(t[1]) + float(t[3])) / 2.0, float(t[5]) / 2.0, (float(t[2]) + float(t[4])) / 2.0)
+			mi.material_override = pnt_occ
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visible = false
+			add_child(mi)
+			_big(mi)
+			if not h.has("tall"):
+				h["tall"] = []
+			h.tall.append(mi)
+
+
 func _block_outside() -> void:
 	# за край картины и в дома без нарисованного интерьера хода нет
 	var reg := astar.region
@@ -1749,6 +1789,10 @@ func _block_outside() -> void:
 			if not _covered(_obj_px(p)) or not _covered(_obj_px(p + Vector3.UP * 1.0)):
 				astar.set_point_solid(Vector2i(x, y), true)
 	var F := int(round(1.0 / CELL))
+	for r in pnt.get("solid", []):       # пустоты каркаса, куда заходить незачем: нутро скалы за воротами
+		for x in range(int(float(r[0]) * F), int(float(r[2]) * F)):
+			for y in range(int(float(r[1]) * F), int(float(r[3]) * F)):
+				_solid(Vector2i(x, y))
 	for h in houses:
 		if not pnt_signs.has(h.sign):
 			for x in range(h.rect.position.x * F, h.rect.end.x * F):
@@ -1934,6 +1978,7 @@ var own_boxes: Array = []
 func _solid_mat(n: Node) -> void:
 	if n is MeshInstance3D and n.material_override == pnt_prop:
 		n.material_override = pnt_solid
+		_big(n)
 	for c in n.get_children():
 		_solid_mat(c)
 
@@ -2113,6 +2158,19 @@ func _obj_reconcile() -> void:
 	fbd.resize(w * h)
 	fbd.fill(INF)
 	var cdir := cam.global_transform.basis.z.normalized()
+	# половины одной вещи (стойка из двух моделей): вплотную и одной высоты — хозяин у них общий
+	var twin := PackedInt32Array()
+	var whole: Array[AABB] = []
+	for i in own_boxes.size():
+		var u: AABB = own_boxes[i][0]
+		for x in own_boxes[i]:
+			u = u.merge(x)
+		whole.append(u)
+		twin.append(i)
+		for j in i:
+			if u.size.y > 0.6 and is_hang[i] == is_hang[j] and absf(u.end.y - whole[j].end.y) < 0.25 and u.grow(0.03).intersects(whole[j]):
+				twin[i] = twin[j]
+				break
 	var depth := PackedFloat32Array()
 	for i in hulls.size():
 		depth.append(-cdir.dot(_aabbs_center(own_boxes[i])))
@@ -2137,12 +2195,12 @@ func _obj_reconcile() -> void:
 				var o: int = owner.get(id, 0)
 				if o == i + 1:
 					fbd[k] = -INF          # хозяин нарисован — подмена не перебьёт
-					od[k * 2] = o % 256
-					od[k * 2 + 1] = o / 256
-				elif o > 0 and is_hang[i] == is_hang[o - 1] and absf(depth[i] - depth[o - 1]) < 0.5 and depth[i] < fbd[k]:
+					od[k * 2] = (twin[i] + 1) % 256
+					od[k * 2 + 1] = (twin[i] + 1) / 256
+				elif o > 0 and is_hang[i] == is_hang[o - 1] and (absf(depth[i] - depth[o - 1]) < 0.5 or twin[i] == twin[o - 1]) and depth[i] < fbd[k]:
 					fbd[k] = depth[i]
-					od[k * 2] = (i + 1) % 256
-					od[k * 2 + 1] = (i + 1) / 256
+					od[k * 2] = (twin[i] + 1) % 256
+					od[k * 2 + 1] = (twin[i] + 1) / 256
 	if arg("--ownprobe") != "":
 		var v := arg("--ownprobe").split(",")
 		var k := int(v[1]) * w + int(v[0])
@@ -2154,7 +2212,7 @@ func _obj_reconcile() -> void:
 	pnt_prop.set_shader_parameter("own_tex", ImageTexture.create_from_image(oimg))
 	print("OBJ хозяева по пикселям: %d мс" % (Time.get_ticks_msec() - t0))
 	for i in own_nodes.size():
-		_set_own(own_nodes[i], i + 1)
+		_set_own(own_nodes[i], twin[i] + 1)
 	print("OBJ куски картины с хозяином: %d из %d" % [owner.size(), pnt.pieces.size()])
 
 
@@ -2268,6 +2326,64 @@ func _show_grid() -> void:
 	add_child(mi)
 
 
+const BIG_H := 1.5       # выше — прячет человека: за таким включается ореол
+
+func _big(mi: MeshInstance3D) -> void:
+	# крупное (скала, дом, навес, бак, забор, палатка) растворяется в ореоле; сетка-рабица и мелочь — нет
+	var bb := mi.global_transform * mi.get_aabb()
+	if bb.end.y < BIG_H or maxf(bb.size.x, bb.size.z) < 0.7 or "chain" in str(mi.get_path()) or mi.mesh == null:
+		return
+	mi.material_override = pnt_occ
+	var tm := mi.mesh.generate_triangle_mesh()
+	if tm:
+		big.append({"mi": mi, "tm": tm, "bb": bb, "inv": mi.global_transform.affine_inverse()})
+
+
+func _hidden(p: Vector3) -> bool:
+	# закрыт ли человек: грудь и голова, лучом к камере по треугольникам крупных вещей
+	var dir := cam.global_transform.basis.z.normalized()
+	var n := 0
+	for y in [0.75, 1.15, 1.55]:
+		var a: Vector3 = p + Vector3.UP * y
+		for b in big:
+			if not b.mi.is_visible_in_tree() or not b.bb.intersects_segment(a, a + dir * 60.0):
+				continue
+			var hit: Dictionary = b.tm.intersect_segment(b.inv * a, b.inv * (a + dir * 60.0))
+			if hit.is_empty():
+				continue
+			var cut = b.mi.get_instance_shader_parameter("cut_y")
+			if cut != null and (b.mi.global_transform * Vector3(hit.position)).y > float(cut):
+				continue
+			n += 1
+			break
+	return n >= 2
+
+
+func _spots(dt: float) -> void:
+	# кого открывает ореол: герой всегда, прочие — пока дерутся (actor.fighting)
+	var vs := get_viewport().get_visible_rect().size
+	var out := PackedVector4Array()
+	var who: Array = [player] if player and not cam_free.is_finite() else []
+	for a in get_tree().get_nodes_in_group("fighting"):
+		if a != player:
+			who.append(a)
+	for a in who:
+		if not a.has_meta("stencil"):
+			a.set_meta("stencil", true)
+			_stencil_hero(a)
+		var px: Vector2 = cam.unproject_position(a.position + Vector3.UP * 0.85)
+		if not Rect2(Vector2.ZERO, vs).grow(150).has_point(px):
+			continue
+		a.halo = move_toward(a.halo, 1.0 if _hidden(a.position) else 0.0, dt / 0.25)
+		if a.halo > 0.0 and out.size() < 12:
+			out.append(Vector4(px.x, px.y, 1.1 * vs.y / zoom * ease(a.halo, -1.8), a.position.x + a.position.z))
+	var n := out.size()
+	out.resize(12)
+	for m in [pnt_occ, pnt_halo]:
+		m.set_shader_parameter("spot_n", n)
+		m.set_shader_parameter("spots", out)
+
+
 func _egg_part(n: Node) -> bool:
 	# в ореоле растворяются стены и крыши домов (у нарисованного дома под ними — картинка «без стен»)
 	for h in houses:
@@ -2294,6 +2410,8 @@ func _occlude(n: Node, prop := false) -> void:
 			n.visible = false            # земля, пол, плоское и ткань — только на картинке
 		else:
 			n.material_override = pnt_occ if _egg_part(n) else _prop_mat(n, prop)
+			if n.material_override != pnt_prop:
+				_big(n)
 	elif n is Label3D or n is OmniLight3D or n is SpotLight3D or n is GPUParticles3D or n is CPUParticles3D:
 		n.visible = false
 	for c in n.get_children():
@@ -2333,16 +2451,7 @@ func _painted_process(dt: float) -> void:
 	for m in _pnt_mats():
 		m.set_shader_parameter("fade", eased)
 	_cam_follow(dt)
-	if player:
-		# ореол: центр — грудь героя на экране, радиус ~1.1 м; «перед героем» — ближе к камере по полу
-		var vs := get_viewport().get_visible_rect().size
-		var c := player.position + Vector3.UP * 0.85
-		var px := cam.unproject_position(c)
-		var r := 1.1 * vs.y / zoom * pnt_fade   # ореол — только в доме, растёт вместе со снятием крыши
-		for m in [pnt_occ, pnt_halo]:
-			m.set_shader_parameter("hero_px", px)
-			m.set_shader_parameter("hero_pos", player.position)
-			m.set_shader_parameter("halo_r", r)
+	_spots(dt)
 	if flags.has("--camlog") and player:
 		print("CAM %.3f %.1f %.1f  герой %.2f %.2f" % [dt, cam_px.x, cam_px.y, player.position.x, player.position.z])
 	_conts_process(dt)

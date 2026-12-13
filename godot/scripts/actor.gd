@@ -16,6 +16,15 @@ var fidgets: PackedStringArray = []
 var _clip := ""
 var steer := Vector3.ZERO   # ход клавишами (герой): направление по полу
 var steer_run := false
+var halo := 0.0             # ореол сквозь стены, 0..1 (town.gd _spots)
+var fighting := false:      # в активной фазе боя: врага видно за стеной и скалой, как героя
+	set(v):
+		fighting = v
+		if v:
+			add_to_group("fighting")
+		else:
+			remove_from_group("fighting")
+			halo = 0.0
 
 
 func setup(t, model: PackedScene, meta: Dictionary, height_px: float, at: Vector2i) -> void:
@@ -46,6 +55,7 @@ func setup(t, model: PackedScene, meta: Dictionary, height_px: float, at: Vector
 	if anim:
 		for n in anim.get_animation_list():
 			var a := anim.get_animation(n)
+			_center(a, sk, n in ["idle", "walk", "run"])
 			if n in ["idle", "walk", "run"]:
 				a.loop_mode = Animation.LOOP_LINEAR
 			if n.begins_with("fidget"):
@@ -57,6 +67,37 @@ func setup(t, model: PackedScene, meta: Dictionary, height_px: float, at: Vector
 	rotation.y = randf() * TAU
 	rest = randf_range(0.5, 6.0)
 	play("idle")
+
+
+func _center(a: Animation, sk: Skeleton3D, mean: bool) -> void:
+	# таз — над точкой, где стоит герой: в запечённых клипах остаётся сдвиг начала движения (у бега почти метр),
+	# и фигура шла бы мимо своей клетки — сквозь вещи. Кольцевые клипы — по среднему, прочие — по первому кадру.
+	if sk == null:
+		return
+	var hips := bone(sk, "Hips")
+	if hips < 0:
+		return
+	var par := sk.get_bone_parent(hips)          # ключи — в системе кости-родителя (Root бывает повёрнут)
+	var xf := sk.transform
+	var up_node := sk.get_parent()
+	while up_node != self and up_node is Node3D:
+		xf = up_node.transform * xf
+		up_node = up_node.get_parent()
+	if par >= 0:
+		xf *= sk.get_bone_global_rest(par)
+	for i in a.get_track_count():
+		if a.track_get_type(i) != Animation.TYPE_POSITION_3D or not str(a.track_get_path(i)).ends_with("Hips"):
+			continue
+		var n := a.track_get_key_count(i)
+		var off := Vector3.ZERO
+		for k in (n if mean else mini(n, 1)):
+			off += a.track_get_key_value(i, k)
+		off /= float(n if mean else 1)
+		off = xf * off                             # где таз относительно героя; высоту не трогаем
+		off.y = 0.0
+		off = xf.basis.inverse() * off
+		for k in n:
+			a.track_set_key_value(i, k, a.track_get_key_value(i, k) - off)
 
 
 func _no_shadow(n: Node) -> void:

@@ -15,16 +15,27 @@ uniform sampler2D fog_tex : filter_linear;      // 0 — картины здес
 uniform vec2 uv_o = vec2(0.0);        // окно камеры на полотне: uv = uv_o + экран * uv_s
 uniform vec2 uv_s = vec2(1.0);
 const vec3 DARK = vec3(0.055, 0.045, 0.035);
-uniform vec2 hero_px = vec2(-9999.0);
-// герой на полу: перед ним — всё, что по полу ближе к камере (камера с юго-востока, +x +z), высота не важна
-uniform vec3 hero_pos = vec3(-9999.0);
-uniform float halo_r = 0.0;
+// ореол как в Fallout: перед героем (и врагами в бою) в круге каркас уходит во второй, полупрозрачный проход
+uniform int spot_n = 0;
+uniform vec4 spots[12];               // xy — экран px, z — радиус px, w — глубина по полу: x+z того, кого открываем
+uniform sampler2D sand_tex : source_color, filter_linear, repeat_enable;   // что за скалой, не нарисовано — там песок
+uniform vec2 pic_px = vec2(1.0);
 instance uniform float cut_y = 100.0;
 
 varying vec3 wp;
 
-bool in_front() {
-	return dot(wp.xz - hero_pos.xz, vec2(0.70710678)) > -0.05;
+// 1 — середина круга, 0 — край или вне круга
+float spot_k(vec2 px) {
+	float k = -1.0;
+	for (int i = 0; i < spot_n; i++) {
+		if (spots[i].z > 0.0 && wp.x + wp.z - spots[i].w > -0.07) {
+			float d = length((px - spots[i].xy) * vec2(1.0, 0.8)) / spots[i].z;
+			if (d < 1.0) {
+				k = max(k, 1.0 - smoothstep(0.62, 1.0, d));
+			}
+		}
+	}
+	return k;
 }
 
 void vertex() {
@@ -32,13 +43,16 @@ void vertex() {
 }
 
 void fragment() {
-	float d = length((FRAGCOORD.xy - hero_px) * vec2(1.0, 0.8));
-	if (wp.y > cut_y || halo_r <= 0.0 || !in_front() || d >= halo_r) {
+	float k = spot_k(FRAGCOORD.xy);
+	if (wp.y > cut_y || k < 0.0) {
 		discard;
 	}
 	vec2 uv = uv_o + SCREEN_UV * uv_s;
 	float mk = texture(mask_tex, uv).r;
-	vec3 base = mix(texture(ext_tex, uv).rgb, texture(int_tex, uv).rgb, mk * fade[int(round(texture(house_tex, uv).g * 255.0))]);
-	vec3 under = mix(base, texture(bare_tex, uv).rgb, mk);
-	ALBEDO = mix(DARK * DARK, mix(under, base, smoothstep(halo_r * 0.62, halo_r, d)), texture(fog_tex, uv).r);
+	float in_house = mk * fade[int(round(texture(house_tex, uv).g * 255.0))];
+	vec3 base = mix(texture(ext_tex, uv).rgb, texture(int_tex, uv).rgb, in_house);
+	// в доме — картинка «без стен»; на улице — песок сквозь полупрозрачную скалу или крышу
+	vec3 sand = mix(base, texture(sand_tex, uv * pic_px / vec2(512.0, 256.0)).rgb * 0.8, 0.62);
+	vec3 under = mix(sand, texture(bare_tex, uv).rgb, in_house);
+	ALBEDO = mix(DARK * DARK, mix(base, under, k), texture(fog_tex, uv).r);
 }

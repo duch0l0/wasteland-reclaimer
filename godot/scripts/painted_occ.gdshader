@@ -13,11 +13,10 @@ uniform sampler2D fog_tex : filter_linear;      // 0 — картины здес
 uniform vec2 uv_o = vec2(0.0);        // окно камеры на полотне: uv = uv_o + экран * uv_s
 uniform vec2 uv_s = vec2(1.0);
 const vec3 DARK = vec3(0.055, 0.045, 0.035);
-// ореол как в Fallout: перед героем в круге каркас уходит во второй, полупрозрачный проход
-uniform vec2 hero_px = vec2(-9999.0);
-// герой на полу: перед ним — всё, что по полу ближе к камере (камера с юго-востока, +x +z), высота не важна
-uniform vec3 hero_pos = vec3(-9999.0);
-uniform float halo_r = 0.0;
+// ореол как в Fallout: перед героем (и врагами в бою) в круге каркас уходит во второй, полупрозрачный проход
+uniform int spot_n = 0;
+uniform vec4 spots[12];               // xy — экран px, z — радиус px, w — глубина по полу: x+z того, кого открываем
+uniform bool halo_on = false;         // только крупное: стены, дома, скалы, навесы, баки
 instance uniform float cut_y = 100.0;
 // куски-предметы с самой картины (paint_objmask.py): R,G пикселя — номер куска; own_tex: пиксель → его хозяин.
 // obj_ch 0 — стены и дома: прячут всегда; 1 — 3D-двойник предмета: прячет героя только своими кусками картины,
@@ -29,8 +28,13 @@ instance uniform float own_id = 0.0;
 
 varying vec3 wp;
 
-bool in_front() {
-	return dot(wp.xz - hero_pos.xz, vec2(0.70710678)) > -0.05;
+bool in_spot(vec2 px) {
+	for (int i = 0; i < spot_n; i++) {
+		if (wp.x + wp.z - spots[i].w > -0.07 && length((px - spots[i].xy) * vec2(1.0, 0.8)) < spots[i].z) {
+			return true;
+		}
+	}
+	return false;
 }
 
 void vertex() {
@@ -51,7 +55,7 @@ void fragment() {
 			discard;
 		}
 	}
-	if (halo_r > 0.0 && in_front() && length((FRAGCOORD.xy - hero_px) * vec2(1.0, 0.8)) < halo_r) {
+	if (halo_on && in_spot(FRAGCOORD.xy)) {
 		discard;
 	}
 	float m = texture(mask_tex, uv).r * fade[int(round(texture(house_tex, uv).g * 255.0))];
