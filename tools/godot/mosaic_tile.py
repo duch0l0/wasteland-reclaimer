@@ -5,6 +5,7 @@
         снимок 3D-каркаса. Его и дорисовывает нейросеть (edit_asset_id): контекст вокруг уже на месте.
         Если есть генплан города (<локация>_plan.jpg, cityplan.py) — вместо каркаса берётся он; --подложка=каркас — по-старому,
         --каркас="x,y x,y …" — каркас только в многоугольнике (дом переделали после генплана).
+        --песок=да: к --подложка=каркас — залить пустоту за краем карты песком и согреть землю (ВСЕГДА для новых кусков).
         --мягко=3: размыть подложку в зоне — иначе нейросеть оставит мультяшные контуры генплана.
         --слой=int: кусок по слою «без крыши» (каркас со вскрытым домом), ляжет только в int и bare.
         X,Y,W,H и многоугольники — в общих px (mosaic.py где / кадры). Рядом <кусок>_zone.png — что менялось.
@@ -117,6 +118,13 @@ def cut(loc, name, rect, opt):
     pygame.image.save(out, os.path.join(SRC, name + "_in.png"))
     pygame.image.save(zone, os.path.join(SRC, name + "_zone.png"))
     json.dump({"rect": rect, **({"layers": ["int", "bare"]} if opt.get("слой") == "int" else {})}, open(os.path.join(SRC, name + "_rect.json"), "w"))
+    if "песок" in opt:       # подложка-каркас: пустота за краем карты — песок, земля теплее (как у готовых кадров)
+        f, z = (os.path.join(SRC, name + e) for e in ("_in.png", "_zone.png"))
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f, "-i", z, "-f", "lavfi", "-i", f"color=0x8a6c47:s={w}x{h}",
+                        "-filter_complex", "[0]split[a][b];[b]colorkey=0x28231e:0.005:0.0[k];[2][k]overlay=shortest=1,"
+                        "colorchannelmixer=rr=0.97:gg=0.97:bb=0.84,format=gbrp[c];[a]format=gbrp[a1];[1]format=gbrp[m];"
+                        "[a1][c][m]maskedmerge", "-frames:v", "1", "-update", "1", f + ".t.png"], check=True)
+        os.replace(f + ".t.png", f)
     if opt.get("мягко"):     # чёткую подложку нейросеть сохраняет вместе с контурами генплана, размытую — перерисовывает
         f, z = (os.path.join(SRC, name + e) for e in ("_in.png", "_zone.png"))
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f, "-i", z, "-filter_complex",
