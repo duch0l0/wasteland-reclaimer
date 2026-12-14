@@ -1357,9 +1357,21 @@ func _mosaic_build() -> void:
 		pnt_signs.append(str(j.get("house", "")))
 		var f_int: String = j.get("int", j.ext)
 		var src := {"ext": j.ext, "int": f_int, "bare": j.get("bare", f_int)}
+		# "only": "house" — в готовый двор вставить один дом, по его маске (двор кадра не нужен: нарисован соседями)
+		var hm: PackedByteArray = []
+		if fr.e.get("only", "") == "house":
+			var h0 := _frame_img(j.mask, r.size, Image.INTERPOLATE_BILINEAR)
+			h0.convert(Image.FORMAT_L8)
+			hm = h0.get_data()
 		for n in src:
 			var im := _frame_img(src[n], r.size, Image.INTERPOLATE_LANCZOS)
-			if fe > 0:       # мягкий левый край: нижний кадр проступает
+			if not hm.is_empty():
+				var hb := im.get_data()
+				for i in hm.size():
+					hb[i * 4 + 3] = hm[i]
+				im = Image.create_from_data(r.size.x, r.size.y, false, Image.FORMAT_RGBA8, hb)
+				pnt_imgs[n].img.blend_rect(im, clip, at + clip.position)
+			elif fe > 0:       # мягкий левый край: нижний кадр проступает
 				for x in fe:
 					for y in range(clip.position.y, clip.end.y):
 						var q := im.get_pixel(clip.position.x + x, y)
@@ -1381,7 +1393,10 @@ func _mosaic_build() -> void:
 			rg[i * 2] = md[i]
 		mk = Image.create_from_data(r.size.x, r.size.y, false, Image.FORMAT_RG8, rg)
 		mk.convert(Image.FORMAT_RGBA8)
-		pnt_imgs.mask.img.blit_rect(mk, hard, at + hard.position)
+		if hm.is_empty():
+			pnt_imgs.mask.img.blit_rect(mk, hard, at + hard.position)
+		else:
+			pnt_imgs.mask.img.blit_rect_mask(mk, _alpha_img(hm, r.size, 1), hard, at + hard.position)
 		# предметы: номера кусков сквозные по всем кадрам
 		if j.has("obj"):
 			var om := Image.load_from_file(ProjectSettings.globalize_path(pnt.dir + j.obj))
@@ -1402,14 +1417,17 @@ func _mosaic_build() -> void:
 				om = Image.create_from_data(osz.x, osz.y, false, Image.FORMAT_RGB8, od)
 			om.resize(r.size.x, r.size.y, Image.INTERPOLATE_NEAREST)
 			om.convert(Image.FORMAT_RGBA8)
-			pnt_imgs.obj.img.blit_rect(om, hard, at + hard.position)
+			if hm.is_empty():
+				pnt_imgs.obj.img.blit_rect(om, hard, at + hard.position)
+			else:
+				pnt_imgs.obj.img.blit_rect_mask(om, _alpha_img(hm, r.size, 128), hard, at + hard.position)
 			var ks := Vector2(r.size) / Vector2(osz)
 			for src_list in [[jt.comps, comps], [jt.pieces, pieces]]:
 				for c in src_list[0]:
 					var pts := []
 					for p in c.pts:
 						var q := Vector2(float(p[0]), float(p[1])) * ks
-						if hard.has_point(Vector2i(q)):
+						if hard.has_point(Vector2i(q)) and (hm.is_empty() or hm[int(q.y) * r.size.x + int(q.x)] > 127):
 							pts.append([q.x + at.x, q.y + at.y])
 					if pts.size() * 2 < c.pts.size() or pts.is_empty():
 						continue
@@ -1439,9 +1457,17 @@ func _mosaic_build() -> void:
 		var cv := Rect2i(((at + clip.position) / 16.0).ceil(), Vector2i.ZERO)
 		var e := at + clip.end          # неполная клетка у края полотна — нарисована, внутри — нет
 		cv.end = Vector2i(pic_cover.get_width() if e.x >= all.size.x else e.x / 16, pic_cover.get_height() if e.y >= all.size.y else e.y / 16)
-		pic_cover.fill_rect(cv, Color.WHITE)
-		if j.has("obj"):
-			pic_obj.fill_rect(cv, Color.WHITE)
+		if hm.is_empty():
+			pic_cover.fill_rect(cv, Color.WHITE)
+			if j.has("obj"):
+				pic_obj.fill_rect(cv, Color.WHITE)
+		else:
+			for y in range(cv.position.y, cv.end.y):
+				for x in range(cv.position.x, cv.end.x):
+					var hq := Vector2i(x * 16 + 8, y * 16 + 8) - at
+					if hm[clampi(hq.y, 0, r.size.y - 1) * r.size.x + clampi(hq.x, 0, r.size.x - 1)] > 127:
+						pic_cover.set_pixel(x, y, Color.WHITE)
+						pic_obj.set_pixel(x, y, Color.WHITE if j.has("obj") else Color.BLACK)
 	for e in pnt.get("tiles", []):
 		_tile(str(e), all)
 	pnt_fades.resize(16)
@@ -1453,6 +1479,14 @@ func _mosaic_build() -> void:
 	for n in pnt_imgs:
 		pnt_imgs[n].tex = ImageTexture.create_from_image(pnt_imgs[n].img)
 	print("МОЗАИКА %d×%d, кадров %d, домов %s, %d мс" % [all.size.x, all.size.y, frames.size(), pnt_signs, Time.get_ticks_msec() - t0])
+
+
+func _alpha_img(m: PackedByteArray, sz: Vector2i, lo: int) -> Image:
+	var d := PackedByteArray()
+	d.resize(m.size() * 4)
+	for i in m.size():
+		d[i * 4 + 3] = 255 if m[i] >= lo else 0
+	return Image.create_from_data(sz.x, sz.y, false, Image.FORMAT_RGBA8, d)
 
 
 func _tile(name: String, all: Rect2i) -> void:
