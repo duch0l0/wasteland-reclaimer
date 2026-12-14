@@ -57,6 +57,8 @@ var pnt_signs := []                  # дома сцены: номер в мас
 var pnt_fades := PackedFloat32Array()
 var cam_table := PackedVector2Array()  # герой (сетка CAM_G px) → центр кадра камеры
 var cam_table_for := Vector2.ZERO
+var cam_tables := {}                  # посчитанные масштабы: вид → таблица
+var cam_job := -1                     # фоновый расчёт таблицы для нового масштаба
 var cam_free := Vector2.INF      # --crowd: камера стоит над куском, а не за героем
 var cam_px := Vector2.INF            # центр кадра сейчас, px полотна
 var obj_img: Image            # маска предметов с картины (R препятствие, G бельё, B плоский мусор)
@@ -720,6 +722,8 @@ func _place_model(id: String, p: Dictionary, at: Vector3) -> Node3D:
 	elif _has(p.n, ["chair", "stool", "armchair"]):
 		yaw += (h % 4) * PI / 2
 	inst.rotation.y = yaw
+	if p.n.begins_with("bush"):      # сухой куст по колено: сквозь него ходят
+		inst.set_meta("weed", true)
 	# не больше своего места на карте (+30%): в файлах Poly Haven бывает россыпь вариантов
 	var k := 1.0
 	var span: float = max(bb.size.x, bb.size.z)
@@ -1515,9 +1519,30 @@ func _fog_tex() -> Texture2D:
 const CAM_G := 64.0
 
 
-func _cam_table(view: Vector2) -> void:
-	# лучший центр кадра для каждого места героя: ближе к герою, но пустоты полотна в кадр почти не попадают
+func _cam_need(view: Vector2) -> void:
+	# первый раз считаем сразу, при смене масштаба — в фоне: до готовности камера живёт по прежней таблице
+	if cam_tables.has(view):
+		cam_table = cam_tables[view]
+		cam_table_for = view
+	elif cam_table.is_empty():
+		_cam_done(view, _cam_table(view))
+	elif cam_job < 0:
+		cam_job = WorkerThreadPool.add_task(func(): _cam_done.call_deferred(view, _cam_table(view)))
+
+
+func _cam_done(view: Vector2, tab: PackedVector2Array) -> void:
+	if cam_job >= 0:
+		WorkerThreadPool.wait_for_task_completion(cam_job)
+		cam_job = -1
+	if cam_tables.size() > 24:
+		cam_tables.clear()
+	cam_tables[view] = tab
+	cam_table = tab
 	cam_table_for = view
+
+
+func _cam_table(view: Vector2) -> PackedVector2Array:
+	# лучший центр кадра для каждого места героя: ближе к герою, но пустоты полотна в кадр почти не попадают
 	var t0 := Time.get_ticks_msec()
 	var cw := pic_cover.get_width()
 	var ch := pic_cover.get_height()
@@ -1528,7 +1553,6 @@ func _cam_table(view: Vector2) -> void:
 		for x in cw:
 			row += 1 if pic_cover.get_pixel(x, y).r < 0.5 else 0
 			sat[(y + 1) * (cw + 1) + x + 1] = sat[y * (cw + 1) + x + 1] + row
-	var cand := []                      # [центр, доля пустоты]
 	var lo := view / 2.0
 	var hi := pic_size - view / 2.0
 	for a in 2:
@@ -1537,6 +1561,8 @@ func _cam_table(view: Vector2) -> void:
 			hi[a] = lo[a]
 	var nx := maxi(1, int(ceil((hi.x - lo.x) / 48.0)))
 	var ny := maxi(1, int(ceil((hi.y - lo.y) / 24.0)))
+	var cand := PackedFloat32Array()    # доля пустоты в кадре с центром в узле (ix, iy)
+	cand.resize((nx + 1) * (ny + 1))
 	for iy in ny + 1:
 		for ix in nx + 1:
 			var c := Vector2(lerpf(lo.x, hi.x, float(ix) / nx), lerpf(lo.y, hi.y, float(iy) / ny))
@@ -1545,23 +1571,53 @@ func _cam_table(view: Vector2) -> void:
 			var y0 := clampi(roundi((c.y - view.y / 2.0) / 16.0), 0, ch)
 			var y1 := clampi(roundi((c.y + view.y / 2.0) / 16.0), 0, ch)
 			var s := sat[y1 * (cw + 1) + x1] - sat[y0 * (cw + 1) + x1] - sat[y1 * (cw + 1) + x0] + sat[y0 * (cw + 1) + x0]
-			cand.append([c, s / maxf(1.0, (x1 - x0) * (y1 - y0))])
+			cand[iy * (nx + 1) + ix] = s / maxf(1.0, (x1 - x0) * (y1 - y0))
 	var gw := int(ceil(pic_size.x / CAM_G)) + 1
 	var gh := int(ceil(pic_size.y / CAM_G)) + 1
 	var tab := PackedVector2Array()
 	tab.resize(gw * gh)
+	# от ближайшего узла кольцами наружу, пока кольцо ещё может быть лучше найденного: полный перебор
+	# на большом городе шёл 4 минуты. Где полотна рядом нет, героя не бывает — просто ближайший узел
+	var step := Vector2((hi.x - lo.x) / nx, (hi.y - lo.y) / ny)
+	var hv := view / 2.0
+	var du := step / hv
+	const NEAR := 12                    # клеток полотна по 16 px = 3 узла таблицы
 	for y in gh:
 		for x in gw:
 			var hero := Vector2(x, y) * CAM_G
+			var bx := clampi(roundi((hero.x - lo.x) / maxf(step.x, 0.001)), 0, nx)
+			var by := clampi(roundi((hero.y - lo.y) / maxf(step.y, 0.001)), 0, ny)
+			tab[y * gw + x] = lo + Vector2(bx, by) * step
+			var mx := int(hero.x / 16.0)
+			var my := int(hero.y / 16.0)
+			var ax := clampi(mx - NEAR, 0, cw)
+			var bx2 := clampi(mx + NEAR, 0, cw)
+			var ay := clampi(my - NEAR, 0, ch)
+			var by2 := clampi(my + NEAR, 0, ch)
+			if sat[by2 * (cw + 1) + bx2] - sat[ay * (cw + 1) + bx2] - sat[by2 * (cw + 1) + ax] + sat[ay * (cw + 1) + ax] >= (bx2 - ax) * (by2 - ay):
+				continue
 			var best := INF
-			for c in cand:
-				var d: Vector2 = (hero - c[0]) / (view / 2.0)
-				var cost: float = c[1] * 30.0 + d.length_squared()
-				if maxf(absf(d.x), absf(d.y)) > 0.85:      # герой почти за краем кадра
-					cost += 4.0 * (maxf(absf(d.x), absf(d.y)) - 0.85)
-				if cost < best:
-					best = cost
-					tab[y * gw + x] = c[0]
+			for r in maxi(nx, ny) + 1:
+				var rx := maxf(0.0, (r - 0.5) * du.x) if du.x > 0.0 else INF
+				var ry := maxf(0.0, (r - 0.5) * du.y) if du.y > 0.0 else INF
+				var m := minf(rx, ry)
+				if r > 0 and m * m >= best:
+					break
+				for iy in range(maxi(by - r, 0), mini(by + r, ny) + 1):
+					var edge := absi(iy - by) == r
+					var ix := bx - r
+					while ix <= bx + r:
+						if ix >= 0 and ix <= nx:
+							var dx := absf(hero.x - lo.x - ix * step.x) / hv.x
+							var dy := absf(hero.y - lo.y - iy * step.y) / hv.y
+							var cost := cand[iy * (nx + 1) + ix] * 30.0 + dx * dx + dy * dy
+							var far := maxf(dx, dy)
+							if far > 0.85:      # герой почти за краем кадра
+								cost += 4.0 * (far - 0.85)
+							if cost < best:
+								best = cost
+								tab[y * gw + x] = lo + Vector2(ix, iy) * step
+						ix += 1 if edge or r == 0 else 2 * r
 	for it in 2:                        # сгладить: камера плывёт, а не прыгает
 		var sm := tab.duplicate()
 		for y in gh:
@@ -1572,8 +1628,8 @@ func _cam_table(view: Vector2) -> void:
 						s += tab[clampi(y + dy, 0, gh - 1) * gw + clampi(x + dx, 0, gw - 1)]
 				sm[y * gw + x] = s / 9.0
 		tab = sm
-	cam_table = tab
 	print("КАМЕРА %s, %d мс" % [view, Time.get_ticks_msec() - t0])
+	return tab
 
 
 func _cam_follow(dt: float) -> void:
@@ -1582,7 +1638,7 @@ func _cam_follow(dt: float) -> void:
 	if cam_free.is_finite():
 		pass                              # камера проверки (crowd.gd) стоит на месте
 	elif cam_table.is_empty() or not cam_table_for.is_equal_approx(view):
-		_cam_table(view)
+		_cam_need(view)
 	var goal := pic_size / 2.0
 	if cam_free.is_finite():
 		goal = cam_free
@@ -2093,7 +2149,7 @@ func _obj_reconcile() -> void:
 		var bb := bbs[0]
 		for b in bbs:
 			bb = bb.merge(b)
-		if _is_litter(bb):
+		if n.get_meta("weed", false) or _is_litter(bb):
 			# кирпич, банка, обломок: перешагивает — не мешает ходить и не прячет ноги
 			_set_noblock(n)
 			n.visible = false

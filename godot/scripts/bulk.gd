@@ -222,6 +222,9 @@ func _make(n: String, p: Dictionary, at: Vector3) -> bool:
 			_b(g, Vector3(fw, 0.025, 0.025), Vector3(0, 1.85, 0), Color("77736a"), 3, Vector3(0, 0, 0.25))
 	elif _fence(n):
 		var g := _g(at)
+		if fh > fw:                # забор поперёк улицы
+			g.rotation.y = PI / 2
+			fw = fh
 		var i := -fw / 2 + 0.1
 		while i < fw / 2:
 			if not "broken" in n or r.randf() < 0.55:
