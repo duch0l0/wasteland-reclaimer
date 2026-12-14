@@ -62,9 +62,5 @@ at = [round(v + .5, 2) for v in mosaic.at_of(bx, by)]
 f = os.path.join(mosaic.ROOT, loc + ".json")
 j = json.load(open(f, encoding="utf-8"))
 j["traced"] = [t for t in j.get("traced", []) if t["name"] != name] + [{"name": name, "at": at, "r": rects}]
-s = json.dumps({k: v for k, v in j.items() if k not in ("traced", "open")}, ensure_ascii=False, indent=1)
-if j.get("open"):
-    s = s[:-2] + ',\n "open": [\n' + ",\n".join("  " + json.dumps(q, separators=(",", ":")) for q in j["open"]) + "\n ]\n}"
-s = s[:-2] + ',\n "traced": [\n' + ",\n".join("  " + json.dumps(t, ensure_ascii=False, separators=(",", ":")) for t in j["traced"]) + "\n ]\n}"
-open(f, "w", encoding="utf-8").write(s)
+mosaic.save_loc(f, j)
 print(name, "стоит на", at, "полосок", len(rects))

@@ -148,6 +148,8 @@ func _make(n: String, p: Dictionary, at: Vector3) -> bool:
 		for x in [-2.7, 0.3, 1.9]:
 			for z in [-0.95, 0.95]:
 				_c(g, 0.48, 0.35, Vector3.ZERO, Color("24221f"), 2, Vector3(PI / 2, 0, 0)).position = Vector3(x, 0.48, z)
+	elif n.begins_with("wreck_"):
+		_wreck(n, at)
 	elif "tent_round" in n:
 		var g := _g(at)
 		_cone(g, 1.9, 2.8, Vector3.ZERO, Color("f2eee6") if map_white(p) else Color("9c8558"))
@@ -359,6 +361,59 @@ func _wall(n: String, fw: float, fh: float, at: Vector3) -> void:
 		var pos := Vector3(u + 0.5, hh / 2, 0) if along_x else Vector3(0, hh / 2, u + 0.5)
 		_b(g, sz, pos, cc, mode)
 		u += 1.0
+
+
+func _extrude(g: Node3D, prof: Array, w0: float, w1: float, c: Color) -> void:
+	# боковой профиль [[x, y], …] (выпуклый) → тело шириной w0 внизу и w1 вверху
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lo := INF
+	var hi := -INF
+	for q in prof:
+		lo = minf(lo, q[1])
+		hi = maxf(hi, q[1])
+	var p := []
+	for q in prof:
+		var w := lerpf(w0, w1, (q[1] - lo) / (hi - lo)) / 2.0
+		p.append([Vector3(q[0], q[1], -w), Vector3(q[0], q[1], w)])
+	var k := p.size()
+	for i in k:
+		var a: Array = p[i]
+		var b: Array = p[(i + 1) % k]
+		for v in [a[0], a[1], b[1], a[0], b[1], b[0]]:
+			st.add_vertex(v)
+		if i > 0 and i < k - 1:
+			for v in [p[0][1], p[i + 1][1], p[i][1], p[0][0], p[i][0], p[i + 1][0]]:
+				st.add_vertex(v)
+	st.generate_normals()
+	var m := MeshInstance3D.new()
+	m.mesh = st.commit()
+	m.material_override = t.surf(c, 3, 0.9)
+	g.add_child(m)
+
+
+func _wreck(n: String, at: Vector3) -> void:
+	# остовы довоенных легковушек — все разные: на кирпичах, с открытым капотом, осевший без колёс
+	var yaw: float = {"wreck_brick": 0.35, "wreck_hood": -0.5, "wreck_flat": 1.9}.get(n, 0.0)
+	var up: float = {"wreck_brick": 0.2, "wreck_flat": -0.22}.get(n, 0.0)
+	var c: Color = {"wreck_brick": Color("5f7d78"), "wreck_hood": Color("8a5236"), "wreck_flat": Color("a89c7c")}.get(n, Color("7b4a30"))
+	var g := _g(at, yaw)
+	var y := func(q: Array) -> Array: return q.map(func(v): return [v[0], v[1] + up])
+	_extrude(g, y.call([[-2.1, 0.32], [2.1, 0.32], [2.25, 0.6], [2.05, 0.88], [1.0, 0.98], [-1.5, 0.96], [-2.15, 0.82], [-2.25, 0.55]]), 1.75, 1.55, c)
+	_extrude(g, y.call([[-1.35, 0.95], [0.95, 0.96], [0.4, 1.4], [-0.85, 1.4]]), 1.45, 1.2, Color("211f1c"))
+	_extrude(g, y.call([[-0.95, 1.37], [0.48, 1.37], [0.3, 1.5], [-0.75, 1.5]]), 1.3, 1.1, c.darkened(0.12))
+	for x in [-1.4, 1.35]:
+		for z in [-0.78, 0.78]:
+			if n == "wreck_hood" and not (x > 0 and z > 0):
+				_c(g, 0.33, 0.2, Vector3.ZERO, Color("24221f"), 2, Vector3(PI / 2, 0, 0)).position = Vector3(x, 0.33, z)
+			elif n == "wreck_brick":
+				for i in 3:
+					_b(g, Vector3(0.42, 0.15, 0.26), Vector3(x, 0.08 + i * 0.16, z * 0.8), Color("8c5a42"), 0, Vector3(0, i * 0.5, 0))
+	if n == "wreck_hood":
+		_b(g, Vector3(1.0, 0.1, 1.2), Vector3(1.5, 0.95, 0), Color("1c1a18"), 3)
+		_b(g, Vector3(1.05, 0.05, 1.35), Vector3(0.95, 1.4, 0), c.lightened(0.08), 3, Vector3(0, 0, 1.15))
+	if n == "wreck_flat":
+		_c(g, 0.34, 0.2, Vector3(-0.6, 0.0, 1.5), Color("24221f"), 2)
 
 
 func _heap(g: Node3D, at: Vector3, rad: float, cols: Array) -> void:

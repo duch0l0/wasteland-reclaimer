@@ -25,6 +25,15 @@ R = tuple(x / _n for x in _r)
 U = (R[1] * F[2] - R[2] * F[1], R[2] * F[0] - R[0] * F[2], R[0] * F[1] - R[1] * F[0])
 
 
+def save_loc(f, j):
+    """json локации: "open" и "traced" — по строке на запись, иначе файл растёт на тысячи строк."""
+    s = json.dumps({k: v for k, v in j.items() if k not in ("traced", "open")}, ensure_ascii=False, indent=1)
+    for k in ("open", "traced"):
+        if j.get(k):
+            s = s[:-2] + ',\n "%s": [\n' % k + ",\n".join("  " + json.dumps(q, ensure_ascii=False, separators=(",", ":")) for q in j[k]) + "\n ]\n}"
+    open(f, "w", encoding="utf-8").write(s)
+
+
 def g(x, z, h=0.0):
     """точка карты (x, z, высота) → пиксель общей картины"""
     v = (x, h, z)

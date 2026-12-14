@@ -37,7 +37,7 @@ SRC = os.path.join(P, ".src")
 
 
 def godot(*args):
-    r = subprocess.run([GODOT, "--path", PROJ, "--", "--novsync", *args], capture_output=True, text=True, timeout=170)
+    r = subprocess.run([GODOT, "--path", PROJ, "--", "--novsync", *args], capture_output=True, text=True, timeout=420)
     bad = [l for l in r.stdout.splitlines() + r.stderr.splitlines() if "SCRIPT ERROR" in l]
     if bad:
         sys.exit("\n".join(bad))
@@ -159,7 +159,7 @@ def paste(loc, name, img, opt):
     t = j.setdefault("tiles", [])
     if name not in t:
         t.append(name)
-    json.dump(j, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    mosaic.save_loc(f, j)
     print("вклеено:", name)
 
 
