@@ -1,0 +1,201 @@
+{
+ "map": "fifteen_cellar",
+ "view": 12,
+ "start": [
+  2.6,
+  3.2
+ ],
+ "rect": [
+  -574,
+  -91,
+  1360,
+  765
+ ],
+ "house": "ПОДВАЛ ДЕДА",
+ "ext": "fifteen_cellar_int.jpg",
+ "int": "fifteen_cellar_int.jpg",
+ "mask": "fifteen_cellar_mask.png",
+ "containers": [
+  {
+   "id": "cellar_up",
+   "name": "Лестница наверх",
+   "pos": [
+    2.21,
+    3.0
+   ],
+   "hit": [
+    500,
+    58,
+    38,
+    170
+   ],
+   "loot": {},
+   "to": {
+    "scene": "fifteen",
+    "start": [
+     8.5,
+     33.5
+    ]
+   }
+  },
+  {
+   "id": "cellar_lockers",
+   "name": "Армейские шкафчики",
+   "pos": [
+    2.29,
+    4.8
+   ],
+   "hit": [
+    382,
+    142,
+    84,
+    145
+   ],
+   "open": "fifteen_cellar_open/cellar_lockers.png",
+   "patch": [
+    375,
+    134
+   ],
+   "loot": {
+    "ткань": 2
+   }
+  },
+  {
+   "id": "cellar_tools",
+   "name": "Ящик с инструментами",
+   "pos": [
+    3.99,
+    2.2
+   ],
+   "hit": [
+    642,
+    204,
+    52,
+    62
+   ],
+   "open": "fifteen_cellar_open/cellar_tools.png",
+   "patch": [
+    632,
+    189
+   ],
+   "loot": {
+    "лом": 1,
+    "гаечный ключ": 1
+   }
+  },
+  {
+   "id": "cellar_desk",
+   "name": "Стол с терминалом",
+   "pos": [
+    7.79,
+    2.39
+   ],
+   "hit": [
+    789,
+    262,
+    125,
+    112
+   ],
+   "open": "fifteen_cellar_open/cellar_desk.png",
+   "patch": [
+    837,
+    299
+   ],
+   "loot": {
+    "сигареты": 1
+   }
+  },
+  {
+   "id": "cellar_cans",
+   "name": "Полка с консервами",
+   "pos": [
+    9.75,
+    2.21
+   ],
+   "hit": [
+    919,
+    262,
+    111,
+    167
+   ],
+   "loot": {
+    "консервы": 4,
+    "крышки": 15,
+    "химикаты": 1,
+    "патроны": 1
+   }
+  },
+  {
+   "id": "cellar_cupboard",
+   "name": "Шкаф деда",
+   "pos": [
+    11.61,
+    2.31
+   ],
+   "hit": [
+    1035,
+    354,
+    91,
+    92
+   ],
+   "open": "fifteen_cellar_open/cellar_cupboard.png",
+   "patch": [
+    1006,
+    350
+   ],
+   "loot": {
+    "патроны": 4,
+    "крышки": 10
+   }
+  },
+  {
+   "id": "cellar_crate",
+   "name": "Армейский ящик",
+   "pos": [
+    9.45,
+    8.09
+   ],
+   "hit": [
+    598,
+    511,
+    92,
+    63
+   ],
+   "open": "fifteen_cellar_open/cellar_crate.png",
+   "patch": [
+    590,
+    474
+   ],
+   "loot": {
+    "патроны": 9,
+    "бинт": 1,
+    "порох": 1
+   }
+  },
+  {
+   "id": "cellar_trunk",
+   "name": "Армейский сундук деда",
+   "pos": [
+    12.19,
+    7.65
+   ],
+   "hit": [
+    771,
+    565,
+    97,
+    71
+   ],
+   "open": "fifteen_cellar_open/cellar_trunk.png",
+   "patch": [
+    759,
+    509
+   ],
+   "loot": {
+    "армейский бронежилет": 1,
+    "патроны": 20,
+    "стимулятор": 2,
+    "фотография": 1
+   }
+  }
+ ]
+}

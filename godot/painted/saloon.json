@@ -96,9 +96,13 @@
     1240,
     531
    ],
-   "loot": {
-    "самогон": 1,
-    "консервы": 1
+   "loot": {},
+   "to": {
+    "scene": "cellars/fifteen_saloon_cellar",
+    "start": [
+     2.9,
+     3.4
+    ]
    }
   },
   {

@@ -90,7 +90,50 @@ func arg(name: String) -> String:
 	return ""
 
 
+# переходы между сценами («to» у люка: {scene, start}): живут дольше сцены
+static var trip := {}         # куда пришли: {scene, start: [x, z] м}
+static var world := {}        # сцена → id контейнера или двери → {loot, opened, searched}
+static var bag := {}          # рюкзак
+var dry_trip := {}
+
+
+func scene_path() -> String:
+	return "res://painted/" + str(trip.scene) if not trip.is_empty() else arg("--painted")
+
+
+func _travel(to: Dictionary) -> void:
+	if flags.has("--opentest"):      # щелчковый тест остаётся на сцене
+		dry_trip = to
+		return
+	var st := {}
+	for c in conts + doors:
+		st[c.id] = {"loot": c.get("loot", {}), "opened": c.get("opened", false), "searched": c.get("searched", false)}
+	world[scene_path().get_file()] = st
+	bag = inventory
+	set_process_unhandled_input(false)
+	cont_go = null
+	var fade := ColorRect.new()
+	fade.color = Color(0, 0, 0, 0)
+	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_layer.add_child(fade)
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.35)
+	await tw.finished
+	trip = to
+	if not is_inside_tree():
+		return
+	print("ПЕРЕХОД → ", to.scene)
+	get_tree().reload_current_scene()
+
+
 func _ready() -> void:
+	var pp := scene_path()
+	if pp != "":
+		pnt = JSON.parse_string(FileAccess.get_file_as_string(pp + ".json"))
+		pnt.dir = pp.get_base_dir() + "/"
+		map_id = pnt.get("map", map_id)       # подвалы — свои карты
+	if arg("--map") != "":
+		map_id = arg("--map")
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/%s.json" % map_id))
 	for a in OS.get_cmdline_user_args():
 		flags[a] = true
@@ -98,10 +141,6 @@ func _ready() -> void:
 	H = int(data.h)
 	_env()
 	_ground()
-	var pp := arg("--painted")
-	if pp != "":
-		pnt = JSON.parse_string(FileAccess.get_file_as_string(pp + ".json"))
-		pnt.dir = pp.get_base_dir() + "/"
 	_houses()
 	var n0 := get_child_count()
 	_props()
@@ -110,7 +149,7 @@ func _ready() -> void:
 	_grid()
 	_actors()
 	_camera()
-	if flags.has("--cutall"):        # снимок каркаса «без крыш» для дорисовки интерьеров
+	if flags.has("--cutall") or data.get("indoor", false):        # снимок каркаса «без крыш» для дорисовки интерьеров
 		for h in houses:
 			_cut(h, true)
 	if arg("--cut") != "":           # --cut=ВЫВЕСКА — вскрыть только дом сцены, соседи под крышами
@@ -169,6 +208,18 @@ func _env() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	if data.get("indoor", false):           # подвал: вокруг чернота, свет от своих ламп [x, высота, z, сила]
+		env.background_color = Color.BLACK
+		sun.light_energy = 0.45
+		env.ambient_light_energy = 0.55
+		for q in data.get("lamps", []):
+			var l := OmniLight3D.new()
+			l.position = Vector3(q[0], q[1], q[2])
+			l.omni_range = 6.0
+			l.light_energy = float(q[3]) if pnt.is_empty() else 0.0
+			l.light_color = Color("ffc27a")
+			l.shadow_enabled = true
+			add_child(l)
 
 
 func mat(c: Color, rough := 0.9) -> StandardMaterial3D:
@@ -183,6 +234,8 @@ func mat(c: Color, rough := 0.9) -> StandardMaterial3D:
 
 
 func _ground() -> void:
+	if data.get("indoor", false):
+		return
 	# земля: текстуры Poly Haven по коду клетки (godot/data/ground_tex.json), слои массива текстур
 	var codes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ground_tex.json"))
 	var order := codes.keys()
@@ -467,7 +520,7 @@ func _houses() -> void:
 func _windows(house: Dictionary, root: Node3D, side: String, i: int, k: int, x0: int, y0: int, x1: int, y1: int, t: float, seed: int) -> void:
 	# окна через ~3 м, не у краёв участка стены; ставни крашеные, наружу
 	var L := k - i
-	if L < 3:
+	if L < 3 or data.get("indoor", false):
 		return
 	var n := int((L - 1) / 3.0)
 	var out: Vector3 = {"n": Vector3(0, 0, -1), "s": Vector3(0, 0, 1), "w": Vector3(-1, 0, 0), "e": Vector3(1, 0, 0)}[side]
@@ -574,6 +627,8 @@ func _under_roof(h: Dictionary, p: Vector3) -> bool:
 	# «внутри» — клетка под крышей этого дома, со всех сторон (хотя бы с 3 из 4)
 	# огороженная стенами/вещами раньше, чем кончится крыша: дверь даёт одну щель,
 	# а свес крыши снаружи — три. Считается один раз (по треугольникам 3D-крыши и сетке ходьбы)
+	if data.get("indoor", false):
+		return true
 	if not h.get("glb", false):
 		return h.rect.grow(-1).has_point(map_cell(p))
 	if not h.has("inside"):
@@ -691,7 +746,7 @@ func _cut(house: Dictionary, on: bool) -> void:
 		for s in house.far:
 			s.scale.y = 1.8 if on else WALL_H
 		for s in house.near:
-			s.scale.y = 0.9 if on else WALL_H
+			s.scale.y = (0.5 if data.get("indoor", false) else 0.9) if on else WALL_H   # подвал весь внутри: передние стены ниже
 		return
 	var tw := create_tween().set_parallel(true)
 	for s in house.far:
@@ -837,6 +892,9 @@ func _house_extras() -> void:
 	# дополнительные предметы домов («add» — с местом на карте и препятствием) до сетки проходимости
 	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prop_models.json"))
 	house_rules = j.get("houses", {})
+	for sign in house_rules.keys():           # у каждой карты своя обстановка
+		if house_rules[sign].get("map", "town") != map_id:
+			house_rules.erase(sign)
 	for sign in house_rules:
 		for a in house_rules[sign].get("add", []):
 			data.props.append({"n": a[0], "x": a[1], "y": a[2], "fw": a[3], "fh": a[4], "b": true, "l": "obj", "lift": 0, "h": 1})
@@ -1317,7 +1375,7 @@ func _mosaic() -> void:
 	zoom = float(pnt.get("view", pnt.get("zoom", 12.0)))
 	_cam_place()
 	var t0 := Time.get_ticks_msec()
-	var loc := arg("--painted").get_file()
+	var loc := scene_path().get_file()
 	var key := ""
 	var names := DirAccess.get_files_at(pnt.dir)
 	for n in names:
@@ -1890,12 +1948,19 @@ func _painted_setup() -> void:
 			print("PROBE ", q, " ", "свободно" if walkable(c) else "занято")
 	if player and pnt.has("start"):
 		player.position = Vector3(float(pnt.start[0]) + 0.5, 0, float(pnt.start[1]) + 0.5)
-	if player and arg("--start") != "":
+	if player and not trip.is_empty():
+		player.position = Vector3(float(trip.start[0]), 0, float(trip.start[1]))
+	elif player and arg("--start") != "":
 		var v := arg("--start").split(",")
 		player.position = Vector3(float(v[0]), 0, float(v[1]))
 	if player and not walkable(cell_of(player.position)):
 		player.position = nearest_free(player.position)
 	_cam_follow(0.0)
+	if player and arg("--triptest") != "":
+		var tt := Node.new()
+		tt.set_script(load("res://scripts/opentest.gd"))
+		add_child(tt)
+		tt.trip(self)
 	if player and flags.has("--opentest"):
 		var ot := Node.new()
 		ot.set_script(load("res://scripts/opentest.gd"))
@@ -2792,8 +2857,18 @@ func _soft_mask(img: Image) -> Image:
 # Открытое и без дверцы (ящик без крышки, бочка, мешок) обыскивается без анимации.
 
 func _conts_setup() -> void:
+	inventory = bag
+	var was: Dictionary = world.get(scene_path().get_file(), {})      # вернулись: обысканное остаётся обысканным
 	for c in conts:                    # собраны в _mosaic по всем кадрам
 		c.loot = c.get("loot", {}).duplicate()
+		if was.has(c.id):
+			c.loot = was[c.id].loot
+			c.searched = was[c.id].searched
+			if was[c.id].opened:
+				_cont_patch(c)
+	for d in doors:
+		if was.has(d.id):
+			d.opened = was[d.id].opened
 	var auto := arg("--open")          # для снимков: --open=trunk,stove — открыть сразу
 	for c in conts:
 		if auto == "all" or c.id in auto.split(","):
@@ -2846,7 +2921,7 @@ func _conts_process(dt: float) -> void:
 		if cont_hover.has("door"):
 			tip.text = cont_hover.name + (" — закрыть" if cont_hover.get("opened", false) else " — открыть")
 		else:
-			tip.text = cont_hover.name + (" (обыскано)" if done and cont_hover.loot.is_empty() else "")
+			tip.text = cont_hover.name + (" — закрыть" if cont_hover.get("opened", false) and not cont_hover.has("to") else "") + (" (обыскано)" if done and cont_hover.loot.is_empty() and not cont_hover.has("to") else "")
 		tip.position = mp + Vector2(18, 8)
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if cont_hover != null else Input.CURSOR_ARROW)
 	if msg_t > 0.0:
@@ -2924,8 +2999,24 @@ func _cont_patch(c) -> void:
 	var layers := ["int", "bare"]
 	if c.get("out", false):
 		layers.append("ext")          # снаружи дома предмет виден и на фасаде
+	# что было под заплаткой — чтобы закрыть обратно; только её пиксели: соседний шкаф мог открыться в той же рамке
+	c.was = {}
+	var pd := patch.get_data()
 	for f in layers:
+		var w := sheet.region(f, Rect2i(at, patch.get_size()))
+		w.convert(Image.FORMAT_RGBA8)
+		var wd := w.get_data()
+		for i in range(3, wd.size(), 4):
+			wd[i] = 255 if pd[i] > 0 else 0
+		c.was[f] = Image.create_from_data(w.get_width(), w.get_height(), false, Image.FORMAT_RGBA8, wd)
 		sheet.blend(f, patch, at)
+
+
+func _cont_shut(c) -> void:
+	for f in c.get("was", {}):
+		sheet.blend(f, c.was[f], Vector2i(int(c.patch[0]), int(c.patch[1])))
+	c.opened = false
+	c.erase("was")
 
 
 func _doors_setup() -> void:
@@ -3041,10 +3132,18 @@ func _cont_open(c) -> void:
 		var dz := float(c.pos[1]) - player.position.z
 		if abs(dx) + abs(dz) > 0.05:
 			player.rotation.y = atan2(dx, dz)
+	if c.get("opened", false) and c.has("open") and not c.has("to"):      # второй щелчок закрывает, как дверь; вещи остаются внутри
+		_cont_shut(c)
+		_sfx("close_%d" % randi_range(1, 2))
+		return
 	if c.has("open") and not c.get("opened", false):
 		_cont_patch(c)
 		_sfx("open_%d" % randi_range(1, 2))
 	c.searched = true
+	if c.has("to"):                # люк, лестница: вещей нет, ведёт в другую сцену
+		await get_tree().create_timer(0.45).timeout
+		_travel(c.to)
+		return
 	_loot_show(c)
 
 

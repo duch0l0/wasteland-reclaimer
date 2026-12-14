@@ -1,0 +1,203 @@
+{
+ "map": "fifteen_saloon_cellar",
+ "view": 12,
+ "start": [
+  2.6,
+  3.2
+ ],
+ "rect": [
+  -574,
+  -91,
+  1360,
+  765
+ ],
+ "house": "ПОДВАЛ МО",
+ "ext": "fifteen_saloon_cellar_int.jpg",
+ "int": "fifteen_saloon_cellar_int.jpg",
+ "mask": "fifteen_saloon_cellar_mask.png",
+ "containers": [
+  {
+   "id": "mo_up",
+   "name": "Лестница наверх",
+   "pos": [
+    2.21,
+    3.0
+   ],
+   "hit": [
+    500,
+    58,
+    38,
+    170
+   ],
+   "loot": {},
+   "to": {
+    "scene": "fifteen",
+    "start": [
+     54.1,
+     27.8
+    ]
+   }
+  },
+  {
+   "id": "mo_stash",
+   "name": "Тайник Мо",
+   "pos": [
+    2.3,
+    4.9
+   ],
+   "hit": [
+    375,
+    148,
+    110,
+    148
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_stash.png",
+   "patch": [
+    370,
+    178
+   ],
+   "loot": {
+    "самогон": 3,
+    "крышки": 60,
+    "сигареты": 2
+   }
+  },
+  {
+   "id": "mo_bottles",
+   "name": "Ящик с бутылками",
+   "pos": [
+    2.3,
+    7.5
+   ],
+   "hit": [
+    258,
+    314,
+    62,
+    46
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_bottles.png",
+   "patch": [
+    250,
+    307
+   ],
+   "loot": {
+    "самогон": 2,
+    "спички": 1
+   }
+  },
+  {
+   "id": "mo_goods",
+   "name": "Готовый товар",
+   "pos": [
+    6.3,
+    8.6
+   ],
+   "hit": [
+    408,
+    441,
+    82,
+    53
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_goods.png",
+   "patch": [
+    389,
+    402
+   ],
+   "loot": {
+    "самогон": 2
+   }
+  },
+  {
+   "id": "mo_cupboard",
+   "name": "Шкаф с бутылками",
+   "pos": [
+    11.61,
+    2.31
+   ],
+   "hit": [
+    1035,
+    354,
+    91,
+    115
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_cupboard.png",
+   "patch": [
+    1006,
+    350
+   ],
+   "loot": {
+    "самогон": 1
+   }
+  },
+  {
+   "id": "mo_toolcrate",
+   "name": "Ящик",
+   "pos": [
+    12.69,
+    2.39
+   ],
+   "hit": [
+    1096,
+    438,
+    74,
+    60
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_toolcrate.png",
+   "patch": [
+    1090,
+    433
+   ],
+   "loot": {
+    "лом": 1,
+    "химикаты": 1,
+    "консервы": 1,
+    "таблетки для очистки воды": 1
+   }
+  },
+  {
+   "id": "mo_empties",
+   "name": "Пустая тара",
+   "pos": [
+    12.6,
+    4.9
+   ],
+   "hit": [
+    949,
+    511,
+    78,
+    58
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_empties.png",
+   "patch": [
+    941,
+    498
+   ],
+   "loot": {}
+  },
+  {
+   "id": "mo_tess",
+   "name": "Чемоданчик Тесс",
+   "pos": [
+    11.34,
+    6.5
+   ],
+   "hit": [
+    806,
+    532,
+    45,
+    41
+   ],
+   "open": "fifteen_saloon_cellar_open/mo_tess.png",
+   "patch": [
+    794,
+    525
+   ],
+   "loot": {
+    "крышки": 12,
+    "патроны": 2,
+    "отмычка": 1,
+    "вяленое мясо": 1
+   }
+  }
+ ]
+}
