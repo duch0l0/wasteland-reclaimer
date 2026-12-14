@@ -1,1 +1,170 @@
-{"at": [55, 29], "zoom": 20.4, "size": [2720, 1530], "house": "САЛУН", "start": [58.5, 41], "int": "saloon_int.jpg", "ext": "saloon_ext.jpg", "mask": "saloon_mask.png", "bare": "saloon_bare.jpg", "obj": "saloon_obj.png", "doors": [{"id": "saloon_door", "name": "Двери салуна", "a": [57.9, 38.5], "b": [60.1, 38.5], "hit": [1020, 1005, 92, 95], "patches": {"int": ["saloon_open/door_int.png", 1008, 972], "bare": ["saloon_open/door_int.png", 1008, 972], "ext": ["saloon_open/door_ext.png", 990, 995]}}]}
+{
+ "at": [
+  55,
+  29
+ ],
+ "zoom": 20.4,
+ "size": [
+  2720,
+  1530
+ ],
+ "house": "САЛУН",
+ "start": [
+  58.5,
+  41
+ ],
+ "int": "saloon_int.jpg",
+ "ext": "saloon_ext.jpg",
+ "mask": "saloon_mask.png",
+ "bare": "saloon_bare.jpg",
+ "obj": "saloon_obj.png",
+ "doors": [
+  {
+   "id": "saloon_door",
+   "name": "Двери салуна",
+   "a": [
+    57.9,
+    38.5
+   ],
+   "b": [
+    60.1,
+    38.5
+   ],
+   "hit": [
+    1020,
+    1005,
+    92,
+    95
+   ],
+   "patches": {
+    "int": [
+     "saloon_open/door_int.png",
+     1008,
+     972
+    ],
+    "bare": [
+     "saloon_open/door_int.png",
+     1008,
+     972
+    ],
+    "ext": [
+     "saloon_open/door_ext.png",
+     990,
+     995
+    ]
+   }
+  }
+ ],
+ "containers": [
+  {
+   "id": "saloon_crates",
+   "name": "Ящик с бутылками",
+   "pos": [
+    53.62,
+    25.72
+   ],
+   "hit": [
+    1395,
+    484,
+    142,
+    148
+   ],
+   "open": "saloon_open/saloon_crates.png",
+   "patch": [
+    1389,
+    471
+   ],
+   "loot": {
+    "самогон": 1
+   }
+  },
+  {
+   "id": "saloon_hatch",
+   "name": "Люк в подпол",
+   "pos": [
+    52.74,
+    27.74
+   ],
+   "hit": [
+    1246,
+    536,
+    116,
+    123
+   ],
+   "open": "saloon_open/saloon_hatch.png",
+   "patch": [
+    1240,
+    531
+   ],
+   "loot": {
+    "самогон": 1,
+    "консервы": 1
+   }
+  },
+  {
+   "id": "saloon_till",
+   "name": "Касса",
+   "pos": [
+    56.4,
+    28.79
+   ],
+   "hit": [
+    1390,
+    663,
+    92,
+    94
+   ],
+   "open": "saloon_open/saloon_till.png",
+   "patch": [
+    1385,
+    658
+   ],
+   "loot": {
+    "крышки": 12
+   }
+  },
+  {
+   "id": "saloon_gramophone",
+   "name": "Тумба с граммофоном",
+   "pos": [
+    63.99,
+    25.83
+   ],
+   "hit": [
+    1970,
+    789,
+    72,
+    112
+   ],
+   "open": "saloon_open/saloon_gramophone.png",
+   "patch": [
+    1957,
+    835
+   ],
+   "loot": {}
+  },
+  {
+   "id": "saloon_yard_crate",
+   "name": "Ящик у крыльца",
+   "pos": [
+    51.39,
+    41.72
+   ],
+   "hit": [
+    449,
+    920,
+    109,
+    77
+   ],
+   "open": "saloon_open/saloon_yard_crate.png",
+   "patch": [
+    444,
+    915
+   ],
+   "out": true,
+   "loot": {
+    "ткань": 2
+   }
+  }
+ ]
+}

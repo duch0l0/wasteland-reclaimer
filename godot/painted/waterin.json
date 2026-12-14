@@ -1,0 +1,163 @@
+{
+ "rect": [
+  4470,
+  3660,
+  2720,
+  1530
+ ],
+ "house": "ВОДА",
+ "int": "room4_int.jpg",
+ "mask": "waterin_mask.png",
+ "doors": [
+  {
+   "id": "water_door",
+   "name": "Двери насосной",
+   "a": [
+    139,
+    32.5
+   ],
+   "b": [
+    141,
+    32.5
+   ],
+   "hit": [
+    1178,
+    751,
+    106,
+    189
+   ],
+   "patches": {
+    "int": [
+     "waterin_open/water_door.png",
+     1115,
+     816
+    ],
+    "bare": [
+     "waterin_open/water_door.png",
+     1115,
+     816
+    ]
+   },
+   "shut": [
+    "waterin_open/water_door_shut.png",
+    1170,
+    785
+   ]
+  },
+  {
+   "id": "water_side",
+   "name": "Боковая дверь",
+   "a": [
+    135.5,
+    29
+   ],
+   "b": [
+    135.5,
+    30
+   ],
+   "hit": [
+    1125,
+    566,
+    53,
+    163
+   ],
+   "patches": {
+    "int": [
+     "waterin_open/water_side.png",
+     1115,
+     560
+    ],
+    "bare": [
+     "waterin_open/water_side.png",
+     1115,
+     560
+    ]
+   }
+  }
+ ],
+ "containers": [
+  {
+   "id": "water_panel",
+   "name": "Электрощит",
+   "pos": [
+    140.28,
+    26.14
+   ],
+   "hit": [
+    1542,
+    631,
+    94,
+    135
+   ],
+   "open": "waterin_open/water_panel.png",
+   "patch": [
+    1490,
+    629
+   ],
+   "loot": {
+    "изолента": 1
+   }
+  },
+  {
+   "id": "water_desk",
+   "name": "Стол механика",
+   "pos": [
+    137.88,
+    27.0
+   ],
+   "hit": [
+    1331,
+    593,
+    150,
+    124
+   ],
+   "open": "waterin_open/water_desk.png",
+   "patch": [
+    1386,
+    632
+   ],
+   "loot": {
+    "батарейки": 1
+   }
+  },
+  {
+   "id": "water_boxes",
+   "name": "Коробки с мелочёвкой",
+   "pos": [
+    145.3,
+    29.92
+   ],
+   "hit": [
+    1598,
+    894,
+    98,
+    68
+   ],
+   "open": "waterin_open/water_boxes.png",
+   "patch": [
+    1593,
+    885
+   ],
+   "loot": {
+    "пружина": 2
+   }
+  },
+  {
+   "id": "water_tools",
+   "name": "Ящик с инструментами",
+   "pos": [
+    143.88,
+    31.33
+   ],
+   "hit": [
+    1470,
+    936,
+    56,
+    56
+   ],
+   "loot": {
+    "гаечный ключ": 1
+   }
+  }
+ ]
+}

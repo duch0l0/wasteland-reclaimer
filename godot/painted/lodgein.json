@@ -1,0 +1,95 @@
+{
+ "rect": [
+  2190,
+  4470,
+  2720,
+  1530
+ ],
+ "house": "<null>",
+ "int": "room5_int.jpg",
+ "mask": "lodgein_mask.png",
+ "doors": [
+  {
+   "id": "lodge_door",
+   "name": "Дверь сторожки",
+   "a": [
+    138,
+    77.5
+   ],
+   "b": [
+    140,
+    77.5
+   ],
+   "hit": [
+    1018,
+    1108,
+    106,
+    189
+   ],
+   "patches": {
+    "int": [
+     "lodgein_open/lodge_door.png",
+     955,
+     1169
+    ],
+    "bare": [
+     "lodgein_open/lodge_door.png",
+     955,
+     1169
+    ]
+   },
+   "shut": [
+    "lodgein_open/lodge_door_shut.png",
+    1012,
+    1142
+   ]
+  }
+ ],
+ "containers": [
+  {
+   "id": "lodge_crate",
+   "name": "Ящик у койки",
+   "pos": [
+    135.67,
+    76.2
+   ],
+   "hit": [
+    912,
+    1061,
+    105,
+    92
+   ],
+   "open": "lodgein_open/lodge_crate.png",
+   "patch": [
+    904,
+    1045
+   ],
+   "loot": {
+    "ткань": 1
+   }
+  },
+  {
+   "id": "lodge_cabinet",
+   "name": "Кухонный шкаф",
+   "pos": [
+    137.78,
+    73.18
+   ],
+   "hit": [
+    1188,
+    1037,
+    95,
+    96
+   ],
+   "open": "lodgein_open/lodge_cabinet.png",
+   "patch": [
+    1153,
+    1032
+   ],
+   "loot": {
+    "консервы": 1,
+    "вяленое мясо": 1
+   }
+  }
+ ]
+}

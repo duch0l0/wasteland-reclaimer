@@ -4,29 +4,25 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 
-uniform sampler2D ext_tex : source_color, filter_linear;
-uniform sampler2D int_tex : source_color, filter_linear;
-uniform sampler2D mask_tex : filter_linear;
-uniform float fade[16];               // по домам: насколько снята крыша
-uniform sampler2D house_tex : filter_nearest;   // G — номер дома
-uniform sampler2D fog_tex : filter_linear;      // 0 — картины здесь нет
-uniform vec2 uv_o = vec2(0.0);        // окно камеры на полотне: uv = uv_o + экран * uv_s
-uniform vec2 uv_s = vec2(1.0);
-const vec3 DARK = vec3(0.055, 0.045, 0.035);
+#define SHEET_COLOR source_color, filter_linear
+#include "res://scripts/sheet.gdshaderinc"
 // ореол как в Fallout: перед героем (и врагами в бою) в круге каркас уходит во второй, полупрозрачный проход
 uniform int spot_n = 0;
 uniform vec4 spots[12];               // xy — экран px, z — радиус px, w — глубина по полу: x+z того, кого открываем
 uniform bool halo_on = false;         // только крупное: стены, дома, скалы, навесы, баки
 instance uniform float cut_y = 100.0;
-// куски-предметы с самой картины (paint_objmask.py): R,G пикселя — номер куска; own_tex: пиксель → его хозяин.
+// куски-предметы с самой картины (paint_objmask.py); own_tex: пиксель → его хозяин (town.gd _obj_reconcile, шаг 4).
 // obj_ch 0 — стены и дома: прячут всегда; 1 — 3D-двойник предмета: прячет героя только своими кусками картины,
 // поэтому неточный двойник не «стирает» героя пустым полом или соседней вещью за его спиной
-uniform sampler2D obj_tex : filter_nearest;
-uniform sampler2D own_tex : filter_nearest;
+// 65535 — вещей на картине тут нет
+uniform sampler2DArray own_tex : filter_nearest;
+uniform sampler2D own_idx : filter_nearest;
 uniform int obj_ch = 0;
 instance uniform float own_id = 0.0;
 
 uniform sampler2D open_tex : filter_nearest, hint_default_black;   // «open» локации: на картине голая земля — тут вещи никого не прячут
+
+uniform sampler2D notch_tex : filter_nearest, hint_default_black;   // «notch» локации: низкий пролёт задней стены — срезанный дом тут не прячет
 
 varying vec3 wp;
 
@@ -48,21 +44,22 @@ void fragment() {
 	if (wp.y > cut_y) {
 		discard;
 	}
-	if (texture(open_tex, uv).r > 0.5) {
+	if (texture(open_tex, uv).r > 0.5 || (cut_y < 50.0 && texture(notch_tex, uv).r > 0.5)) {
 		discard;
 	}
+	vec2 px = sheet_px(uv);
+	vec2 l = sheet_uv(px);
 	if (obj_ch > 0) {
-		vec4 o = texture(obj_tex, uv);
-		int id = int(round(o.r * 255.0)) + 256 * int(round(o.g * 255.0));
-		vec4 w = texture(own_tex, uv);   // хозяин пикселя (town.gd _obj_reconcile, шаг 4)
+		vec4 w = textureLod(own_tex, vec3(l, texelFetch(own_idx, ivec2(px / 512.0), 0).r), 0.0);
 		float owner = round(w.r * 255.0) + 256.0 * round(w.g * 255.0);
-		if (id == 0 || abs(owner - own_id) > 0.5) {
+		if (abs(owner - own_id) > 0.5) {
 			discard;
 		}
 	}
 	if (halo_on && in_spot(FRAGCOORD.xy)) {
 		discard;
 	}
-	float m = texture(mask_tex, uv).r * fade[int(round(texture(house_tex, uv).g * 255.0))];
-	ALBEDO = mix(DARK * DARK, mix(texture(ext_tex, uv).rgb, texture(int_tex, uv).rgb, m), texture(fog_tex, uv).r);
+	vec4 ix = sheet_idx(px);
+	float m = sheet_house(ix.a, l);
+	ALBEDO = mix(DARK * DARK, mix(sheet_col(ix.r, l), sheet_col(ix.g, l), m), texture(fog_tex, uv).r);
 }

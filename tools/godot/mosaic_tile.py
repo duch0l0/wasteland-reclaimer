@@ -7,6 +7,7 @@
         --каркас="x,y x,y …" — каркас только в многоугольнике (дом переделали после генплана).
         --песок=да: к --подложка=каркас — залить пустоту за краем карты песком и согреть землю (ВСЕГДА для новых кусков).
         --мягко=3: размыть подложку в зоне — иначе нейросеть оставит мультяшные контуры генплана.
+        --маски=имя,имя: зона «заново» — силуэты домов из house_mask.py (комнаты: вокруг остаётся готовый город).
         --слой=int: кусок по слою «без крыши» (каркас со вскрытым домом), ляжет только в int и bare.
         X,Y,W,H и многоугольники — в общих px (mosaic.py где / кадры). Рядом <кусок>_zone.png — что менялось.
   mosaic_tile.py вклеить <локация> <кусок> <правка.png> [--перо=40]
@@ -30,7 +31,7 @@ sys.path.insert(0, HERE)
 import mosaic  # noqa: E402
 import pygame  # noqa: E402
 
-GODOT = os.path.expanduser("~/opt/godot/Godot_v4.8-stable_linux.x86_64")
+GODOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "g.sh")   # с потолком памяти
 PROJ = os.path.join(HERE, "..", "..", "godot")
 P = mosaic.ROOT
 SRC = os.path.join(P, ".src")
@@ -45,7 +46,7 @@ def godot(*args):
 
 
 def canvas(loc, tmp):
-    out = godot(f"--painted=res://painted/{loc}", f"--dumpcanvas={tmp}", "--noactors")
+    out = godot(f"--painted=res://painted/{loc}", f"--dumpcanvas={tmp}", "--noactors", "--raw")
     line = [l for l in out.splitlines() if l.startswith("CANVAS")][0]
     return list(map(int, line.split()[1:]))
 
@@ -107,6 +108,9 @@ def cut(loc, name, rect, opt):
                 zone.fill((255, 255, 255), (px, py, 16, 16))
     for poly in filter(None, opt.get("заново", "").split(";")):
         pygame.draw.polygon(zone, (255, 255, 255), [tuple(round(float(v) - o) for v, o in zip(p.split(","), (x, y))) for p in poly.split()])
+    for m in filter(None, opt.get("маски", "").split(",")):      # комнаты: зона — силуэты домов (house_mask.py)
+        k = pygame.image.load(os.path.join(SRC, m + "_hard.png"))
+        zone.blit(pygame.mask.from_threshold(k, (255, 255, 255), (90, 90, 90)).to_surface(setcolor=(255, 255, 255, 255), unsetcolor=(0, 0, 0, 0)), (0, 0))
     out = pygame.Surface((w, h))
     out.blit(sk, (0, 0))
     keep = pygame.mask.from_threshold(zone, (0, 0, 0), (40, 40, 40)).to_surface(setcolor=(255, 255, 255, 255), unsetcolor=(0, 0, 0, 0))

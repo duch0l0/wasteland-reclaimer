@@ -1,0 +1,125 @@
+{
+ "rect": [
+  2190,
+  4470,
+  2720,
+  1530
+ ],
+ "house": "КОНТОРА",
+ "int": "room5_int.jpg",
+ "mask": "officein_mask.png",
+ "doors": [
+  {
+   "id": "office_door",
+   "name": "Двери конторы",
+   "a": [
+    126,
+    64.5
+   ],
+   "b": [
+    128,
+    64.5
+   ],
+   "hit": [
+    1071,
+    445,
+    106,
+    189
+   ],
+   "patches": {
+    "int": [
+     "officein_open/office_door.png",
+     1002,
+     501
+    ],
+    "bare": [
+     "officein_open/office_door.png",
+     1002,
+     501
+    ]
+   },
+   "shut": [
+    "officein_open/office_door_shut.png",
+    1065,
+    479
+   ]
+  },
+  {
+   "id": "office_side",
+   "name": "Боковая дверь",
+   "a": [
+    122.5,
+    60
+   ],
+   "b": [
+    122.5,
+    61
+   ],
+   "hit": [
+    1071,
+    233,
+    53,
+    163
+   ],
+   "patches": {
+    "int": [
+     "officein_open/office_side.png",
+     1063,
+     231
+    ],
+    "bare": [
+     "officein_open/office_side.png",
+     1063,
+     231
+    ]
+   }
+  }
+ ],
+ "containers": [
+  {
+   "id": "office_safe",
+   "name": "Сейф скупщика",
+   "pos": [
+    132.24,
+    58.55
+   ],
+   "hit": [
+    1678,
+    505,
+    86,
+    92
+   ],
+   "open": "officein_open/office_safe.png",
+   "patch": [
+    1620,
+    513
+   ],
+   "loot": {
+    "крышки": 45
+   }
+  },
+  {
+   "id": "office_desk",
+   "name": "Стол скупщика",
+   "pos": [
+    130.82,
+    61.17
+   ],
+   "hit": [
+    1428,
+    518,
+    153,
+    115
+   ],
+   "open": "officein_open/office_desk.png",
+   "patch": [
+    1468,
+    566
+   ],
+   "loot": {
+    "крышки": 7,
+    "сигареты": 1
+   }
+  }
+ ]
+}

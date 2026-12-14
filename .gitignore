@@ -70,3 +70,6 @@ godot/painted/.src/
 
 # 13.12: кэш сцен Blender (перенос движений) — пересобирается
 art_source/3d/**/_cache/
+
+# чистое полотно локаций (50 МБ) пересобирает tools/godot/ground.py
+godot/painted/final/

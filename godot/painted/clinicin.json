@@ -1,0 +1,136 @@
+{
+ "rect": [
+  -1400,
+  2340,
+  1540,
+  980
+ ],
+ "house": "+КЛИНИКА",
+ "int": "clinicin_int.jpg",
+ "mask": "clinicin_mask.png",
+ "doors": [
+  {
+   "id": "clinic_door",
+   "name": "Двери клиники",
+   "a": [
+    43,
+    55.5
+   ],
+   "b": [
+    45,
+    55.5
+   ],
+   "hit": [
+    737,
+    135,
+    106,
+    189
+   ],
+   "patches": {
+    "int": [
+     "clinicin_open/clinic_door.png",
+     680,
+     134
+    ],
+    "bare": [
+     "clinicin_open/clinic_door.png",
+     680,
+     134
+    ]
+   }
+  }
+ ],
+ "containers": [
+  {
+   "id": "clinic_fridge",
+   "name": "Холодильник",
+   "pos": [
+    42.79,
+    61.37
+   ],
+   "hit": [
+    376,
+    302,
+    72,
+    127
+   ],
+   "open": "clinicin_open/clinic_fridge.png",
+   "patch": [
+    390,
+    303
+   ],
+   "loot": {
+    "антирадин": 1,
+    "чистая вода": 1
+   }
+  },
+  {
+   "id": "clinic_sink",
+   "name": "Шкафчик под раковиной",
+   "pos": [
+    42.46,
+    62.75
+   ],
+   "hit": [
+    290,
+    374,
+    68,
+    82
+   ],
+   "open": "clinicin_open/clinic_sink.png",
+   "patch": [
+    306,
+    394
+   ],
+   "loot": {
+    "ткань": 1,
+    "химикаты": 1
+   }
+  },
+  {
+   "id": "clinic_cabinet",
+   "name": "Аптечный шкаф",
+   "pos": [
+    47.79,
+    56.86
+   ],
+   "hit": [
+    856,
+    257,
+    145,
+    190
+   ],
+   "open": "clinicin_open/clinic_cabinet.png",
+   "patch": [
+    843,
+    252
+   ],
+   "loot": {
+    "бинт": 2,
+    "стимулятор": 1
+   }
+  },
+  {
+   "id": "clinic_desk",
+   "name": "Стол врача",
+   "pos": [
+    48.91,
+    59.17
+   ],
+   "hit": [
+    784,
+    415,
+    154,
+    118
+   ],
+   "open": "clinicin_open/clinic_desk.png",
+   "patch": [
+    823,
+    475
+   ],
+   "loot": {
+    "сигареты": 1
+   }
+  }
+ ]
+}

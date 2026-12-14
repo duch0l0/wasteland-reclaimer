@@ -1,0 +1,163 @@
+{
+ "rect": [
+  1240,
+  927,
+  2720,
+  1530
+ ],
+ "house": "PACIFIC FREIGHT",
+ "int": "room3_int.jpg",
+ "mask": "storein_mask.png",
+ "doors": [
+  {
+   "id": "store_door",
+   "name": "Ворота склада",
+   "a": [
+    56,
+    14.5
+   ],
+   "b": [
+    58,
+    14.5
+   ],
+   "hit": [
+    961,
+    806,
+    106,
+    189
+   ],
+   "patches": {
+    "int": [
+     "storein_open/store_door.png",
+     892,
+     865
+    ],
+    "bare": [
+     "storein_open/store_door.png",
+     892,
+     865
+    ]
+   },
+   "shut": [
+    "storein_open/store_door_shut.png",
+    953,
+    824
+   ]
+  }
+ ],
+ "containers": [
+  {
+   "id": "store_gate_cart",
+   "name": "Верстак на колёсах",
+   "pos": [
+    59.71,
+    12.93
+   ],
+   "hit": [
+    1168,
+    859,
+    145,
+    155
+   ],
+   "open": "storein_open/store_gate_cart.png",
+   "patch": [
+    1124,
+    853
+   ],
+   "loot": {
+    "гаечный ключ": 1,
+    "изолента": 1
+   }
+  },
+  {
+   "id": "store_crates",
+   "name": "Ящик с консервами",
+   "pos": [
+    50.91,
+    10.52
+   ],
+   "hit": [
+    832,
+    564,
+    145,
+    145
+   ],
+   "open": "storein_open/store_crates.png",
+   "patch": [
+    841,
+    554
+   ],
+   "loot": {
+    "консервы": 2
+   }
+  },
+  {
+   "id": "store_desk",
+   "name": "Стол кладовщика",
+   "pos": [
+    51.3,
+    6.36
+   ],
+   "hit": [
+    1060,
+    486,
+    155,
+    135
+   ],
+   "open": "storein_open/store_desk.png",
+   "patch": [
+    1109,
+    566
+   ],
+   "loot": {
+    "крышки": 8
+   }
+  },
+  {
+   "id": "store_army",
+   "name": "Армейский ящик",
+   "pos": [
+    53.06,
+    12.03
+   ],
+   "hit": [
+    879,
+    719,
+    108,
+    93
+   ],
+   "open": "storein_open/store_army.png",
+   "patch": [
+    867,
+    706
+   ],
+   "loot": {
+    "ткань": 2,
+    "верёвка": 1
+   }
+  },
+  {
+   "id": "store_night",
+   "name": "Тумбочка сторожа",
+   "pos": [
+    65.34,
+    13.18
+   ],
+   "hit": [
+    1500,
+    1092,
+    52,
+    72
+   ],
+   "open": "storein_open/store_night.png",
+   "patch": [
+    1478,
+    1114
+   ],
+   "loot": {
+    "сигареты": 1,
+    "спички": 1
+   }
+  }
+ ]
+}

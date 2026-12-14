@@ -1,0 +1,197 @@
+{
+ "rect": [
+  -2580,
+  1795,
+  2720,
+  1530
+ ],
+ "house": "★ШЕРИФ",
+ "int": "room1_int.jpg",
+ "mask": "sheriffin_mask.png",
+ "doors": [
+  {
+   "id": "sheriff_door",
+   "name": "Двери участка",
+   "a": [
+    24,
+    55.5
+   ],
+   "b": [
+    26,
+    55.5
+   ],
+   "hit": [
+    910,
+    177,
+    106,
+    189
+   ],
+   "patches": {
+    "int": [
+     "sheriffin_open/sheriff_door.png",
+     896,
+     150
+    ],
+    "bare": [
+     "sheriffin_open/sheriff_door.png",
+     896,
+     150
+    ]
+   }
+  },
+  {
+   "id": "cell_w",
+   "name": "Дверь камеры",
+   "a": [
+    29.05,
+    62.7
+   ],
+   "b": [
+    29.95,
+    62.7
+   ],
+   "hit": [
+    796,
+    508,
+    48,
+    154
+   ],
+   "patches": {
+    "int": [
+     "sheriffin_open/cell_w.png",
+     698,
+     492
+    ],
+    "bare": [
+     "sheriffin_open/cell_w.png",
+     698,
+     492
+    ]
+   }
+  },
+  {
+   "id": "cell_e",
+   "name": "Дверь камеры",
+   "a": [
+    34.05,
+    62.7
+   ],
+   "b": [
+    34.95,
+    62.7
+   ],
+   "hit": [
+    1061,
+    641,
+    48,
+    154
+   ],
+   "patches": {
+    "int": [
+     "sheriffin_open/cell_e.png",
+     966,
+     624
+    ],
+    "bare": [
+     "sheriffin_open/cell_e.png",
+     966,
+     624
+    ]
+   }
+  }
+ ],
+ "containers": [
+  {
+   "id": "sheriff_guns",
+   "name": "Шкаф под винтовками",
+   "pos": [
+    28.94,
+    56.63
+   ],
+   "hit": [
+    1040,
+    395,
+    145,
+    90
+   ],
+   "open": "sheriffin_open/sheriff_guns.png",
+   "patch": [
+    1000,
+    390
+   ],
+   "loot": {
+    "патроны": 6,
+    "дробь": 4
+   }
+  },
+  {
+   "id": "sheriff_cabinet",
+   "name": "Белый шкаф",
+   "pos": [
+    33.13,
+    56.51
+   ],
+   "hit": [
+    1292,
+    478,
+    93,
+    117
+   ],
+   "open": "sheriffin_open/sheriff_cabinet.png",
+   "patch": [
+    1254,
+    484
+   ],
+   "loot": {
+    "сигареты": 1,
+    "бинт": 1
+   }
+  },
+  {
+   "id": "sheriff_safe",
+   "name": "Сейф шерифа",
+   "pos": [
+    36.3,
+    56.66
+   ],
+   "hit": [
+    1470,
+    595,
+    76,
+    80
+   ],
+   "open": "sheriffin_open/sheriff_safe.png",
+   "patch": [
+    1422,
+    596
+   ],
+   "loot": {
+    "крышки": 35,
+    "патроны": 5
+   }
+  },
+  {
+   "id": "sheriff_desk",
+   "name": "Стол шерифа",
+   "pos": [
+    28.84,
+    58.92
+   ],
+   "hit": [
+    905,
+    420,
+    155,
+    125
+   ],
+   "open": "sheriffin_open/sheriff_desk.png",
+   "patch": [
+    950,
+    488
+   ],
+   "loot": {
+    "спички": 1,
+    "крышки": 6
+   }
+  }
+ ]
+}

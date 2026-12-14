@@ -61,10 +61,13 @@ var cam_tables := {}                  # посчитанные масштабы:
 var cam_job := -1                     # фоновый расчёт таблицы для нового масштаба
 var cam_free := Vector2.INF      # --crowd: камера стоит над куском, а не за героем
 var cam_px := Vector2.INF            # центр кадра сейчас, px полотна
-var obj_img: Image            # маска предметов с картины (R препятствие, G бельё, B плоский мусор)
+var obj_on := false           # у локации есть маска предметов с картины (sheet.obj)
 var blk_aabbs: Array[AABB] = []   # всё, что мешает ходить: за этим пол может быть закрыт картинкой законно
 var obj_cells := {}           # клетки, занятые по картине (на --showgrid — жёлтые)
-var pnt_imgs := {}            # файл слоя картины → {img, tex}: сюда вклеиваются «открытые» заплатки
+const Sheet := preload("res://scripts/sheet.gd")
+var sheet: Sheet              # полотно кусками: сюда вклеиваются «открытые» заплатки
+var pnt_imgs := {}            # слои полотна целиком — только пока собирается мозаика
+var leaves: Array[Node3D] = []  # закрытые створки из dress ("shot")
 var conts := []               # контейнеры сцены ("containers" в painted/<имя>.json)
 var cont_hover = null         # контейнер под курсором
 var cont_go = null            # к какому контейнеру идёт герой
@@ -112,7 +115,7 @@ func _ready() -> void:
 			_cut(h, true)
 	if arg("--cut") != "":           # --cut=ВЫВЕСКА — вскрыть только дом сцены, соседи под крышами
 		for h in houses:
-			if h.sign == arg("--cut"):
+			if arg("--cut").split("|").has(str(h.sign)):
 				_cut(h, true)
 	if flags.has("--bare"):          # снимок «без стен»: что видно в ореоле за стеной
 		for h in houses:
@@ -240,12 +243,28 @@ vec3 layer(vec2 cell_uv) {
 	return mix(a, b, 0.35) * tints[ii];
 }
 void fragment() {
-	vec2 uv = wpos / size;
-	// края клеток рваные: песок наползает на дорогу, а не ступеньками
+	// грунты переходят друг в друга на метр-полтора, крошка крупнее — раньше. Резкий рваный край давал
+	// «камуфляж», который нейросеть послушно перерисовывала (замечание автора 14.12 про мультяшность)
 	float n = texture(grit, wpos * 0.13).r;
 	float n2 = texture(grit, wpos * 0.13 + 7.3).r;
-	vec2 j = (vec2(n, n2) - 0.5) * 1.3 / size;
-	vec3 c = mix(layer(uv + j), layer(uv - j * 0.6), 0.35);
+	vec2 q = wpos + (vec2(n, n2) - 0.5) * 1.6;
+	vec2 c0 = floor(q) + 0.5;
+	vec3 sum = vec3(0.0);
+	float wsum = 0.0;
+	for (int y = -2; y <= 2; y++) {
+		for (int x = -2; x <= 2; x++) {
+			vec2 cc = c0 + vec2(float(x), float(y));
+			float d = length(q - cc);
+			float w = max(0.0, 1.0 - d / 2.0);
+			if (w > 0.0) {
+				vec3 t = layer(clamp(cc, vec2(0.5), size - 0.5) / size);
+				w = w * w * w * (0.35 + dot(t, vec3(0.8)));
+				sum += t * w;
+				wsum += w;
+			}
+		}
+	}
+	vec3 c = sum / wsum;
 	// выцветшая охра: текстуры Poly Haven сочнее нашей гаммы
 	float l = dot(c, vec3(0.3, 0.59, 0.11));
 	c = mix(vec3(l), c, 0.62);
@@ -441,6 +460,7 @@ func _houses() -> void:
 			lab.font_size = 64
 			roof.add_child(lab)
 		house.roof = roof
+		house.root = root
 		houses.append(house)
 
 
@@ -620,6 +640,32 @@ func _inside_cells(h: Dictionary) -> Dictionary:
 					break
 		for c in cut:
 			res.erase(c)
+	# дыра в крыше посреди комнаты — тоже «внутри»: пятно свободных клеток, не выходящее за стены дома
+	var box := Rect2(h.rect)
+	var seen := {}
+	for x in range(int(box.position.x / CELL), int(box.end.x / CELL)):
+		for z in range(int(box.position.y / CELL), int(box.end.y / CELL)):
+			var c0 := Vector2i(x, z)
+			if seen.has(c0) or res.has(c0) or not walkable(c0):
+				continue
+			var spot: Array[Vector2i] = [c0]
+			var street := false
+			seen[c0] = true
+			var i := 0
+			while i < spot.size():
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var k: Vector2i = spot[i] + d
+					if seen.has(k) or res.has(k) or not walkable(k):
+						continue
+					if not box.has_point((Vector2(k) + Vector2(0.5, 0.5)) * CELL):
+						street = true
+						continue
+					seen[k] = true
+					spot.append(k)
+				i += 1
+			if not street:
+				for c in spot:
+					res[c] = true
 	print("ВНУТРИ %s: %d клеток, %d мс" % [h.sign, res.size(), Time.get_ticks_msec() - t0])
 	return res
 
@@ -634,13 +680,19 @@ func _cut(house: Dictionary, on: bool) -> void:
 		for t in house.get("tall", []):
 			t.visible = on
 		for s in house.far:
-			s.set_instance_shader_parameter("cut_y", 1.8 if on else 100.0)
+			s.set_instance_shader_parameter("cut_y", float(pnt.get("walls", {}).get(house.sign, 1.8)) if on else 100.0)   # walls — где стены нарисованы выше каркаса
 		for s in house.near:
 			s.set_instance_shader_parameter("cut_y", (0.9 if pnt.is_empty() else 1.0) if on else 100.0)
 		return
 	house.roof.visible = not on
 	for w in house.near_win:
 		w.visible = not on
+	if arg("--shot") != "" or not pnt.is_empty():     # снимку и нарисованному городу — сразу: плавная стена попадала в кадр недорезанной
+		for s in house.far:
+			s.scale.y = 1.8 if on else WALL_H
+		for s in house.near:
+			s.scale.y = 0.9 if on else WALL_H
+		return
 	var tw := create_tween().set_parallel(true)
 	for s in house.far:
 		tw.tween_property(s, "scale:y", 1.8 if on else WALL_H, 0.25)
@@ -824,6 +876,13 @@ func _dress() -> void:
 							h.roof_parts.append(mi)
 			if inst and d.size() > 6 and str(d[6]) == "keep":
 				inst.set_meta("keep", true)      # точно нарисовано, хотя в маске предметов его нет
+			if inst and d.size() > 6 and str(d[6]) == "shot" and not pnt.is_empty():
+				# закрытая створка: прячет героя, пока дверь закрыта ("doors"); проходом ведает сама дверь
+				inst.rotation.y = float(d[3])
+				inst.set_meta("keep", true)
+				inst.set_meta("noblock", true)
+				leaves.append(inst)
+				continue
 			if inst:
 				inst.rotation.y = float(d[3])
 				if y < 0.1 and not id.begins_with("box:"):
@@ -1264,46 +1323,51 @@ func _mosaic() -> void:
 	for n in names:
 		if n.get_extension() in ["json", "jpg", "png"]:
 			key += "%s:%d " % [n, FileAccess.get_modified_time(pnt.dir + n)]
-	key = (key + str(FileAccess.get_modified_time("res://scripts/town.gd"))).md5_text()
+	# пересборка (~50 с) — только если изменились картины или сам код сборки
+	var me := FileAccess.get_file_as_string("res://scripts/town.gd")
+	var m0 := me.find("\nfunc _mosaic_build")
+	key = (key + me.substr(m0, me.find("\nfunc _has_obj") - m0) + FileAccess.get_file_as_string("res://scripts/sheet.gd")).md5_text()
+	# обработанное полотно (tools/godot/ground.py): земля без плоских пятен; делается по этим же картинам — сверяем ключ
+	var fin: String = pnt.dir + "final/" + loc
+	if FileAccess.file_exists(fin + ".json") and not flags.has("--raw"):
+		if JSON.parse_string(FileAccess.get_file_as_string(fin + ".json")).key == key:
+			pnt.final = fin
+			key += str(FileAccess.get_modified_time(fin + ".json"))
+		else:
+			print("ПОЛОТНО: картины изменились — запустите tools/godot/ground.py ", loc)
+	pnt.key = key
 	DirAccess.make_dir_recursive_absolute("user://mosaic")
-	var path := "user://mosaic/%s.bin" % loc
+	var path := "user://mosaic/%s%s.bin" % [loc, "_raw" if flags.has("--raw") else ""]
 	var f := FileAccess.open(path, FileAccess.READ)
+	sheet = Sheet.new()
 	if f and f.get_line() == key:
 		var d: Dictionary = f.get_var()
-		for k in MOSAIC_KEYS:
-			set(k, d[k])
-		pnt.comps = d.comps
-		pnt.pieces = d.pieces
-		for n in d.imgs:
-			var v: Array = d.imgs[n]
-			var im := Image.create_from_data(v[0], v[1], false, v[2], v[3])
-			if n == "cover":
-				pic_cover = im
-			elif n == "has_obj":
-				pic_obj = im
-			else:
-				pnt_imgs[n] = {"img": im, "tex": ImageTexture.create_from_image(im)}
-		if not pnt.pieces.is_empty():
-			obj_img = pnt_imgs.obj.img
-		pnt_fades.resize(16)
-		print("МОЗАИКА из кэша %d×%d, %d мс" % [pic_size.x, pic_size.y, Time.get_ticks_msec() - t0])
-		return
+		if sheet.load_from(f):
+			for k in MOSAIC_KEYS:
+				set(k, d[k])
+			pnt.comps = d.comps
+			pnt.pieces = d.pieces
+			var cz := Vector2i((pic_size / 16.0).ceil())
+			pic_cover = Image.create_from_data(cz.x, cz.y, false, Image.FORMAT_L8, d.cover)
+			pic_obj = Image.create_from_data(cz.x, cz.y, false, Image.FORMAT_L8, d.has_obj)
+			obj_on = not pnt.pieces.is_empty()
+			pnt_fades.resize(16)
+			print("МОЗАИКА из кэша %d×%d, %d мс" % [pic_size.x, pic_size.y, Time.get_ticks_msec() - t0])
+			return
+		sheet = Sheet.new()
 	if f:
 		f.close()
 	_mosaic_build()
-	var out := {"comps": pnt.comps, "pieces": pnt.pieces, "imgs": {}}
+	var out := {"comps": pnt.comps, "pieces": pnt.pieces, "cover": pic_cover.get_data(), "has_obj": pic_obj.get_data()}
 	for k in MOSAIC_KEYS:
 		out[k] = get(k)
-	var all := {"cover": pic_cover, "has_obj": pic_obj}
-	for n in pnt_imgs:
-		all[n] = pnt_imgs[n].img
-	for n in all:
-		var im: Image = all[n]
-		out.imgs[n] = [im.get_width(), im.get_height(), im.get_format(), im.get_data()]
-	f = FileAccess.open(path, FileAccess.WRITE)
+	f = FileAccess.open(path + ".tmp", FileAccess.WRITE)      # оборвалось на полпути — старый кэш цел
 	if f:
 		f.store_line(key)
 		f.store_var(out)
+		sheet.store(f)
+		f.close()
+		DirAccess.rename_absolute(path + ".tmp", path)
 
 
 func _mosaic_build() -> void:
@@ -1322,6 +1386,10 @@ func _mosaic_build() -> void:
 	var all := Rect2i()
 	for i in frames.size():
 		var j: Dictionary = frames[i].j
+		if j.has("rect"):
+			j.size = [j.rect[2], j.rect[3]]
+			j.zoom = float(j.rect[3]) / pic_k
+			j.at = [0, 0]
 		var s: Array = j.get("size", [1600, 900])
 		var sz := Vector2i(int(s[0]), int(s[1]))
 		var k := sz.y / float(j.zoom)
@@ -1329,6 +1397,8 @@ func _mosaic_build() -> void:
 		pic_k = k
 		var c := Vector3(float(j.at[0]) + 0.5, 0, float(j.at[1]) + 0.5)
 		var r := Rect2i(Vector2i((Vector2(c.dot(b.x), -c.dot(b.y)) * k - Vector2(sz) / 2.0).round()), sz)
+		if j.has("rect"):       # комнаты: рамка прямо в общих px
+			r = Rect2i(int(j.rect[0]), int(j.rect[1]), int(j.rect[2]), int(j.rect[3]))
 		frames[i].r = r
 		all = r if i == 0 else all.merge(r)
 	for e in pnt.get("tiles", []):      # куски, дорисованные по полотну (tools/godot/mosaic_tile.py)
@@ -1338,7 +1408,7 @@ func _mosaic_build() -> void:
 	var mid := (Vector2(all.position) + pic_size / 2.0) / pic_k
 	pic_c = b.x * mid.x - b.y * mid.y
 	for n in ["ext", "int", "bare", "mask", "obj"]:
-		pnt_imgs[n] = {"img": Image.create(all.size.x, all.size.y, false, Image.FORMAT_RGBA8)}
+		pnt_imgs[n] = Image.create(all.size.x, all.size.y, false, {"mask": Image.FORMAT_RG8, "obj": Image.FORMAT_RGB8}.get(n, Image.FORMAT_RGBA8))
 	pic_cover = Image.create(int(ceil(pic_size.x / 16.0)), int(ceil(pic_size.y / 16.0)), false, Image.FORMAT_L8)
 	pic_obj = Image.create(pic_cover.get_width(), pic_cover.get_height(), false, Image.FORMAT_L8)
 	var comps := []
@@ -1355,8 +1425,10 @@ func _mosaic_build() -> void:
 		var fe := int(fr.e.get("feather_left", 0))
 		var hard := Rect2i(clip.position + Vector2i(fe / 2, 0), clip.size - Vector2i(fe / 2, 0))   # граница предметов и масок
 		pnt_signs.append(str(j.get("house", "")))
-		var f_int: String = j.get("int", j.ext)
-		var src := {"ext": j.ext, "int": f_int, "bare": j.get("bare", f_int)}
+		var f_int: String = j.get("int", j.get("ext", ""))
+		var src := {"ext": j.get("ext", ""), "int": f_int, "bare": j.get("bare", f_int)}
+		if src.ext == "":       # комната в готовом городе: фасад уже нарисован кусками
+			src.erase("ext")
 		# "only": "house" — в готовый двор вставить один дом, по его маске (двор кадра не нужен: нарисован соседями)
 		var hm: PackedByteArray = []
 		if fr.e.get("only", "") == "house":
@@ -1370,16 +1442,16 @@ func _mosaic_build() -> void:
 				for i in hm.size():
 					hb[i * 4 + 3] = hm[i]
 				im = Image.create_from_data(r.size.x, r.size.y, false, Image.FORMAT_RGBA8, hb)
-				pnt_imgs[n].img.blend_rect(im, clip, at + clip.position)
+				pnt_imgs[n].blend_rect(im, clip, at + clip.position)
 			elif fe > 0:       # мягкий левый край: нижний кадр проступает
 				for x in fe:
 					for y in range(clip.position.y, clip.end.y):
 						var q := im.get_pixel(clip.position.x + x, y)
 						q.a = smoothstep(0.0, 1.0, (x + 0.5) / fe)
 						im.set_pixel(clip.position.x + x, y, q)
-				pnt_imgs[n].img.blend_rect(im, clip, at + clip.position)
+				pnt_imgs[n].blend_rect(im, clip, at + clip.position)
 			else:
-				pnt_imgs[n].img.blit_rect(im, clip, at + clip.position)
+				pnt_imgs[n].blit_rect(im, clip, at + clip.position)
 		# маска дома: R — насколько дом, G — номер дома (всюду в своём кадре, чтобы край не смешивался)
 		var mk := Image.create(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)
 		if j.has("mask"):
@@ -1392,11 +1464,10 @@ func _mosaic_build() -> void:
 		for i in md.size():
 			rg[i * 2] = md[i]
 		mk = Image.create_from_data(r.size.x, r.size.y, false, Image.FORMAT_RG8, rg)
-		mk.convert(Image.FORMAT_RGBA8)
 		if hm.is_empty():
-			pnt_imgs.mask.img.blit_rect(mk, hard, at + hard.position)
+			pnt_imgs.mask.blit_rect(mk, hard, at + hard.position)
 		else:
-			pnt_imgs.mask.img.blit_rect_mask(mk, _alpha_img(hm, r.size, 1), hard, at + hard.position)
+			pnt_imgs.mask.blit_rect_mask(mk, _alpha_img(hm, r.size, 1), hard, at + hard.position)
 		# предметы: номера кусков сквозные по всем кадрам
 		if j.has("obj"):
 			var om := Image.load_from_file(ProjectSettings.globalize_path(pnt.dir + j.obj))
@@ -1416,11 +1487,10 @@ func _mosaic_build() -> void:
 						od[i + 1] = id / 256
 				om = Image.create_from_data(osz.x, osz.y, false, Image.FORMAT_RGB8, od)
 			om.resize(r.size.x, r.size.y, Image.INTERPOLATE_NEAREST)
-			om.convert(Image.FORMAT_RGBA8)
 			if hm.is_empty():
-				pnt_imgs.obj.img.blit_rect(om, hard, at + hard.position)
+				pnt_imgs.obj.blit_rect(om, hard, at + hard.position)
 			else:
-				pnt_imgs.obj.img.blit_rect_mask(om, _alpha_img(hm, r.size, 128), hard, at + hard.position)
+				pnt_imgs.obj.blit_rect_mask(om, _alpha_img(hm, r.size, 128), hard, at + hard.position)
 			var ks := Vector2(r.size) / Vector2(osz)
 			for src_list in [[jt.comps, comps], [jt.pieces, pieces]]:
 				for c in src_list[0]:
@@ -1451,12 +1521,16 @@ func _mosaic_build() -> void:
 			for n in d.get("patches", {}):      # слой → [файл «открыто», x, y]
 				d.patches[n][1] += at.x
 				d.patches[n][2] += at.y
+			if d.has("shut"):
+				d.shut[1] += at.x
+				d.shut[2] += at.y
 			d.pos = [(d.a[0] + d.b[0]) / 2.0, (d.a[1] + d.b[1]) / 2.0]
 			d.door = true
 			doors.append(d)
-		var cv := Rect2i(((at + clip.position) / 16.0).ceil(), Vector2i.ZERO)
+		# клетка нарисована, если нарисована её середина: одно правило для кадров и кусков, иначе на стыке ничья тёмная полоса
+		var cv := Rect2i(((at + clip.position) / 16.0).round(), Vector2i.ZERO)
 		var e := at + clip.end          # неполная клетка у края полотна — нарисована, внутри — нет
-		cv.end = Vector2i(pic_cover.get_width() if e.x >= all.size.x else e.x / 16, pic_cover.get_height() if e.y >= all.size.y else e.y / 16)
+		cv.end = Vector2i(pic_cover.get_width() if e.x >= all.size.x else (e.x + 8) / 16, pic_cover.get_height() if e.y >= all.size.y else (e.y + 8) / 16)
 		if hm.is_empty():
 			pic_cover.fill_rect(cv, Color.WHITE)
 			if j.has("obj"):
@@ -1474,10 +1548,13 @@ func _mosaic_build() -> void:
 	pnt.comps = comps
 	pnt.pieces = pieces
 	if not pieces.is_empty():
-		obj_img = pnt_imgs.obj.img
-		obj_img.convert(Image.FORMAT_RGB8)
-	for n in pnt_imgs:
-		pnt_imgs[n].tex = ImageTexture.create_from_image(pnt_imgs[n].img)
+		obj_on = true
+	if pnt.has("final"):
+		for n in ["ext", "int", "bare"]:
+			var im := Image.load_from_file(ProjectSettings.globalize_path("%s_%s.jpg" % [pnt.final, n]))
+			im.convert(Image.FORMAT_RGBA8)
+			pnt_imgs[n].blit_rect_mask(im, pnt_imgs[n], Rect2i(Vector2i.ZERO, im.get_size()), Vector2i.ZERO)
+	sheet.build(pnt_imgs)
 	print("МОЗАИКА %d×%d, кадров %d, домов %s, %d мс" % [all.size.x, all.size.y, frames.size(), pnt_signs, Time.get_ticks_msec() - t0])
 
 
@@ -1500,26 +1577,26 @@ func _tile(name: String, all: Rect2i) -> void:
 	var ad := al.get_data()
 	# кусок рисуют по фасаду: там, где дом, в слоях без крыши он не действует (иначе крыша ляжет на стены)
 	var hd := PackedByteArray()
-	var mr: PackedByteArray = pnt_imgs.mask.img.get_region(Rect2i(at, sz)).get_data()
+	var mr: PackedByteArray = pnt_imgs.mask.get_region(Rect2i(at, sz)).get_data()
 	hd.resize(ad.size())
 	for i in ad.size():
-		hd[i] = ad[i] * (255 - mr[i * 4]) / 255
+		hd[i] = ad[i] * (255 - mr[i * 2]) / 255
 	for n in j.get("layers", ["ext", "int", "bare"]):
 		var im := _frame_img(j.ext, sz, Image.INTERPOLATE_LANCZOS)
 		var d := im.get_data()
 		for i in ad.size():
 			d[i * 4 + 3] = ad[i] if n == "ext" or j.has("layers") else hd[i]
 		im = Image.create_from_data(sz.x, sz.y, false, Image.FORMAT_RGBA8, d)
-		pnt_imgs[n].img.blend_rect(im, Rect2i(Vector2i.ZERO, sz), at)
-	for y in range(int(ceil(at.y / 16.0)), mini(pic_cover.get_height(), int(ceil((at.y + sz.y) / 16.0)))):
-		for x in range(int(ceil(at.x / 16.0)), mini(pic_cover.get_width(), int(ceil((at.x + sz.x) / 16.0)))):
+		pnt_imgs[n].blend_rect(im, Rect2i(Vector2i.ZERO, sz), at)
+	for y in range(maxi(0, at.y / 16), mini(pic_cover.get_height(), int(ceil((at.y + sz.y) / 16.0)))):
+		for x in range(maxi(0, at.x / 16), mini(pic_cover.get_width(), int(ceil((at.x + sz.x) / 16.0)))):
 			var q := Vector2i(x * 16 + 8, y * 16 + 8) - at
 			if q.x >= 0 and q.y >= 0 and al.get_pixel(clampi(q.x, 0, sz.x - 1), clampi(q.y, 0, sz.y - 1)).r > 0.5:
 				pic_cover.set_pixel(x, y, Color.WHITE)
 				# место перерисовано: маска предметов прежнего кадра врёт (лавки рынка стояли «призраками») — убираем
-				if not j.has("layers") and pnt_imgs.mask.img.get_pixel(mini(x * 16 + 8, all.size.x - 1), mini(y * 16 + 8, all.size.y - 1)).r < 0.5:
+				if not j.has("layers") and pnt_imgs.mask.get_pixel(mini(x * 16 + 8, all.size.x - 1), mini(y * 16 + 8, all.size.y - 1)).r < 0.5:
 					pic_obj.set_pixel(x, y, Color.BLACK)
-					pnt_imgs.obj.img.fill_rect(Rect2i(x * 16, y * 16, 16, 16), Color(0, 0, 0, 0))
+					pnt_imgs.obj.fill_rect(Rect2i(x * 16, y * 16, 16, 16), Color(0, 0, 0, 0))
 
 
 func _has_obj(px: Vector2) -> bool:
@@ -1713,22 +1790,19 @@ func _painted_setup() -> void:
 	pnt_halo.shader = preload("res://scripts/painted_halo.gdshader")
 	pnt_halo.render_priority = 1
 	pnt_halo.set_shader_parameter("sand_tex", load("res://painted/sand.jpg"))
-	pnt_halo.set_shader_parameter("pic_px", pic_size)
 	pnt_occ.next_pass = pnt_halo
 	pnt_occ.set_shader_parameter("halo_on", true)
-	if obj_img:
-		var otx: Texture2D = pnt_imgs.obj.tex
+	if obj_on:
 		pnt_prop = ShaderMaterial.new()
 		pnt_prop.shader = occ_shader
-		pnt_prop.set_shader_parameter("obj_tex", otx)
 		pnt_prop.set_shader_parameter("obj_ch", 1)
 	var fog := _fog_tex()
 	for m in _pnt_mats():
-		m.set_shader_parameter("ext_tex", pnt_imgs.ext.tex)
-		m.set_shader_parameter("int_tex", pnt_imgs.int.tex)
-		m.set_shader_parameter("mask_tex", pnt_imgs.mask.tex)
-		m.set_shader_parameter("house_tex", pnt_imgs.mask.tex)
-		m.set_shader_parameter("bare_tex", pnt_imgs.bare.tex)
+		m.set_shader_parameter("pic_px", pic_size)
+		m.set_shader_parameter("col_tex", sheet.col)
+		m.set_shader_parameter("mask_tex", sheet.mask)
+		m.set_shader_parameter("house_tex", sheet.mask)
+		m.set_shader_parameter("idx_tex", sheet.idx_tex)
 		m.set_shader_parameter("fog_tex", fog)
 		m.set_shader_parameter("fade", pnt_fades)
 	_conts_setup()
@@ -1738,7 +1812,7 @@ func _painted_setup() -> void:
 	layer.layer = -1
 	add_child(layer)
 	var r := TextureRect.new()
-	r.texture = pnt_imgs.ext.tex
+	r.texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_L8))
 	r.material = pnt_bg
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.stretch_mode = TextureRect.STRETCH_SCALE
@@ -1776,11 +1850,11 @@ func _painted_setup() -> void:
 	# двойник, которого нет на картине, не мешает; нарисованное без двойника получает свою коробку;
 	# пол, на котором нарисовано препятствие, занят, если каркас не прячет за ним героя законно
 	astar.fill_solid_region(astar.region, false)
-	if obj_img:
+	if obj_on:
 		_obj_reconcile()
 	_block_meshes(self)
 	_block_outside()
-	if obj_img:
+	if obj_on:
 		_obj_block()
 	_tall_setup()
 	_traced_setup()
@@ -1788,10 +1862,11 @@ func _painted_setup() -> void:
 	_doors_setup()
 	if arg("--dumpcanvas") != "":       # полотно на диск — для mosaic_tile.py
 		for n in ["ext", "int", "bare"]:
-			pnt_imgs[n].img.save_png(arg("--dumpcanvas") + "/%s.png" % n)
+			sheet.region(n, Rect2i(Vector2i.ZERO, Vector2i(pic_size))).save_png(arg("--dumpcanvas") + "/%s.png" % n)
 		pic_cover.save_png(arg("--dumpcanvas") + "/cover.png")
 		var bb := cam.global_transform.basis
 		var o := Vector2(pic_c.dot(bb.x), -pic_c.dot(bb.y)) * pic_k - pic_size / 2.0
+		print("KEY ", pnt.key)
 		print("CANVAS %d %d %d %d" % [roundi(o.x), roundi(o.y), pic_size.x, pic_size.y])
 		get_tree().quit()
 		return
@@ -1821,6 +1896,11 @@ func _painted_setup() -> void:
 	if player and not walkable(cell_of(player.position)):
 		player.position = nearest_free(player.position)
 	_cam_follow(0.0)
+	if player and flags.has("--opentest"):
+		var ot := Node.new()
+		ot.set_script(load("res://scripts/opentest.gd"))
+		add_child(ot)
+		ot.run(self)
 	if player and arg("--crowd") != "":
 		var cr := Node.new()
 		cr.set_script(load("res://scripts/crowd.gd"))
@@ -1852,12 +1932,20 @@ func _stencil_hero(n: Node) -> void:
 
 func _open_setup() -> void:
 	# «open» локации: многоугольники голой земли (общие px G). Каркас бывает выше нарисованного — без этого он срезал ноги
-	if not pnt.has("open"):
-		return
+	# «notch» — низкие пролёты в задних стенах комнат: при снятой крыше стена там никого не прячет
+	if pnt.has("open"):
+		pnt_solid.set_shader_parameter("open_tex", _poly_tex(pnt.open))
+	if pnt.has("notch"):
+		var t := _poly_tex(pnt.notch)
+		for m in [pnt_occ, pnt_solid, pnt_halo]:
+			m.set_shader_parameter("notch_tex", t)
+
+
+func _poly_tex(polys: Array) -> ImageTexture:
 	var b := cam.global_transform.basis
 	var o := Vector2(pic_c.dot(b.x), -pic_c.dot(b.y)) * pic_k - pic_size / 2.0
 	var im := Image.create(int(ceil(pic_size.x / 4.0)), int(ceil(pic_size.y / 4.0)), false, Image.FORMAT_L8)
-	for pl in pnt.open:
+	for pl in polys:
 		var ps := PackedVector2Array()
 		var bb := Rect2(Vector2(float(pl[0][0]), float(pl[0][1])) - o, Vector2.ZERO)
 		for q in pl:
@@ -1867,7 +1955,7 @@ func _open_setup() -> void:
 			for y in range(int(bb.position.y / 4), int(bb.end.y / 4) + 1):
 				if Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5) * 4.0, ps) and x >= 0 and y >= 0 and x < im.get_width() and y < im.get_height():
 					im.set_pixel(x, y, Color.WHITE)
-	pnt_solid.set_shader_parameter("open_tex", ImageTexture.create_from_image(im))
+	return ImageTexture.create_from_image(im)
 
 
 func _traced_setup() -> void:
@@ -2028,14 +2116,14 @@ func _obj_hit(px: Vector2, ch: int) -> bool:
 	# ch: 1 — нарисовано препятствие, 2 — бельё, 3 — любое (класс куска — в B: 60 / 120 / 180 плоское)
 	var x := int(px.x)
 	var y := int(px.y)
-	if x < 0 or y < 0 or x >= obj_img.get_width() or y >= obj_img.get_height():
+	if x < 0 or y < 0 or x >= int(pic_size.x) or y >= int(pic_size.y):
 		return false
-	var b := obj_img.get_pixel(x, y).b8
+	var b := sheet.obj_at(Vector2i(x, y)).b8
 	return (ch & 1 and b > 30 and b < 90) or (ch & 2 and b >= 90 and b < 150)
 
 
 func _obj_id(px: Vector2) -> int:
-	var c := obj_img.get_pixel(int(px.x), int(px.y))
+	var c := sheet.obj_at(Vector2i(px))
 	return c.r8 + 256 * c.g8
 
 
@@ -2284,14 +2372,6 @@ func _obj_reconcile() -> void:
 	# иначе — ближайший к камере двойник, который накрывает (кусок «столб+кронштейн+фонарь» слился в один,
 	# хозяин — столб, а фонарь на картине рисует коробка фонаря)
 	var t0 := Time.get_ticks_msec()
-	var w := obj_img.get_width()
-	var h := obj_img.get_height()
-	var ld := obj_img.get_data()
-	var od := PackedByteArray()
-	od.resize(w * h * 2)
-	var fbd := PackedFloat32Array()
-	fbd.resize(w * h)
-	fbd.fill(INF)
 	var cdir := cam.global_transform.basis.z.normalized()
 	# половины одной вещи (стойка из двух моделей): вплотную и одной высоты — хозяин у них общий
 	var twin := PackedInt32Array()
@@ -2312,39 +2392,72 @@ func _obj_reconcile() -> void:
 	# пиксель куска рисует хозяин, если его двойник пиксель накрывает; иначе — ближайший к камере накрывающий
 	# двойник НА ТОЙ ЖЕ ГЛУБИНЕ (±0.5 м): это та же вещь, слившаяся на картине (столб+кронштейн+фонарь),
 	# а вещь заметно ближе (стойка перед тазом) чужие пиксели не рисует — герой между ними виден
-	for i in hulls.size():
-		var hl: PackedVector2Array = hulls[i]
-		if hl.size() < 3:
-			continue
-		var y0 := maxi(0, int(floor(_minmax(hl, 1).x)))
-		var y1 := mini(h - 1, int(ceil(_minmax(hl, 1).y)))
-		for y in range(y0, y1 + 1):
-			var xr := _hull_row(hl, y + 0.5)
-			if xr.x > xr.y:
-				continue
-			for x in range(maxi(0, int(ceil(xr.x - 0.5))), mini(w - 1, int(floor(xr.y - 0.5))) + 1):
-				var k := y * w + x
-				var id := ld[k * 3] + 256 * ld[k * 3 + 1]
-				if id == 0:
-					continue
-				var o: int = owner.get(id, 0)
-				if o == i + 1:
-					fbd[k] = -INF          # хозяин нарисован — подмена не перебьёт
-					od[k * 2] = (twin[i] + 1) % 256
-					od[k * 2 + 1] = (twin[i] + 1) / 256
-				elif o > 0 and is_hang[i] == is_hang[o - 1] and (absf(depth[i] - depth[o - 1]) < 0.5 or twin[i] == twin[o - 1]) and depth[i] < fbd[k]:
-					fbd[k] = depth[i]
-					od[k * 2] = (twin[i] + 1) % 256
-					od[k * 2 + 1] = (twin[i] + 1) / 256
+	# считаем по кускам полотна (sheet.gd): массив на всё полотно занимал 750 МБ
+	var frs := []
+	for hl in hulls:
+		var mx := _minmax(hl, 0)
+		var my := _minmax(hl, 1)
+		frs.append(Rect2(mx.x, my.x, mx.y - mx.x, my.y - my.x) if hl.size() > 2 else Rect2(-9, -9, 0, 0))
+	var full: int = sheet.FULL
+	var none := PackedByteArray()
+	none.resize(full * full * 2)
+	none.fill(255)
+	var own := sheet._array(sheet.obj.size() + 1, Image.FORMAT_RG8, Color.WHITE)
+	var oidx := Image.create(sheet.grid.x, sheet.grid.y, false, Image.FORMAT_RF)
+	var probe := Vector2i(-1, -1)
 	if arg("--ownprobe") != "":
 		var v := arg("--ownprobe").split(",")
-		var k := int(v[1]) * w + int(v[0])
-		var id := ld[k * 3] + 256 * ld[k * 3 + 1]
-		var o: int = owner.get(id, 0)
-		print("OWNPROBE piece ", id, " owner ", o, " ", own_nodes[o - 1].name if o > 0 else "-", " d=", depth[o - 1] if o > 0 else 0.0, " box ", own_boxes[o - 1] if o > 0 else [],
-			" | рисует ", od[k * 2] + 256 * od[k * 2 + 1])
-	var oimg := Image.create_from_data(w, h, false, Image.FORMAT_RG8, od)
-	pnt_prop.set_shader_parameter("own_tex", ImageTexture.create_from_image(oimg))
+		probe = Vector2i(int(v[0]), int(v[1]))
+	var li := 0
+	for cell in sheet.obj:
+		li += 1
+		var o0: Vector2i = cell * sheet.CH - Vector2i.ONE         # левый верхний px куска вместе с каймой
+		var ld: PackedByteArray = sheet.obj[cell].get_data()
+		var od := none.duplicate()
+		for k in full * full:
+			if ld[k * 3] or ld[k * 3 + 1]:
+				od[k * 2] = 0
+				od[k * 2 + 1] = 0
+		var fbd := PackedFloat32Array()
+		fbd.resize(full * full)
+		fbd.fill(INF)
+		var cr := Rect2(o0, Vector2(full, full))
+		for i in hulls.size():
+			if not cr.intersects(frs[i], true):
+				continue
+			var hl: PackedVector2Array = hulls[i]
+			if hl.size() < 3:
+				continue
+			var y0 := maxi(0, int(floor(frs[i].position.y)) - o0.y)
+			var y1 := mini(full - 1, int(ceil(frs[i].end.y)) - o0.y)
+			for y in range(y0, y1 + 1):
+				var xr := _hull_row(hl, y + o0.y + 0.5)
+				if xr.x > xr.y:
+					continue
+				for x in range(maxi(0, int(ceil(xr.x - 0.5)) - o0.x), mini(full - 1, int(floor(xr.y - 0.5)) - o0.x) + 1):
+					var k := y * full + x
+					var id := ld[k * 3] + 256 * ld[k * 3 + 1]
+					if id == 0:
+						continue
+					var o: int = owner.get(id, 0)
+					if o == i + 1:
+						fbd[k] = -INF          # хозяин нарисован — подмена не перебьёт
+						od[k * 2] = (twin[i] + 1) % 256
+						od[k * 2 + 1] = (twin[i] + 1) / 256
+					elif o > 0 and is_hang[i] == is_hang[o - 1] and (absf(depth[i] - depth[o - 1]) < 0.5 or twin[i] == twin[o - 1]) and depth[i] < fbd[k]:
+						fbd[k] = depth[i]
+						od[k * 2] = (twin[i] + 1) % 256
+						od[k * 2 + 1] = (twin[i] + 1) / 256
+		if probe.x >= 0 and probe / sheet.CH == cell:
+			var k := (probe.y - o0.y) * full + probe.x - o0.x
+			var id := ld[k * 3] + 256 * ld[k * 3 + 1]
+			var o: int = owner.get(id, 0)
+			print("OWNPROBE piece ", id, " owner ", o, " ", own_nodes[o - 1].name if o > 0 else "-", " d=", depth[o - 1] if o > 0 else 0.0, " box ", own_boxes[o - 1] if o > 0 else [],
+				" | рисует ", od[k * 2] + 256 * od[k * 2 + 1])
+		own.update_layer(Image.create_from_data(full, full, false, Image.FORMAT_RG8, od), li)
+		oidx.set_pixelv(cell, Color(li, 0, 0))
+	pnt_prop.set_shader_parameter("own_tex", own)
+	pnt_prop.set_shader_parameter("own_idx", ImageTexture.create_from_image(oidx))
 	print("OBJ хозяева по пикселям: %d мс" % (Time.get_ticks_msec() - t0))
 	for i in own_nodes.size():
 		_set_own(own_nodes[i], twin[i] + 1)
@@ -2385,8 +2498,8 @@ func _obj_block() -> void:
 	var reg := astar.region
 	var t0 := Time.get_ticks_msec()
 	var n := 0
-	var w := obj_img.get_width()
-	var h := obj_img.get_height()
+	var w := int(pic_size.x)
+	var h := int(pic_size.y)
 	for x in range(reg.position.x, reg.end.x):
 		for y in range(reg.position.y, reg.end.y):
 			var c := Vector2i(x, y)
@@ -2603,6 +2716,10 @@ func _mask_mode(sign: String) -> void:
 	var white := black.duplicate()
 	white.albedo_color = Color.WHITE
 	_paint_all(self, black)
+	if sign == "*земля":              # белое — голая земля и дороги, чёрное — всё, что на ней стоит (ground.py)
+		for n in find_children("*", "MeshInstance3D", true, false):
+			if n.get_meta("ground", false) or (_world_box(n)[1] < 0.06 and not houses.any(func(h): return h.get("glb", false) and h.roof.is_ancestor_of(n))):
+				n.material_override = white
 	# --maskprops: белые вещи (дом чёрный и заслоняет); --maskhouse: дом целиком, ничто его не заслоняет
 	if flags.has("--maskprops"):
 		# только вещи снаружи стен: то, что видно в дверь и окна, остаётся частью дома
@@ -2616,20 +2733,21 @@ func _mask_mode(sign: String) -> void:
 				if not inner.has_point(Vector2(p.x, p.z)):
 					_paint_all(n, white)
 	for h in houses:
-		if h.sign == sign and h.get("glb", false):
-			_paint_all(h.roof, black if flags.has("--maskprops") else white)
+		if h.sign == sign:
+			var whole: Node3D = h.get("root", h.roof)     # дом из коробок (без glb): стены и крыша — в root
+			_paint_all(whole, black if flags.has("--maskprops") else white)
 			var extra := []     # навесы и вывески из dress с пометкой "roof" — часть дома
-			for mi in h.roof_parts:
-				if not h.roof.is_ancestor_of(mi):
+			for mi in h.get("roof_parts", []):
+				if not whole.is_ancestor_of(mi):
 					extra.append(mi)
 					mi.material_override = black if flags.has("--maskprops") else white
 			if flags.has("--maskhouse"):
 				for n in get_children():
-					if n != h.roof and n is Node3D and not extra.has(n):
+					if n != whole and n is Node3D and not extra.has(n):
 						n.visible = false
 	for n in get_children():
 		if n is WorldEnvironment:
-			n.environment.background_color = Color.BLACK
+			n.environment.background_color = Color(1, 0, 0) if sign == "*земля" else Color.BLACK
 			n.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 			n.environment.tonemap_exposure = 1.0
 			n.environment.adjustment_enabled = false
@@ -2753,7 +2871,8 @@ func _cont_click(c, then = null) -> void:
 	# клетка рядом с предметом, с которой до него дотянуться: свободная, без стены между
 	var best := Vector2i(-1, -1)
 	var bd := INF
-	var r := int(ceil(1.4 / CELL))
+	var far := 2.0 if c.has("door") else 1.4     # у двери: рядом с проёмом, но не в нём — иначе сам ей мешаешь
+	var r := int(ceil(far / CELL))
 	var c0 := cell_of(p)
 	for dx in range(-r, r + 1):
 		for dz in range(-r, r + 1):
@@ -2762,7 +2881,7 @@ func _cont_click(c, then = null) -> void:
 				continue
 			var kp := cell_pos(k)
 			var d := Vector2(kp.x - p.x, kp.z - p.z).length()
-			if d > 1.4 or d >= bd or (c.has("door") and d < 0.6) or not _reach(kp, p):
+			if d > far or d >= bd or (c.has("door") and (d < 0.6 or c.cells.has(k))) or not _reach(kp, p):
 				continue
 			if not _reaches(here, k):
 				continue
@@ -2806,9 +2925,7 @@ func _cont_patch(c) -> void:
 	if c.get("out", false):
 		layers.append("ext")          # снаружи дома предмет виден и на фасаде
 	for f in layers:
-		var L: Dictionary = pnt_imgs[f]
-		L.img.blend_rect(patch, Rect2i(Vector2i.ZERO, patch.get_size()), at)
-		L.tex.update(L.img)
+		sheet.blend(f, patch, at)
 
 
 func _doors_setup() -> void:
@@ -2828,6 +2945,18 @@ func _doors_setup() -> void:
 				var q := (Vector2(c) + Vector2(0.5, 0.5)) * CELL
 				if walkable(c) and q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) < AGENT_R + CELL * 0.5:
 					d.cells.append(c)
+		d.leaves = leaves.filter(func(n: Node3D):
+			var p := Vector2(n.position.x, n.position.z)
+			return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.25)
+		if d.has("shut"):      # на фасаде нарисован открытый проём: створки вклеиваем, «открыто» — сам фасад
+			var im := Image.load_from_file(ProjectSettings.globalize_path(pnt.dir + str(d.shut[0])))
+			im.convert(Image.FORMAT_RGBA8)
+			var at := Vector2i(int(d.shut[1]), int(d.shut[2]))
+			var r := Rect2i(at, im.get_size())
+			d.img_ext = sheet.region("ext", r)
+			sheet.blend("ext", im, at)
+			d.was_ext = sheet.region("ext", r)
+			d.get_or_add("patches", {})["ext"] = ["", at.x, at.y]
 		_door_set(d, d.get("opened", false) or arg("--doors") == "open")
 
 
@@ -2835,21 +2964,20 @@ func _door_set(d, on: bool) -> void:
 	d.opened = on
 	for c in d.cells:
 		astar.set_point_solid(c, not on)
+	for n in d.get("leaves", []):
+		n.visible = not on
 	for n in d.get("patches", {}):
-		var L: Dictionary = pnt_imgs[n]
 		var p: Array = d.patches[n]
 		if not d.has("img_" + n):          # под заплаткой — «закрыто», чтобы вернуть
 			var im := Image.load_from_file(ProjectSettings.globalize_path(pnt.dir + str(p[0])))
 			im.convert(Image.FORMAT_RGBA8)
 			d["img_" + n] = im
-			d["was_" + n] = L.img.get_region(Rect2i(Vector2i(int(p[1]), int(p[2])), im.get_size()))
-		var sz: Vector2i = d["img_" + n].get_size()
+			d["was_" + n] = sheet.region(n, Rect2i(Vector2i(int(p[1]), int(p[2])), im.get_size()))
 		var at := Vector2i(int(p[1]), int(p[2]))
 		if on:
-			L.img.blend_rect(d["img_" + n], Rect2i(Vector2i.ZERO, sz), at)
+			sheet.blend(n, d["img_" + n], at)
 		else:
-			L.img.blit_rect(d["was_" + n], Rect2i(Vector2i.ZERO, sz), at)
-		L.tex.update(L.img)
+			sheet.blit(n, d["was_" + n], at)
 
 
 func _door_toggle(d) -> void:
