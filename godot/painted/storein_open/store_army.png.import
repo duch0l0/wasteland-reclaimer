@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ke32eyx3xktu"
-path="res://.godot/imported/amos_obj.png-c3bfc53b6e6038467e7728ce5b9404fc.ctex"
+uid="uid://d3r1ve4uiy5ik"
+path="res://.godot/imported/store_army.png-2fa561aab6ca6e9175d5472cd2f39695.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://painted/amos_obj.png"
-dest_files=["res://.godot/imported/amos_obj.png-c3bfc53b6e6038467e7728ce5b9404fc.ctex"]
+source_file="res://painted/storein_open/store_army.png"
+dest_files=["res://.godot/imported/store_army.png-2fa561aab6ca6e9175d5472cd2f39695.ctex"]
 
 [params]
 

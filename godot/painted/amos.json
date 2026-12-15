@@ -12,38 +12,253 @@
  "ext": "amos_ext.jpg",
  "int": "amos_int.jpg",
  "mask": "amos_mask.png",
- "bare": "amos_bare.jpg",
- "obj": "amos_obj.png",
  "containers": [
   {
-   "id": "case",
-   "name": "Чемодан у койки",
+   "id": "amos_wardrobe",
+   "name": "Платяной шкаф",
    "pos": [
-    5.7,
-    31.7
+    5.69,
+    36.19
    ],
    "hit": [
-    482,
-    331,
-    87,
-    60
+    208,
+    372,
+    85,
+    116
+   ],
+   "open": "amos_open/amos_wardrobe.png",
+   "patch": [
+    200,
+    363
+   ],
+   "loot": {}
+  },
+  {
+   "id": "amos_case",
+   "name": "Собранный чемодан",
+   "pos": [
+    6.2,
+    35.5
+   ],
+   "hit": [
+    372,
+    448,
+    38,
+    34
+   ],
+   "open": "amos_open/amos_case.png",
+   "patch": [
+    363,
+    419
    ],
    "loot": {
     "ткань": 2
    }
   },
   {
-   "id": "toolbox",
-   "name": "Ящик с инструментами",
+   "id": "amos_night",
+   "name": "Тумбочка у койки",
    "pos": [
-    13,
-    35.2
+    5.5,
+    32.01
    ],
    "hit": [
-    695,
-    590,
-    72,
-    57
+    446,
+    332,
+    48,
+    40
+   ],
+   "open": "amos_open/amos_night.png",
+   "patch": [
+    453,
+    328
+   ],
+   "loot": {}
+  },
+  {
+   "id": "amos_safe",
+   "name": "Сейф деда",
+   "pos": [
+    5.79,
+    30.89
+   ],
+   "hit": [
+    509,
+    274,
+    74,
+    86
+   ],
+   "open": "amos_open/amos_safe.png",
+   "patch": [
+    500,
+    262
+   ],
+   "loot": {
+    "10-мм пистолет": 1,
+    "голозапись деда": 1,
+    "медаль за Анкоридж": 1,
+    "патроны": 12
+   }
+  },
+  {
+   "id": "amos_files",
+   "name": "Картотека",
+   "pos": [
+    5.2,
+    28.99
+   ],
+   "hit": [
+    664,
+    188,
+    49,
+    84
+   ],
+   "open": "amos_open/amos_files.png",
+   "patch": [
+    637,
+    214
+   ],
+   "loot": {
+    "сигареты": 1
+   }
+  },
+  {
+   "id": "amos_desk",
+   "name": "Ящик стола",
+   "pos": [
+    7.01,
+    29.1
+   ],
+   "hit": [
+    752,
+    276,
+    56,
+    56
+   ],
+   "open": "amos_open/amos_desk.png",
+   "patch": [
+    734,
+    285
+   ],
+   "loot": {
+    "спички": 1
+   }
+  },
+  {
+   "id": "amos_books",
+   "name": "Книжный шкаф",
+   "pos": [
+    11.09,
+    28.79
+   ],
+   "hit": [
+    969,
+    272,
+    95,
+    172
+   ],
+   "loot": {
+    "консервы": 2,
+    "моторное масло": 1
+   }
+  },
+  {
+   "id": "amos_sink",
+   "name": "Шкафчик под мойкой",
+   "pos": [
+    12.7,
+    29.0
+   ],
+   "hit": [
+    1053,
+    400,
+    69,
+    89
+   ],
+   "open": "amos_open/amos_sink.png",
+   "patch": [
+    1024,
+    401
+   ],
+   "loot": {}
+  },
+  {
+   "id": "amos_cupboard",
+   "name": "Кухонный буфет",
+   "pos": [
+    13.9,
+    29.0
+   ],
+   "hit": [
+    1123,
+    420,
+    53,
+    99
+   ],
+   "open": "amos_open/amos_cupboard.png",
+   "patch": [
+    1101,
+    432
+   ],
+   "loot": {}
+  },
+  {
+   "id": "amos_fridge",
+   "name": "Холодильник",
+   "pos": [
+    14.9,
+    29.1
+   ],
+   "hit": [
+    1179,
+    416,
+    67,
+    130
+   ],
+   "open": "amos_open/amos_fridge.png",
+   "patch": [
+    1170,
+    407
+   ],
+   "loot": {}
+  },
+  {
+   "id": "amos_stove",
+   "name": "Плита",
+   "pos": [
+    16.01,
+    29.01
+   ],
+   "hit": [
+    1248,
+    484,
+    51,
+    85
+   ],
+   "open": "amos_open/amos_stove.png",
+   "patch": [
+    1220,
+    510
+   ],
+   "loot": {}
+  },
+  {
+   "id": "amos_toolbox",
+   "name": "Ящик с инструментами",
+   "pos": [
+    12.6,
+    35.51
+   ],
+   "hit": [
+    647,
+    615,
+    33,
+    27
+   ],
+   "open": "amos_open/amos_toolbox.png",
+   "patch": [
+    639,
+    593
    ],
    "loot": {
     "изолента": 1,
@@ -51,49 +266,64 @@
    }
   },
   {
-   "id": "porch",
-   "name": "Ящик у входа",
+   "id": "amos_drawer",
+   "name": "Вытряхнутый ящик",
    "pos": [
-    5.6,
-    38.6
+    11.9,
+    34.21
    ],
    "hit": [
-    134,
-    529,
-    60,
-    46
+    713,
+    590,
+    75,
+    43
    ],
-   "out": true,
    "loot": {
-    "лом": 1
+    "чей-то глаз": 1
    }
   },
   {
-   "id": "cellar_hatch",
-   "name": "Чугунный люк",
+   "id": "amos_chest",
+   "name": "Красный инструментальный ящик",
    "pos": [
-    7.5,
-    33.5
+    14.99,
+    35.2
    ],
    "hit": [
-    504,
-    457,
-    59,
-    35
+    784,
+    704,
+    52,
+    50
    ],
-   "open": "amos_open/cellar_hatch.png",
+   "open": "amos_open/amos_chest.png",
    "patch": [
-    490,
-    420
+    776,
+    677
    ],
-   "loot": {},
-   "to": {
-    "scene": "cellars/fifteen_cellar",
-    "start": [
-     2.9,
-     3.4
-    ]
+   "loot": {
+    "пружина": 1
+   }
+  },
+  {
+   "id": "amos_army",
+   "name": "Ящики из-под патронов",
+   "pos": [
+    15.39,
+    34.6
+   ],
+   "hit": [
+    888,
+    674,
+    117,
+    78
+   ],
+   "loot": {
+    "порох": 1
    }
   }
+ ],
+ "size": [
+  1600,
+  900
  ]
 }

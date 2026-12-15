@@ -61,6 +61,7 @@
     53,
     163
    ],
+   "always": true,
    "patches": {
     "int": [
      "officein_open/office_side.png",

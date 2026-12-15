@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2b1bvpqcx72r"
-path="res://.godot/imported/amos_bare.jpg-972c9f5ed2c227854120cb2caf2b0e2f.ctex"
+uid="uid://r6e0atla0l5x"
+path="res://.godot/imported/office_door_shut.png-1e93227f177892e35dce45c7e69d41ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://painted/amos_bare.jpg"
-dest_files=["res://.godot/imported/amos_bare.jpg-972c9f5ed2c227854120cb2caf2b0e2f.ctex"]
+source_file="res://painted/officein_open/office_door_shut.png"
+dest_files=["res://.godot/imported/office_door_shut.png-1e93227f177892e35dce45c7e69d41ad.ctex"]
 
 [params]
 

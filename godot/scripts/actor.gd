@@ -61,12 +61,38 @@ func setup(t, model: PackedScene, meta: Dictionary, height_px: float, at: Vector
 			if n.begins_with("fidget"):
 				fidgets.append(n)
 		anim.animation_finished.connect(func(_n): _clip = ""; play("idle"))
+	if not town.pnt.is_empty():
+		_contact()
 	position = town.cell_pos(at)
 	if fl.has("--noanim") and anim:
 		anim.active = false
 	rotation.y = randf() * TAU
 	rest = randf_range(0.5, 6.0)
 	play("idle")
+
+
+static var _contact_mat: ShaderMaterial
+
+
+func _contact() -> void:
+	# тёмное пятно под ступнями: без него фигура на картине висит в воздухе, как призрак
+	if _contact_mat == null:
+		_contact_mat = ShaderMaterial.new()
+		_contact_mat.shader = Shader.new()
+		_contact_mat.shader.code = """shader_type spatial;
+render_mode unshaded, blend_mul, depth_draw_never, shadows_disabled, fog_disabled;
+void fragment() {
+	float d = length(UV - 0.5) * 2.0;
+	ALBEDO = mix(vec3(0.22, 0.18, 0.15), vec3(1.0), smoothstep(0.15, 1.0, d));
+}"""
+	var q := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(0.75, 0.75)
+	q.mesh = pm
+	q.material_override = _contact_mat
+	q.position.y = 0.04
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(q)
 
 
 func _center(a: Animation, sk: Skeleton3D, mean: bool) -> void:

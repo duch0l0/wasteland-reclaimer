@@ -21,6 +21,10 @@ DOORS = {
     "lodgein": [("lodge_door", "Дверь сторожки", 138, 77.5, 140, 77.5, 2.1)],
 }
 
+# двери на невидимых стенах (север, запад) не открыть — их не видно: распахнуты навсегда, не щёлкаются.
+# Новые дома — двери только в южной или восточной стене (docs/furnish/painted_pipeline.md).
+ALWAYS = {"sheriff_door", "clinic_door", "council_door", "water_side", "office_side"}
+
 for name, ds in DOORS.items():
     f = os.path.join(P, name + ".json")
     if not os.path.exists(f):
@@ -35,6 +39,8 @@ for name, ds in DOORS.items():
         d = {"id": i, "name": t, "a": [x0, z0], "b": [x1, z1], "hit": hit}
         if "patches" in old.get(i, {}):
             d["patches"] = old[i]["patches"]
+        if i in ALWAYS:
+            d["always"] = True
         out.append(d)
     j["doors"] = out
     json.dump(j, open(f, "w"), ensure_ascii=False, indent=1)

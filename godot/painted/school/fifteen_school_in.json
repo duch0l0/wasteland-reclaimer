@@ -1,0 +1,241 @@
+{
+ "map": "fifteen_school_in",
+ "view": 12,
+ "start": [
+  29.5,
+  10.5
+ ],
+ "rect": [
+  -1201,
+  -83,
+  2933,
+  1650
+ ],
+ "house": "ШКОЛА",
+ "ext": "fifteen_school_in_int.jpg",
+ "int": "fifteen_school_in_int.jpg",
+ "mask": "fifteen_school_in_mask.png",
+ "zones": [
+  {
+   "id": "yard",
+   "name": "Школьный двор",
+   "kind": "zone",
+   "rect": [
+    31.2,
+    9.0,
+    32.6,
+    12.0
+   ],
+   "dir": [
+    1,
+    0
+   ],
+   "to": {
+    "scene": "fifteen_school",
+    "start": [
+     48,
+     21
+    ]
+   }
+  }
+ ],
+ "containers": [
+  {
+   "id": "school_locker_b",
+   "name": "Опрокинутый шкафчик",
+   "pos": [
+    14.61,
+    4.66
+   ],
+   "hit": [
+    1694,
+    469,
+    69,
+    126
+   ],
+   "open": "fifteen_school_in_open/school_locker_b.png",
+   "patch": [
+    1689,
+    464
+   ],
+   "loot": {
+    "ткань": 1
+   }
+  },
+  {
+   "id": "school_lockers",
+   "name": "Шкафчики",
+   "pos": [
+    15.82,
+    9.75
+   ],
+   "hit": [
+    1466,
+    652,
+    114,
+    112
+   ],
+   "open": "fifteen_school_in_open/school_lockers.png",
+   "patch": [
+    1461,
+    645
+   ],
+   "loot": {
+    "патроны": 2,
+    "химикаты": 1,
+    "ткань": 1
+   }
+  },
+  {
+   "id": "school_trash",
+   "name": "Мусорный бак",
+   "pos": [
+    10.43,
+    9.22
+   ],
+   "hit": [
+    1239,
+    531,
+    48,
+    76
+   ],
+   "open": "fifteen_school_in_open/school_trash.png",
+   "patch": [
+    1235,
+    526
+   ],
+   "loot": {
+    "лом": 1,
+    "ткань": 1,
+    "крышки": 3
+   }
+  },
+  {
+   "id": "school_files",
+   "name": "Картотека директора",
+   "pos": [
+    3.07,
+    19.7
+   ],
+   "hit": [
+    281,
+    623,
+    76,
+    67
+   ],
+   "open": "fifteen_school_in_open/school_files.png",
+   "patch": [
+    278,
+    619
+   ],
+   "loot": {
+    "крышки": 25,
+    "ключ-карта школы": 1
+   }
+  },
+  {
+   "id": "school_gym_crate",
+   "name": "Ящик с инвентарём",
+   "pos": [
+    10.63,
+    19.54
+   ],
+   "hit": [
+    676,
+    811,
+    100,
+    79
+   ],
+   "open": "fifteen_school_in_open/school_gym_crate.png",
+   "patch": [
+    673,
+    801
+   ],
+   "loot": {
+    "верёвка": 1,
+    "лом": 1
+   }
+  },
+  {
+   "id": "school_books",
+   "name": "Ящик со списанными учебниками",
+   "pos": [
+    27.29,
+    19.66
+   ],
+   "hit": [
+    1561,
+    1259,
+    92,
+    75
+   ],
+   "open": "fifteen_school_in_open/school_books.png",
+   "patch": [
+    1556,
+    1253
+   ],
+   "loot": {
+    "ткань": 2,
+    "спички": 1
+   }
+  },
+  {
+   "id": "school_cabinet_a",
+   "name": "Шкаф учителя",
+   "pos": [
+    7.16,
+    7.02
+   ],
+   "hit": [
+    1159,
+    388,
+    102,
+    76
+   ],
+   "loot": {
+    "консервы": 1,
+    "сигареты": 1
+   }
+  },
+  {
+   "id": "school_library",
+   "name": "Библиотечный шкаф",
+   "pos": [
+    24.81,
+    5.62
+   ],
+   "hit": [
+    2164,
+    726,
+    112,
+    173
+   ],
+   "loot": {
+    "консервы": 1,
+    "батарейки": 1,
+    "спички": 1,
+    "Наша Америка, 5 класс": 1
+   }
+  },
+  {
+   "id": "school_janitor",
+   "name": "Ящик завхоза",
+   "pos": [
+    27.52,
+    13.66
+   ],
+   "hit": [
+    1908,
+    1106,
+    66,
+    74
+   ],
+   "loot": {
+    "изолента": 2,
+    "гаечный ключ": 1,
+    "фонарик": 1,
+    "вяленое мясо": 2
+   }
+  }
+ ]
+}

@@ -21,6 +21,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import land  # noqa: E402
 import mosaic  # noqa: E402
 
 PROJ = os.path.join(HERE, "../../godot")
@@ -201,8 +202,13 @@ def main():
         cuts = [(y, x, min(H, y + T), min(W, x + T)) for y in range(0, H, T) for x in range(0, W, T)]
         for y0, x0, y1, x1 in cuts:
             done[y0:y1, x0:x1] = tile(ext, gm, y0, x0, y1, x1)
-        tone(done, json.load(open(os.path.join(mosaic.ROOT, loc + ".json"))).get("tone", []))
+        cfg = json.load(open(os.path.join(mosaic.ROOT, loc + ".json")))
+        tone(done, cfg.get("tone", []))
         jpg = ("-q:v", "1", "-pix_fmt", "yuvj444p")
+        syn = None
+        if cfg.get("land"):                                # чёрное за краем — продолжение пустыни (land.py)
+            syn, al = land.land(done, cfg["land"], ox, oy, blur)
+            land.lay(done, syn, al)
         save(os.path.join(FIN, loc + "_ext.jpg"), done, *jpg)
         gc = groundmask(tmp, ox, oy, W, H, True)
         for n in ("int", "bare"):
@@ -212,8 +218,9 @@ def main():
                 if diff.any():
                     res[y0:y1, x0:x1][diff] = tile(im, gc, y0, x0, y1, x1)[diff]
             save(os.path.join(FIN, f"{loc}_{n}.jpg"), res, *jpg)
-        json.dump({"key": key, "canvas": [ox, oy, W, H]}, open(os.path.join(FIN, loc + ".json"), "w"))
+        json.dump({"key": key, "canvas": [ox, oy, W, H], "land": syn is not None}, open(os.path.join(FIN, loc + ".json"), "w"))
         print("готово:", loc, W, H)
 
 
-main()
+if __name__ == "__main__":
+    main()

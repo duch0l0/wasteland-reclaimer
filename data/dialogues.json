@@ -3482,7 +3482,7 @@
             "next": "debt",
             "if": {
               "stage_lt": [
-                "sq_debt",
+                "sq_len",
                 10
               ]
             }
@@ -3493,7 +3493,7 @@
             "if": {
               "flag": "debt_collected",
               "stage_lt": [
-                "sq_debt",
+                "sq_len",
                 100
               ],
               "item": "крышки",
@@ -3515,7 +3515,7 @@
               },
               {
                 "type": "quest",
-                "id": "sq_debt",
+                "id": "sq_len",
                 "stage": 100
               }
             ]
@@ -3558,7 +3558,7 @@
             "effects": [
               {
                 "type": "quest",
-                "id": "sq_debt",
+                "id": "sq_len",
                 "stage": 10
               }
             ]
@@ -3657,12 +3657,12 @@
             "next": "debt",
             "if": {
               "stage": [
-                "sq_debt",
+                "sq_len",
                 10
               ],
               "not_flag": "debt_collected",
               "stage_lt": [
-                "sq_debt",
+                "sq_len",
                 100
               ]
             }
@@ -3719,7 +3719,7 @@
               },
               {
                 "type": "quest",
-                "id": "sq_debt",
+                "id": "sq_len",
                 "stage": 100
               },
               {

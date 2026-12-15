@@ -61,6 +61,7 @@
     53,
     163
    ],
+   "always": true,
    "patches": {
     "int": [
      "waterin_open/water_side.png",

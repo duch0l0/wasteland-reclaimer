@@ -41,7 +41,7 @@ TOWNS = {
 QUEST_TOWN = {
     "sq_scrap": "fifteen", "sq_gang": "fifteen", "sq_turtle": "fifteen", "sq_den": "fifteen", "sq_water": "fifteen",
     "sq_dog": "fifteen", "sq_rats": "fifteen", "sq_vault": "fifteen", "sq_holywater": "fifteen", "sq_kolbasa": "fifteen",
-    "sq_debt": "baker", "sq_roy": "baker", "sq_iskra": "baker", "sq_barstow": "barstow", "sq_merc": "barstow",
+    "sq_len": "fifteen", "sq_debt": "baker", "sq_roy": "baker", "sq_iskra": "baker", "sq_barstow": "barstow", "sq_merc": "barstow",
     "sq_zzyzx": "zzyzx", "sq_needles": "needles", "sq_ferry": "needles", "sq_hub": "hub", "sq_runaway": "hub",
     "sq_junktown": "junktown", "sq_truck": "junktown", "sq_necropolis": "necropolis", "sq_tag": "necropolis",
     "sq_valves": "necropolis", "sq_aradesh": "aradesh", "sq_boneyard": "boneyard", "sq_sphinx": "boneyard",

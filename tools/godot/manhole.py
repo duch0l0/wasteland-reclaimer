@@ -5,13 +5,16 @@
 import json
 import os
 import subprocess
+import sys
 
 import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../godot/painted/")
 X0, Y0, W, H = 490, 420, 140, 90                           # рамка заплатки в кадре 1600×900
 K = 4                                                      # рисуем вчетверо крупнее
-CX, CY, RX, RY = 533 - X0, 473.5 - Y0, 29.5, 15            # крышка на картине
+CX, CY, RX, RY = 534.9 - X0, 473.9 - Y0, 26.5, 14.7        # крышка на картине
 DX, DY = 47, -13                                           # куда сдвинута
 
 r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", P + "amos_int.jpg", "-vf", f"crop={W}:{H}:{X0}:{Y0},scale={W * K}:{H * K}:flags=lanczos",
@@ -67,4 +70,13 @@ j = json.load(open(P + "amos.json"))
 j["containers"] = [c for c in j["containers"] if c["id"] != "cellar_hatch"] + [
     {"id": "cellar_hatch", "name": "Чугунный люк", "pos": [7.5, 33.5], "hit": [504, 457, 59, 35], "open": "amos_open/cellar_hatch.png", "patch": [X0, Y0],
      "loot": {}, "to": {"scene": "cellars/fifteen_cellar", "start": [2.9, 3.4]}}]
+# сундучок у входа стоит снаружи — заплатка с чистого выреза, без земли вокруг
+import amos_paint as ap  # noqa: E402
+m = ap.poly(ap.PORCH) * 255
+ap.wr(P + "amos_open/porch.png", np.dstack([ap.rd(P + ".src/open/amos3_out.png"), m]), ",crop=80:92:122:490")
+j["containers"] = [c for c in j["containers"] if c["id"] != "porch"] + [
+    {"id": "porch", "name": "Сундучок у входа", "pos": [5.6, 38.6], "hit": [134, 526, 60, 50], "open": "amos_open/porch.png", "patch": [122, 490],
+     "out": True, "loot": {"лом": 1}}]
+for k in ("bare", "obj"):
+    j.pop(k, None)
 json.dump(j, open(P + "amos.json", "w"), ensure_ascii=False, indent=1)

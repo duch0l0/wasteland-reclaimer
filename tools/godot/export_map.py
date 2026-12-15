@@ -78,6 +78,30 @@ EXTRA = {"town": [["chain_a", x, 14, 2, 1, 1.9] for x in range(114, 148, 2)] +  
                  [["shelter_b", 80, 28, 3, 1, 2.9], ["counter", 80, 29, 2, 1, 1.3], ["shelter_a", 102, 24, 3, 1, 2.9], ["counter", 102, 25, 2, 1, 1.3],
                   ["shelter_b", 102, 32, 3, 1, 2.9], ["counter", 102, 33, 2, 1, 1.3], ["shelter_a", 102, 38, 3, 1, 2.9], ["counter", 102, 39, 2, 1, 1.3]]}
 
+# вход — только в видимой стене, южной или восточной (решение автора 14.12): в северной и западной дверь закрыта крышей.
+# SEAL — проём карты 2D заделан: [стена, x, y, ш, г]; OPEN — новый проём в южной стене: (x0, x1, y)
+DOORS_SOUTH = False      # включить вместе с новыми картинами дверей (тут и в rooms_fifteen.py)
+SEAL = {"town": [["wall_planks", 24, 55, 2, 1], ["wall_grey_broken", 43, 55, 2, 1], ["wall_brick_long", 62, 54, 2, 1],
+                 ["vwall_metal_w", 135, 29, 1, 1], ["vwall_metal_w", 122, 60, 1, 1]]}
+OPEN = {"town": [(24, 25, 67), (49, 50, 66), (68, 69, 66)]}
+
+
+def redoor(props, mid):
+    out = []
+    for q in props:
+        cells = list(range(int(q["x"]), int(q["x"]) + q["fw"]))
+        hole = {x for x0, x1, y in OPEN.get(mid, []) if y == q["y"] for x in range(x0, x1 + 1)}
+        if not q["n"].startswith("wall_") or not hole & set(cells):
+            out.append(q)
+            continue
+        for x in cells:                                  # кусок стены шире проёма — остаются его края
+            if x not in hole:
+                out.append({**q, "x": x, "fw": 1, "w": 1.0, "i": q["i"] if x == cells[0] else 91000 + len(out)})
+    for k, (n, x, y, fw, fh) in enumerate(SEAL.get(mid, [])):
+        out.append({"i": 92000 + k, "n": n, "x": x, "y": y, "fw": fw, "fh": fh, "h": 2.0, "w": float(fw), "b": True, "s": True,
+                    "l": "obj", "lift": 0, "tag": ""})
+    return out
+
 
 def main(mid):
     d = json.load(open(f"data/maps/{mid}.json", encoding="utf-8"))
@@ -107,6 +131,8 @@ def main(mid):
             continue
         props.append({"i": 90000 + k, "n": n, "x": x, "y": y, "fw": fw, "fh": fh, "h": h, "w": fw, "b": True, "s": False,
                       "l": "obj", "lift": 0, "tag": ""})
+    if DOORS_SOUTH:
+        props = redoor(props, mid)
     cast = {}
     for city in ("fifteen",):
         cast.update(json.load(open(f"data/city_art/{city}.json"))["cast"])
